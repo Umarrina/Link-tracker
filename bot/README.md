@@ -21,19 +21,23 @@ TELEGRAM_TOKEN=ваш_токен
 2. Установите переменную окружения `TELEGRAM_TOKEN`:
 
 - **Windows PowerShell**:
+
   ```powershell
   $env:TELEGRAM_TOKEN="ваш_токен"
   ```
 - **Windows cmd**:
+
   ```cmd
   set TELEGRAM_TOKEN=ваш_токен
   ```
 - **Linux/macOS**:
+
   ```bash
   export TELEGRAM_TOKEN=ваш_токен
   ```
 
 3. Перейдите в папку модуля `bot`:
+
 ```bash
 cd bot
 ```
@@ -43,4 +47,5 @@ cd bot
 ```bash
 ../mvnw spring-boot:run
 ```
+
 Бот начнёт работу и автоматически установит меню команд (/start и /help).

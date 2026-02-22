@@ -21,8 +21,7 @@ public class BotCommandMenuInitializer {
     @EventListener(ApplicationReadyEvent.class)
     public void setCommands() {
         BotCommand[] commands = {
-            new BotCommand("/start", "Начать работу"),
-            new BotCommand("/help", "Показать список команд")
+            new BotCommand("/start", "Начать работу"), new BotCommand("/help", "Показать список команд")
         };
         var response = telegramBot.execute(new SetMyCommands(commands));
         if (response.isOk()) {

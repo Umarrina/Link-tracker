@@ -1,7 +1,8 @@
 package backend.academy.linktracker.bot.service;
 
-import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
 
 class CommandDispatcherTest {
 
@@ -22,9 +23,7 @@ class CommandDispatcherTest {
         String response = dispatcher.dispatch("/help");
 
         // Assert
-        assertThat(response)
-            .contains("/start")
-            .contains("/help");
+        assertThat(response).contains("/start").contains("/help");
     }
 
     @Test
