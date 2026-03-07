@@ -7,6 +7,7 @@ import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -29,22 +30,31 @@ public class TelegramUpdateListener {
             }
             return UpdatesListener.CONFIRMED_UPDATES_ALL;
         });
+
+        MDC.put("event", "listener_started");
         log.info("Telegram update listener started");
+        MDC.remove("event");
     }
     public void handleMessage(Update update) {
         Long chatId = update.message().chat().id();
-        String message = update.message().text();
-
-        log.info("Received message: chatId={}, command={}", chatId, message);
-
-        String response = dispatcher.dispatch(message);
-
-        log.info("Sent response: chatId={}, response={}", chatId, response);
+        String command = update.message().text();
 
         try {
+            MDC.put("chatId", String.valueOf(chatId));
+            MDC.put("command", command);
+            log.info("Received message");
+
+            String response = dispatcher.dispatch(command);
+
+            MDC.put("response", response);
+            log.info("Sent response");
+
             bot.execute(new SendMessage(chatId, response));
         } catch (Exception e) {
-            log.error("Failed to send message to chatId={}", chatId, e);
+            MDC.put("error", e.getMessage());
+            log.error("Failed to send message", e);
+        } finally {
+            MDC.clear();
         }
     }
 }
