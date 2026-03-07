@@ -5,9 +5,10 @@ import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Update;
 import com.pengrad.telegrambot.request.SendMessage;
-import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -18,8 +19,8 @@ public class TelegramUpdateListener {
     private final TelegramBot bot;
     private final CommandDispatcher dispatcher;
 
-    @PostConstruct
-    public void init() {
+    @EventListener(ApplicationReadyEvent.class)
+    public void start() {
         bot.setUpdatesListener(updates -> {
             for (Update update : updates) {
                 if (update.message() != null && update.message().text() != null) {
@@ -28,8 +29,8 @@ public class TelegramUpdateListener {
             }
             return UpdatesListener.CONFIRMED_UPDATES_ALL;
         });
+        log.info("Telegram update listener started");
     }
-
     public void handleMessage(Update update) {
         Long chatId = update.message().chat().id();
         String message = update.message().text();
