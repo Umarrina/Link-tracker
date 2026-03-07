@@ -63,3 +63,4 @@ TELEGRAM_TOKEN=fake_token_for_tests
 ```bash
 mvn test
 ```
+

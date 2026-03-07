@@ -35,6 +35,7 @@ public class TelegramUpdateListener {
         log.info("Telegram update listener started");
         MDC.remove("event");
     }
+
     public void handleMessage(Update update) {
         Long chatId = update.message().chat().id();
         String command = update.message().text();
