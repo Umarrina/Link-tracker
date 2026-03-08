@@ -1,4 +1,7 @@
 package backend.academy.linktracker.bot.state;
 
-public class UserState {
+public enum UserState {
+    NONE,
+    WAITING_LINK,
+    WAITING_TAG
 }
