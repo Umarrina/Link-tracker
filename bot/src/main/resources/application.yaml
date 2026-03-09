@@ -6,6 +6,9 @@ spring:
     name: bot
   config:
     import: optional:file:.env[.properties]
+  messages:
+    basename: messages
+    encoding: UTF-8
 
 
 app:
