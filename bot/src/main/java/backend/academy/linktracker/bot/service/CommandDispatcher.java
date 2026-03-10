@@ -1,40 +1,54 @@
 package backend.academy.linktracker.bot.service;
 
-import backend.academy.linktracker.bot.command.Command;
-import backend.academy.linktracker.bot.command.HelpCommand;
-import backend.academy.linktracker.bot.command.StartCommand;
+import backend.academy.linktracker.bot.command.model.Command;
+import backend.academy.linktracker.bot.command.model.CommandContext;
+import backend.academy.linktracker.bot.command.model.CommandResult;
+import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CommandDispatcher {
     private static final Logger log = LoggerFactory.getLogger(CommandDispatcher.class);
     private final Map<String, Command> commands = new HashMap<>();
+    private final MessageSource messageSource;
 
-    public CommandDispatcher() {
-        commands.put("/start", new StartCommand());
-        commands.put("/help", new HelpCommand());
+    public CommandDispatcher(List<Command> commandList, MessageSource messageSource) {
+        for (Command cmd : commandList) {
+            commands.put(cmd.getCommand(), cmd);
+        }
+        this.messageSource = messageSource;
     }
 
-    public String dispatch(String command) {
-        MDC.put("command", command);
+    public CommandResult dispatch(String commandText, Long chatId) {
+        MDC.put("command", commandText);
         try {
-            if (commands.containsKey(command)) {
+            Command command = commands.get(commandText);
+            if (command != null) {
                 MDC.put("status", "found");
                 log.info("Dispatching command");
-                return commands.get(command).execute();
+                CommandContext ctx = new CommandContext(chatId, commandText);
+                return command.execute(ctx);
             } else {
                 MDC.put("status", "not_found");
                 log.warn("Unknown command received");
-                return "Неизвестная команда. Воспользуйтесь /help, чтобы посмотреть список доступных команд.";
+                String unknownMessage =
+                        messageSource.getMessage("command.unknown", null, java.util.Locale.getDefault());
+                return new TextCommandResult(unknownMessage);
             }
         } finally {
             MDC.remove("status");
             MDC.remove("command");
         }
+    }
+
+    public Map<String, Command> getAllCommands() {
+        return commands;
     }
 }
