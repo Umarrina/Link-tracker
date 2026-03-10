@@ -4,18 +4,14 @@ import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.model.BotCommand;
 import com.pengrad.telegrambot.request.SetMyCommands;
 import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import java.util.ArrayList;
+import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Profile;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-import java.util.ArrayList;
-import java.util.List;
 
 @Component
 @Profile("!test")
@@ -26,7 +22,8 @@ public class BotCommandMenuInitializer {
     private final CommandDispatcher commandDispatcher;
     private final MessageSource messageSource;
 
-    public BotCommandMenuInitializer(TelegramBot telegramBot, CommandDispatcher dispatcher, MessageSource messageSource) {
+    public BotCommandMenuInitializer(
+            TelegramBot telegramBot, CommandDispatcher dispatcher, MessageSource messageSource) {
         this.telegramBot = telegramBot;
         this.commandDispatcher = dispatcher;
         this.messageSource = messageSource;

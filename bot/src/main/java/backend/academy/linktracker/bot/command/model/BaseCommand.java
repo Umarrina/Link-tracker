@@ -1,7 +1,7 @@
 package backend.academy.linktracker.bot.command.model;
 
-import org.springframework.context.MessageSource;
 import java.util.Locale;
+import org.springframework.context.MessageSource;
 
 public abstract class BaseCommand implements Command {
     protected final MessageSource messageSource;
