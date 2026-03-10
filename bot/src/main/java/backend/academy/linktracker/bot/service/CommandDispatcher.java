@@ -49,4 +49,7 @@ public class CommandDispatcher {
         }
     }
 
+    public Map<String, Command> getAllCommands() {
+        return commands;
+    }
 }
