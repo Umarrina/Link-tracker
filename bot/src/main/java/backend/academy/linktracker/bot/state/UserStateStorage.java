@@ -14,7 +14,7 @@ public class UserStateStorage {
     }
 
     public void setState(Long chatId, UserState state) {
-        if (state == UserState.NONE) {
+        if (state == null || state == UserState.NONE) {
             states.remove(chatId);
             pendingLink.remove(chatId);
         } else {
