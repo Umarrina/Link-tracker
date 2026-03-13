@@ -7,6 +7,7 @@ import backend.academy.linktracker.bot.dto.RemoveLinkRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -55,13 +56,19 @@ public class ScrapperClient {
             .body(ListLinksResponse.class);
     }
 
-    public LinkResponse addLink(Long chatId, String url, Set<String> tags) {
+    public void addLink(Long chatId, String url, Set<String> tags) {
         AddLinkRequest request = new AddLinkRequest(url, tags);
-        return restClient.post()
+        restClient.post()
             .uri(uriBuilder -> uriBuilder.path("/links").queryParam("chatId", chatId).build())
             .body(request)
             .retrieve()
-            .body(LinkResponse.class);
+            .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
+                if (res.getStatusCode() == HttpStatus.CONFLICT) {
+                    throw new RuntimeException("already_tracked");
+                }
+                throw new RuntimeException("Scrapper client error: " + res.getStatusCode());
+            })
+            .toBodilessEntity();
     }
 
     public void removeLink(Long chatId, String url) {

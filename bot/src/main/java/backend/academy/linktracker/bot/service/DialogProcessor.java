@@ -68,9 +68,11 @@ public class DialogProcessor {
             scrapperClient.addLink(chatId, link, tags);
             userStateStorage.setState(chatId, UserState.NONE);
             return new TextCommandResult(getMessage("command.track.success"));
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
+            if ("already_tracked".equals(e.getMessage())) {
+                return new TextCommandResult(getMessage("command.track.error.already_tracked"));
+            }
             log.error("Error adding link", e);
-            userStateStorage.setState(chatId, UserState.NONE);
             return new TextCommandResult(getMessage("command.track.error.generic", e.getMessage()));
         }
     }
