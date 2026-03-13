@@ -16,8 +16,7 @@ public class StartCommand extends BaseCommand {
 
     @Override
     public CommandResult execute(CommandContext commandContext) {
-        String text = messageSource.getMessage("command.start.message", null, Locale.getDefault());
-        return new TextCommandResult(text);
+        return new TextCommandResult(getMessage("command.start.message"));
     }
 
     @Override
@@ -27,6 +26,6 @@ public class StartCommand extends BaseCommand {
 
     @Override
     public String getDescription() {
-        return messageSource.getMessage("command.start.description", null, Locale.getDefault());
+        return getMessage("command.start.description");
     }
 }
