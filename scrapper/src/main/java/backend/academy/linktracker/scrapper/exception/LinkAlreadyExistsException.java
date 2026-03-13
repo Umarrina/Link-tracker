@@ -1,4 +1,7 @@
 package backend.academy.linktracker.scrapper.exception;
 
-public class LinkAlreadyExistsException {
+public class LinkAlreadyExistsException extends RuntimeException {
+    public LinkAlreadyExistsException(String url) {
+        super("Link already tracked: " + url);
+    }
 }
