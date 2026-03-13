@@ -62,7 +62,12 @@ public class DialogProcessor {
             return new TextCommandResult(getMessage("command.track.error.no_link"));
         }
 
-        Set<String> tags = parseTags(message);
+        Set<String> tags;
+        if ("/skip".equalsIgnoreCase(message.trim())) {
+            tags = Set.of();
+        } else {
+            tags = parseTags(message);
+        }
 
         try {
             scrapperClient.addLink(chatId, link, tags);
