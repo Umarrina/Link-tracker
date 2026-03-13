@@ -20,13 +20,11 @@ public class BotCommandMenuInitializer {
     private final Logger log = LoggerFactory.getLogger(BotCommandMenuInitializer.class);
     private final TelegramBot telegramBot;
     private final CommandDispatcher commandDispatcher;
-    private final MessageSource messageSource;
 
     public BotCommandMenuInitializer(
-            TelegramBot telegramBot, CommandDispatcher dispatcher, MessageSource messageSource) {
+            TelegramBot telegramBot, CommandDispatcher dispatcher) {
         this.telegramBot = telegramBot;
         this.commandDispatcher = dispatcher;
-        this.messageSource = messageSource;
     }
 
     @PostConstruct
