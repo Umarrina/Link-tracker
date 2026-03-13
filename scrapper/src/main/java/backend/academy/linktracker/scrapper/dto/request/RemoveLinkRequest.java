@@ -1,4 +1,7 @@
 package backend.academy.linktracker.scrapper.dto.request;
 
-public class RemoveLinkRequest {
-}
+import jakarta.validation.constraints.NotBlank;
+
+public record RemoveLinkRequest(
+    @NotBlank String link
+) {}

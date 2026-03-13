@@ -1,4 +1,7 @@
 package backend.academy.linktracker.scrapper.dto.response;
 
-public class ListLinksResponse {
-}
+import java.util.List;
+
+public record ListLinksResponse(
+    List<LinkResponse> links
+) {}
