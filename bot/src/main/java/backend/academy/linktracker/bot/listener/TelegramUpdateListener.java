@@ -61,6 +61,7 @@ public class TelegramUpdateListener {
         } catch (Exception e) {
             MDC.put("error", e.getMessage());
             log.error("Failed to send message", e);
+            messageSender.send(chatId, "Произошла внутренняя ошибка. Попробуйте позже.");
         } finally {
             MDC.clear();
         }
