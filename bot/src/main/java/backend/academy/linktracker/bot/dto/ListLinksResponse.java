@@ -1,4 +1,8 @@
 package backend.academy.linktracker.bot.dto;
 
-public class ListLinksResponse {
-}
+import java.util.List;
+
+public record ListLinksResponse(
+    List<LinkResponse> links,
+    Integer size
+) {}
