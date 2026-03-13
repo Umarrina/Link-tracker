@@ -1,5 +1,6 @@
 package backend.academy.linktracker.bot.listener;
 
+import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.service.CommandDispatcher;
 import backend.academy.linktracker.bot.service.MessageSender;
@@ -12,6 +13,8 @@ import org.slf4j.MDC;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Component
 public class TelegramUpdateListener {
@@ -20,11 +23,14 @@ public class TelegramUpdateListener {
     private final TelegramBot bot;
     private final CommandDispatcher dispatcher;
     private final MessageSender messageSender;
+    private final Set<Long> registeredChats = ConcurrentHashMap.newKeySet();
+    private final ScrapperClient scrapperClient;
 
-    public TelegramUpdateListener(TelegramBot bot, CommandDispatcher dispatcher, MessageSender messageSender) {
+    public TelegramUpdateListener(TelegramBot bot, CommandDispatcher dispatcher, MessageSender messageSender, ScrapperClient scrapperClient) {
         this.bot = bot;
         this.dispatcher = dispatcher;
         this.messageSender = messageSender;
+        this.scrapperClient = scrapperClient;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -46,6 +52,15 @@ public class TelegramUpdateListener {
     public void handleMessage(Update update) {
         Long chatId = update.message().chat().id();
         String command = update.message().text();
+
+        if (!registeredChats.contains(chatId)) {
+            try {
+                scrapperClient.registerChat(chatId);
+                registeredChats.add(chatId);
+            } catch (Exception e) {
+                log.error("Failed to register chat {}", chatId, e);
+            }
+        }
 
         try {
             MDC.put("chatId", String.valueOf(chatId));
