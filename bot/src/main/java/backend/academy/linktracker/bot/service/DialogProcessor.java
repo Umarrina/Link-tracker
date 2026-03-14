@@ -40,6 +40,8 @@ public class DialogProcessor {
                 return processWaitingLink(chatId, message);
             case WAITING_TAG:
                 return processWaitingTag(chatId, message);
+            case WAITING_UNTRACK_LINK:
+                return processWaitingUntrackLink(chatId, message);
             default:
                 userStateStorage.setState(chatId, UserState.NONE);
                 return new TextCommandResult("Неизвестное состояние. Отмена.");
@@ -79,6 +81,20 @@ public class DialogProcessor {
             }
             log.error("Error adding link", e);
             return new TextCommandResult(getMessage("command.track.error.generic", e.getMessage()));
+        }
+    }
+
+    private CommandResult processWaitingUntrackLink(Long chatId, String message) {
+        if (!isValidUrl(message)) {
+            return new TextCommandResult(getMessage("command.untrack.error.invalid_link"));
+        }
+        try {
+            scrapperClient.removeLink(chatId, message);
+            userStateStorage.setState(chatId, UserState.NONE);
+            return new TextCommandResult(getMessage("command.untrack.success"));
+        } catch (Exception e) {
+            log.error("Error removing link", e);
+            return new TextCommandResult(getMessage("command.untrack.error.generic", e.getMessage()));
         }
     }
 

@@ -53,6 +53,10 @@ public class CommandHandler {
 
         UserState state = userStateStorage.getState(chatId);
         if (state != UserState.NONE) {
+            if (message.startsWith("/") && !"/skip".equals(message)) {
+                userStateStorage.setState(chatId, UserState.NONE);
+                return commandDispatcher.dispatch(message, chatId);
+            }
             CommandResult result = dialogProcessor.process(chatId, message);
             if (result != null) {
                 return result;
