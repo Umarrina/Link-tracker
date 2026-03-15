@@ -1,8 +1,6 @@
 package backend.academy.linktracker.bot.listener;
 
-import backend.academy.linktracker.bot.command.model.CommandResult;
-import backend.academy.linktracker.bot.service.CommandDispatcher;
-import backend.academy.linktracker.bot.service.MessageSender;
+import backend.academy.linktracker.bot.service.CommandHandler;
 import com.pengrad.telegrambot.TelegramBot;
 import com.pengrad.telegrambot.UpdatesListener;
 import com.pengrad.telegrambot.model.Update;
@@ -18,13 +16,11 @@ public class TelegramUpdateListener {
 
     private static final Logger log = LoggerFactory.getLogger(TelegramUpdateListener.class);
     private final TelegramBot bot;
-    private final CommandDispatcher dispatcher;
-    private final MessageSender messageSender;
+    private final CommandHandler commandHandler;
 
-    public TelegramUpdateListener(TelegramBot bot, CommandDispatcher dispatcher, MessageSender messageSender) {
+    public TelegramUpdateListener(TelegramBot bot, CommandHandler commandHandler) {
         this.bot = bot;
-        this.dispatcher = dispatcher;
-        this.messageSender = messageSender;
+        this.commandHandler = commandHandler;
     }
 
     @EventListener(ApplicationReadyEvent.class)
@@ -32,7 +28,7 @@ public class TelegramUpdateListener {
         bot.setUpdatesListener(updates -> {
             for (Update update : updates) {
                 if (update.message() != null && update.message().text() != null) {
-                    handleMessage(update);
+                    commandHandler.handle(update.message().chat().id(), update.message().text());
                 }
             }
             return UpdatesListener.CONFIRMED_UPDATES_ALL;
@@ -41,28 +37,5 @@ public class TelegramUpdateListener {
         MDC.put("event", "listener_started");
         log.info("Telegram update listener started");
         MDC.remove("event");
-    }
-
-    public void handleMessage(Update update) {
-        Long chatId = update.message().chat().id();
-        String command = update.message().text();
-
-        try {
-            MDC.put("chatId", String.valueOf(chatId));
-            MDC.put("command", command);
-            log.info("Received message");
-
-            CommandResult response = dispatcher.dispatch(command, chatId);
-            messageSender.send(chatId, response.getText());
-
-            MDC.put("response", response.getText());
-            log.info("Sent response");
-
-        } catch (Exception e) {
-            MDC.put("error", e.getMessage());
-            log.error("Failed to send message", e);
-        } finally {
-            MDC.clear();
-        }
     }
 }
