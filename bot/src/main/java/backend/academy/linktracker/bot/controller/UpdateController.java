@@ -27,7 +27,7 @@ public class UpdateController {
         log.info("Received update from scrapper");
 
         for (Long chatId : update.tgChatIds()) {
-            String text = String.format("Обновление по ссылке %s:\n%s", update.url(), update.description());
+            String text = String.format("Обновление по ссылке %s:%n%s", update.url(), update.description());
             messageSender.send(chatId, text);
         }
 

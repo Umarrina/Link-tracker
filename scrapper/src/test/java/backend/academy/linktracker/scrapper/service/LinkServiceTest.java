@@ -48,11 +48,9 @@ class LinkServiceTest {
 
     @BeforeEach
     void setUp() {
-        // Явно создаём сервис с моком linkChecker в списке
         linkService = new LinkService(chatRepository, linkRepository, subscriptionRepository, List.of(linkChecker));
     }
 
-    // ---------- getLinks ----------
     @Test
     void getLinks_shouldThrowChatNotFoundException_whenChatNotFound() {
         when(chatRepository.existsById(chatId)).thenReturn(false);
@@ -89,7 +87,6 @@ class LinkServiceTest {
         assertThat(result.get(0).tags()).containsExactly("work");
     }
 
-    // ---------- addLink ----------
     @Test
     void addLink_shouldThrowChatNotFoundException_whenChatNotFound() {
         when(chatRepository.findById(chatId)).thenReturn(Optional.empty());
@@ -130,7 +127,6 @@ class LinkServiceTest {
         verify(subscriptionRepository).save(any(Subscription.class));
     }
 
-    // ---------- removeLink ----------
     @Test
     void removeLink_shouldThrowChatNotFoundException_whenChatNotFound() {
         when(chatRepository.existsById(chatId)).thenReturn(false);
@@ -174,7 +170,6 @@ class LinkServiceTest {
         verify(linkRepository, never()).deleteByUrl(anyString());
     }
 
-    // ---------- getAllLinks ----------
     @Test
     void getAllLinks_shouldReturnAllLinks() {
         linkService.getAllLinks();

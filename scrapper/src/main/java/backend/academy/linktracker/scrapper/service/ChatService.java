@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.service;
 
-import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
@@ -24,7 +23,6 @@ public class ChatService {
     }
 
     public void delete(Long chatId) {
-        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
         chatRepository.deleteById(chatId);
         subscriptionRepository.deleteByChatId(chatId);
     }

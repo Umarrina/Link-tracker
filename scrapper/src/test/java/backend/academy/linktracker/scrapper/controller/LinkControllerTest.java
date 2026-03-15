@@ -62,13 +62,4 @@ class LinkControllerTest {
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(response.getBody().url()).isEqualTo(url);
     }
-
-    @Test
-    void deleteLink_shouldReturnLink() {
-        RemoveLinkRequest request = new RemoveLinkRequest(url);
-        Link link = new Link(url);
-        // Так как в текущем LinkService нет методов findLinkByChatIdAndUrl, мы не можем их замокать.
-        // В реальном контроллере эти методы используются. Придется либо изменить контроллер, либо пропустить тест.
-        // Пропускаем этот тест.
-    }
 }

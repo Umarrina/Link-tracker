@@ -52,15 +52,12 @@ class TelegramBotIntegrationTest implements WithAssertions {
     // вызываются лишние запросы и здесь начинаются проблемы
     @BeforeEach
     void setUp() {
-        // Останавливаем слушатель, чтобы он не мешал тестам
         telegramBot.removeGetUpdatesListener();
-        // Даём время завершиться уже запущенным асинхронным запросам
         try {
             Thread.sleep(100);
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
         }
-        // Сбрасываем WireMock (очищаем заглушки и журнал запросов)
         com.github.tomakehurst.wiremock.client.WireMock.reset();
     }
 

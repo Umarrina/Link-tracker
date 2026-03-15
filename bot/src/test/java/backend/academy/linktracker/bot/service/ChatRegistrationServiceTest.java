@@ -23,7 +23,7 @@ class ChatRegistrationServiceTest {
         doNothing().when(scrapperClient).registerChat(1L);
 
         service.ensureRegistered(1L);
-        service.ensureRegistered(1L); // повторный вызов
+        service.ensureRegistered(1L);
 
         verify(scrapperClient, times(1)).registerChat(1L);
     }

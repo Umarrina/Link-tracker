@@ -32,7 +32,6 @@ class GitHubClientTest {
         GithubProperties props = new GithubProperties();
         props.setToken("fake-token");
         gitHubClient = new GitHubClient(props);
-        // Подменяем приватное поле restClient через рефлексию
         java.lang.reflect.Field field = GitHubClient.class.getDeclaredField("restClient");
         field.setAccessible(true);
         field.set(gitHubClient, restClient);
