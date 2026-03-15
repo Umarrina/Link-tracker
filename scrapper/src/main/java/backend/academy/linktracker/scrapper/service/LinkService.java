@@ -47,6 +47,9 @@ public class LinkService {
     }
 
     public Link addLink(Long chatId, String url, Set<String> tags) {
+        chatRepository.findById(chatId)
+            .orElseThrow(() -> new ChatNotFoundException(chatId));
+
         boolean supported = linkCheckers.stream().anyMatch(c -> c.supports(url));
         if (!supported) {
             throw new UnsupportedLinkException(url);

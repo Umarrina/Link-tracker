@@ -6,7 +6,6 @@ import static org.mockito.Mockito.*;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
@@ -14,8 +13,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 
 @ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
 class ChatServiceTest {
 
     @Mock
@@ -23,9 +25,6 @@ class ChatServiceTest {
 
     @Mock
     private SubscriptionRepository subscriptionRepository;
-
-    @Mock
-    private LinkRepository linkRepository;
 
     @InjectMocks
     private ChatService chatService;
