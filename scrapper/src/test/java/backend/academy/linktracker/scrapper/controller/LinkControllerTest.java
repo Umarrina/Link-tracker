@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.dto.request.AddLinkRequest;
-import backend.academy.linktracker.scrapper.dto.request.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.response.ListLinksResponse;
 import backend.academy.linktracker.scrapper.model.Link;

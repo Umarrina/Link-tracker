@@ -5,7 +5,6 @@ import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.UnsupportedLinkException;
-import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
@@ -47,8 +46,7 @@ public class LinkService {
     }
 
     public Link addLink(Long chatId, String url, Set<String> tags) {
-        chatRepository.findById(chatId)
-            .orElseThrow(() -> new ChatNotFoundException(chatId));
+        chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
 
         boolean supported = linkCheckers.stream().anyMatch(c -> c.supports(url));
         if (!supported) {

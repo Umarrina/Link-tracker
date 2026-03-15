@@ -24,8 +24,7 @@ public class ChatService {
     }
 
     public void delete(Long chatId) {
-        chatRepository.findById(chatId)
-            .orElseThrow(() -> new ChatNotFoundException(chatId));
+        chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
         chatRepository.deleteById(chatId);
         subscriptionRepository.deleteByChatId(chatId);
     }
