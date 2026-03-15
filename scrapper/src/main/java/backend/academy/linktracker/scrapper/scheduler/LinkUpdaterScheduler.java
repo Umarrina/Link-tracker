@@ -7,15 +7,14 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.service.LinkService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
-
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 @Component
 public class LinkUpdaterScheduler {
@@ -25,10 +24,11 @@ public class LinkUpdaterScheduler {
     private final BotClient botClient;
     private final List<LinkChecker> linkCheckers;
 
-    public LinkUpdaterScheduler(LinkService linkService,
-                                SubscriptionRepository subscriptionRepository,
-                                BotClient botClient,
-                                List<LinkChecker> linkCheckers) {
+    public LinkUpdaterScheduler(
+            LinkService linkService,
+            SubscriptionRepository subscriptionRepository,
+            BotClient botClient,
+            List<LinkChecker> linkCheckers) {
         this.linkService = linkService;
         this.subscriptionRepository = subscriptionRepository;
         this.botClient = botClient;
@@ -64,16 +64,12 @@ public class LinkUpdaterScheduler {
 
     private void notifySubscribers(Link link) {
         List<Long> chatIds = subscriptionRepository.findByLink(link).stream()
-            .map(Subscription::getChatId)
-            .collect(Collectors.toList());
+                .map(Subscription::getChatId)
+                .collect(Collectors.toList());
 
         if (!chatIds.isEmpty()) {
-            LinkUpdateRequest update = new LinkUpdateRequest(
-                link.getId(),
-                link.getUrl(),
-                "Обнаружено обновление",
-                chatIds
-            );
+            LinkUpdateRequest update =
+                    new LinkUpdateRequest(link.getId(), link.getUrl(), "Обнаружено обновление", chatIds);
             botClient.sendUpdate(update);
         }
     }

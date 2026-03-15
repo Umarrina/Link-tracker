@@ -32,8 +32,7 @@ class DialogProcessorTest {
         messageSource = mock(MessageSource.class);
         dialogProcessor = new DialogProcessor(userStateStorage, scrapperClient, messageSource);
 
-        when(messageSource.getMessage(anyString(), any(), any(Locale.class)))
-            .thenAnswer(inv -> inv.getArgument(0));
+        when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenAnswer(inv -> inv.getArgument(0));
     }
 
     @Test
@@ -91,8 +90,7 @@ class DialogProcessorTest {
     void waitingTag_withAlreadyTracked_shouldReturnError() {
         when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_TAG);
         when(userStateStorage.getPendingLink(chatId)).thenReturn(validLink);
-        doThrow(new RuntimeException("already_tracked"))
-            .when(scrapperClient).addLink(anyLong(), anyString(), anySet());
+        doThrow(new RuntimeException("already_tracked")).when(scrapperClient).addLink(anyLong(), anyString(), anySet());
 
         CommandResult result = dialogProcessor.process(chatId, "work");
 

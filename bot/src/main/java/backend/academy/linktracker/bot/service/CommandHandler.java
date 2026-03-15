@@ -17,11 +17,12 @@ public class CommandHandler {
     private final MessageSender messageSender;
     private final UserStateStorage userStateStorage;
 
-    public CommandHandler(ChatRegistrationService registrationService,
-                          CommandDispatcher commandDispatcher,
-                          DialogProcessor dialogProcessor,
-                          MessageSender messageSender,
-                          UserStateStorage userStateStorage) {
+    public CommandHandler(
+            ChatRegistrationService registrationService,
+            CommandDispatcher commandDispatcher,
+            DialogProcessor dialogProcessor,
+            MessageSender messageSender,
+            UserStateStorage userStateStorage) {
         this.registrationService = registrationService;
         this.commandDispatcher = commandDispatcher;
         this.dialogProcessor = dialogProcessor;

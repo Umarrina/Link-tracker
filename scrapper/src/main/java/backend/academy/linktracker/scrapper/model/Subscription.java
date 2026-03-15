@@ -24,5 +24,4 @@ public class Subscription {
     public Set<String> getTags() {
         return tags;
     }
-
 }

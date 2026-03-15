@@ -54,8 +54,7 @@ class ChatServiceTest {
     void delete_shouldThrowChatNotFoundException_whenChatNotFound() {
         when(chatRepository.findById(chatId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> chatService.delete(chatId))
-            .isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> chatService.delete(chatId)).isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test

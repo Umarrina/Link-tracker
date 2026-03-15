@@ -43,7 +43,8 @@ public class ListCommand extends BaseCommand {
         for (LinkResponse link : response.links()) {
             if (link.tags() != null && !link.tags().isEmpty()) {
                 String tagsStr = String.join(", ", link.tags());
-                sb.append(getMessage("command.list.item_with_tags", link.url(), tagsStr)).append("\n");
+                sb.append(getMessage("command.list.item_with_tags", link.url(), tagsStr))
+                        .append("\n");
             } else {
                 sb.append(getMessage("command.list.item", link.url())).append("\n");
             }

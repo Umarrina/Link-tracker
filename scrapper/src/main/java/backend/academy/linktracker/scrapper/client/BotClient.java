@@ -14,20 +14,14 @@ public class BotClient {
     private final RestClient restClient;
 
     public BotClient(@Value("${app.bot.base-url}") String botBaseUrl) {
-        this.restClient = RestClient.builder()
-            .baseUrl(botBaseUrl)
-            .build();
+        this.restClient = RestClient.builder().baseUrl(botBaseUrl).build();
     }
 
     public void sendUpdate(LinkUpdateRequest update) {
         MDC.put("updateId", String.valueOf(update.id()));
         MDC.put("url", update.url());
         try {
-            restClient.post()
-                .uri("/updates")
-                .body(update)
-                .retrieve()
-                .toBodilessEntity();
+            restClient.post().uri("/updates").body(update).retrieve().toBodilessEntity();
             log.info("Update sent successfully");
         } catch (Exception e) {
             log.error("Failed to send update to bot", e);

@@ -23,9 +23,9 @@ class TrackCommandTest {
     void setUp() {
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.track.prompt.link"), any(), any(Locale.class)))
-            .thenReturn("Введите ссылку");
+                .thenReturn("Введите ссылку");
         when(messageSource.getMessage(eq("command.track.description"), any(), any(Locale.class)))
-            .thenReturn("Начать отслеживание");
+                .thenReturn("Начать отслеживание");
 
         userStateStorage = mock(UserStateStorage.class);
         command = new TrackCommand(messageSource, userStateStorage);

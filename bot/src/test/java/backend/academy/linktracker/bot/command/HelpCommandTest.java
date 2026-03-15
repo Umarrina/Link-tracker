@@ -25,9 +25,9 @@ class HelpCommandTest {
     void setUp() {
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.help.message"), any(), any(Locale.class)))
-            .thenReturn("Справка:");
+                .thenReturn("Справка:");
         when(messageSource.getMessage(eq("command.help.description"), any(), any(Locale.class)))
-            .thenReturn("Показать помощь");
+                .thenReturn("Показать помощь");
 
         mockCmd1 = mock(Command.class);
         when(mockCmd1.getCommand()).thenReturn("/cmd1");

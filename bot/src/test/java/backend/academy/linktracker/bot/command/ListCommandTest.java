@@ -32,31 +32,30 @@ class ListCommandTest {
         listCommand = new ListCommand(messageSource, scrapperClient);
 
         when(messageSource.getMessage(eq("command.list.empty"), any(), any(Locale.class)))
-            .thenReturn("command.list.empty");
+                .thenReturn("command.list.empty");
         when(messageSource.getMessage(eq("command.list.header"), any(), any(Locale.class)))
-            .thenReturn("command.list.header");
+                .thenReturn("command.list.header");
         when(messageSource.getMessage(eq("command.list.filtered_header"), any(), any(Locale.class)))
-            .thenReturn("command.list.filtered_header");
+                .thenReturn("command.list.filtered_header");
         when(messageSource.getMessage(eq("command.list.description"), any(), any(Locale.class)))
-            .thenReturn("command.list.description");
+                .thenReturn("command.list.description");
 
         when(messageSource.getMessage(eq("command.list.item"), any(), any(Locale.class)))
-            .thenAnswer(inv -> {
-                Object[] args = inv.getArgument(1);
-                return args[0].toString();
-            });
+                .thenAnswer(inv -> {
+                    Object[] args = inv.getArgument(1);
+                    return args[0].toString();
+                });
 
         when(messageSource.getMessage(eq("command.list.item_with_tags"), any(), any(Locale.class)))
-            .thenAnswer(inv -> {
-                Object[] args = inv.getArgument(1);
-                return args[0] + " (теги: " + args[1] + ")";
-            });
+                .thenAnswer(inv -> {
+                    Object[] args = inv.getArgument(1);
+                    return args[0] + " (теги: " + args[1] + ")";
+                });
     }
 
     @Test
     void shouldReturnEmptyMessageWhenNoLinks() {
-        when(scrapperClient.getLinks(chatId, null))
-            .thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
+        when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
 
         CommandResult result = listCommand.execute(new CommandContext(chatId, "/list"));
 
@@ -69,8 +68,7 @@ class ListCommandTest {
         tags.add("work");
         LinkResponse link1 = new LinkResponse(1L, "https://github.com/user/repo1", tags);
         LinkResponse link2 = new LinkResponse(2L, "https://github.com/user/repo2", Collections.emptySet());
-        when(scrapperClient.getLinks(chatId, null))
-            .thenReturn(new ListLinksResponse(Arrays.asList(link1, link2), 2));
+        when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(Arrays.asList(link1, link2), 2));
 
         CommandResult result = listCommand.execute(new CommandContext(chatId, "/list"));
 
@@ -86,9 +84,8 @@ class ListCommandTest {
         Set<String> tags = new HashSet<>();
         tags.add("work");
         when(scrapperClient.getLinks(chatId, "work"))
-            .thenReturn(new ListLinksResponse(Collections.singletonList(
-                new LinkResponse(1L, "https://github.com/user/repo1", tags)
-            ), 1));
+                .thenReturn(new ListLinksResponse(
+                        Collections.singletonList(new LinkResponse(1L, "https://github.com/user/repo1", tags)), 1));
 
         CommandResult result = listCommand.execute(new CommandContext(chatId, "/list work"));
 
@@ -100,8 +97,7 @@ class ListCommandTest {
 
     @Test
     void shouldTreatEmptyTagAsNull() {
-        when(scrapperClient.getLinks(chatId, null))
-            .thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
+        when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
         listCommand.execute(new CommandContext(chatId, "/list   "));
         verify(scrapperClient).getLinks(chatId, null);
     }

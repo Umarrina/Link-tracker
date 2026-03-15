@@ -23,9 +23,9 @@ class UntrackCommandTest {
     void setUp() {
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.untrack.prompt.link"), any(), any(Locale.class)))
-            .thenReturn("Введите ссылку для удаления");
+                .thenReturn("Введите ссылку для удаления");
         when(messageSource.getMessage(eq("command.untrack.description"), any(), any(Locale.class)))
-            .thenReturn("Прекратить отслеживание");
+                .thenReturn("Прекратить отслеживание");
 
         userStateStorage = mock(UserStateStorage.class);
         command = new UntrackCommand(messageSource, userStateStorage);

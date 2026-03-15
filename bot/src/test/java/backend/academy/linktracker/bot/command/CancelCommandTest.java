@@ -22,9 +22,9 @@ class CancelCommandTest {
     void setUp() {
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.cancel.message"), any(), any(Locale.class)))
-            .thenReturn("Операция отменена");
+                .thenReturn("Операция отменена");
         when(messageSource.getMessage(eq("command.cancel.description"), any(), any(Locale.class)))
-            .thenReturn("Отмена");
+                .thenReturn("Отмена");
 
         userStateStorage = mock(UserStateStorage.class);
         command = new CancelCommand(messageSource, userStateStorage);

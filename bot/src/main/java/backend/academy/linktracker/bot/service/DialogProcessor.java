@@ -5,14 +5,14 @@ import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.context.MessageSource;
-import org.springframework.stereotype.Component;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Component;
 
 @Component
 public class DialogProcessor {
@@ -21,9 +21,8 @@ public class DialogProcessor {
     private final ScrapperClient scrapperClient;
     private final MessageSource messageSource;
 
-    public DialogProcessor(UserStateStorage userStateStorage,
-                           ScrapperClient scrapperClient,
-                           MessageSource messageSource) {
+    public DialogProcessor(
+            UserStateStorage userStateStorage, ScrapperClient scrapperClient, MessageSource messageSource) {
         this.userStateStorage = userStateStorage;
         this.scrapperClient = scrapperClient;
         this.messageSource = messageSource;
@@ -107,10 +106,7 @@ public class DialogProcessor {
             return Set.of();
         }
         String[] parts = input.split(",");
-        return Arrays.stream(parts)
-            .map(String::trim)
-            .filter(s -> !s.isEmpty())
-            .collect(Collectors.toSet());
+        return Arrays.stream(parts).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
     }
 
     private boolean isValidUrl(String url) {

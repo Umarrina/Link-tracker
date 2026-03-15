@@ -31,9 +31,6 @@ public class StackOverflowQuestionResponse {
 
     public OffsetDateTime getLastActivity() {
         if (items == null || items.isEmpty()) return null;
-        return OffsetDateTime.ofInstant(
-            Instant.ofEpochSecond(items.get(0).lastActivityDate),
-            java.time.ZoneOffset.UTC
-        );
+        return OffsetDateTime.ofInstant(Instant.ofEpochSecond(items.get(0).lastActivityDate), java.time.ZoneOffset.UTC);
     }
 }

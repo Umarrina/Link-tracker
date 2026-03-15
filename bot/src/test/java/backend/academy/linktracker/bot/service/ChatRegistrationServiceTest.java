@@ -33,7 +33,7 @@ class ChatRegistrationServiceTest {
         doThrow(new RuntimeException("error")).when(scrapperClient).registerChat(1L);
 
         assertThatThrownBy(() -> service.ensureRegistered(1L))
-            .isInstanceOf(RuntimeException.class)
-            .hasMessageContaining("Failed to register chat");
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Failed to register chat");
     }
 }

@@ -11,12 +11,11 @@ import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
-import org.springframework.stereotype.Service;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
 
 @Service
 public class LinkService {
@@ -25,10 +24,11 @@ public class LinkService {
     private final SubscriptionRepository subscriptionRepository;
     private final List<LinkChecker> linkCheckers;
 
-    public LinkService(ChatRepository chatRepository,
-                       LinkRepository linkRepository,
-                       SubscriptionRepository subscriptionRepository,
-                       List<LinkChecker> linkCheckers) {
+    public LinkService(
+            ChatRepository chatRepository,
+            LinkRepository linkRepository,
+            SubscriptionRepository subscriptionRepository,
+            List<LinkChecker> linkCheckers) {
         this.chatRepository = chatRepository;
         this.linkRepository = linkRepository;
         this.subscriptionRepository = subscriptionRepository;
@@ -40,14 +40,14 @@ public class LinkService {
             throw new ChatNotFoundException(chatId);
         }
         return subscriptionRepository.findByChatId(chatId).stream()
-            .filter(sub -> tag == null || sub.getTags().contains(tag))
-            .map(sub -> new LinkResponse(sub.getLink().getId(), sub.getLink().getUrl(), sub.getTags()))
-            .collect(Collectors.toList());
+                .filter(sub -> tag == null || sub.getTags().contains(tag))
+                .map(sub ->
+                        new LinkResponse(sub.getLink().getId(), sub.getLink().getUrl(), sub.getTags()))
+                .collect(Collectors.toList());
     }
 
     public Link addLink(Long chatId, String url, Set<String> tags) {
-        Chat chat = chatRepository.findById(chatId)
-            .orElseThrow(() -> new ChatNotFoundException(chatId));
+        Chat chat = chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
 
         boolean supported = linkCheckers.stream().anyMatch(c -> c.supports(url));
         if (!supported) {
@@ -55,13 +55,12 @@ public class LinkService {
         }
 
         boolean alreadyTracked = subscriptionRepository.findByChatId(chatId).stream()
-            .anyMatch(sub -> sub.getLink().getUrl().equals(url));
+                .anyMatch(sub -> sub.getLink().getUrl().equals(url));
         if (alreadyTracked) {
             throw new LinkAlreadyExistsException(url);
         }
 
-        Link link = linkRepository.findByUrl(url)
-            .orElseGet(() -> linkRepository.save(new Link(url)));
+        Link link = linkRepository.findByUrl(url).orElseGet(() -> linkRepository.save(new Link(url)));
 
         Subscription subscription = new Subscription(chatId, link, tags);
         subscriptionRepository.save(subscription);

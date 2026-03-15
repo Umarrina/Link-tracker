@@ -9,7 +9,6 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
@@ -21,8 +20,7 @@ public class BotCommandMenuInitializer {
     private final TelegramBot telegramBot;
     private final CommandDispatcher commandDispatcher;
 
-    public BotCommandMenuInitializer(
-            TelegramBot telegramBot, CommandDispatcher dispatcher) {
+    public BotCommandMenuInitializer(TelegramBot telegramBot, CommandDispatcher dispatcher) {
         this.telegramBot = telegramBot;
         this.commandDispatcher = dispatcher;
     }

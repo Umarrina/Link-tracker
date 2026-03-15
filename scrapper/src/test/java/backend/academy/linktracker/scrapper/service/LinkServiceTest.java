@@ -56,8 +56,7 @@ class LinkServiceTest {
     @Test
     void getLinks_shouldThrowChatNotFoundException_whenChatNotFound() {
         when(chatRepository.existsById(chatId)).thenReturn(false);
-        assertThatThrownBy(() -> linkService.getLinks(chatId, null))
-            .isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> linkService.getLinks(chatId, null)).isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test
@@ -65,10 +64,8 @@ class LinkServiceTest {
         when(chatRepository.existsById(chatId)).thenReturn(true);
         Link link1 = new Link("url1");
         Link link2 = new Link("url2");
-        List<Subscription> subs = List.of(
-            new Subscription(chatId, link1, Set.of("work")),
-            new Subscription(chatId, link2, Set.of())
-        );
+        List<Subscription> subs =
+                List.of(new Subscription(chatId, link1, Set.of("work")), new Subscription(chatId, link2, Set.of()));
         when(subscriptionRepository.findByChatId(chatId)).thenReturn(subs);
 
         List<LinkResponse> result = linkService.getLinks(chatId, null);
@@ -82,9 +79,7 @@ class LinkServiceTest {
         Link link1 = new Link("url1");
         Link link2 = new Link("url2");
         List<Subscription> subs = List.of(
-            new Subscription(chatId, link1, Set.of("work")),
-            new Subscription(chatId, link2, Set.of("hobby"))
-        );
+                new Subscription(chatId, link1, Set.of("work")), new Subscription(chatId, link2, Set.of("hobby")));
         when(subscriptionRepository.findByChatId(chatId)).thenReturn(subs);
 
         List<LinkResponse> result = linkService.getLinks(chatId, "work");
@@ -98,16 +93,14 @@ class LinkServiceTest {
     @Test
     void addLink_shouldThrowChatNotFoundException_whenChatNotFound() {
         when(chatRepository.findById(chatId)).thenReturn(Optional.empty());
-        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags))
-            .isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test
     void addLink_shouldThrowUnsupportedLinkException_whenNoCheckerSupports() {
         when(chatRepository.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkChecker.supports(url)).thenReturn(false);
-        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags))
-            .isInstanceOf(UnsupportedLinkException.class);
+        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(UnsupportedLinkException.class);
     }
 
     @Test
@@ -115,12 +108,10 @@ class LinkServiceTest {
         when(chatRepository.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkChecker.supports(url)).thenReturn(true);
         Link existingLink = new Link(url);
-        when(subscriptionRepository.findByChatId(chatId)).thenReturn(
-            List.of(new Subscription(chatId, existingLink, tags))
-        );
+        when(subscriptionRepository.findByChatId(chatId))
+                .thenReturn(List.of(new Subscription(chatId, existingLink, tags)));
 
-        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags))
-            .isInstanceOf(LinkAlreadyExistsException.class);
+        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(LinkAlreadyExistsException.class);
     }
 
     @Test
@@ -143,8 +134,7 @@ class LinkServiceTest {
     @Test
     void removeLink_shouldThrowChatNotFoundException_whenChatNotFound() {
         when(chatRepository.existsById(chatId)).thenReturn(false);
-        assertThatThrownBy(() -> linkService.removeLink(chatId, url))
-            .isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> linkService.removeLink(chatId, url)).isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test

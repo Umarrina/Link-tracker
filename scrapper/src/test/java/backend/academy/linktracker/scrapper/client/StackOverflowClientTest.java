@@ -22,8 +22,8 @@ class StackOverflowClientTest {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-        .options(wireMockConfig().dynamicPort())
-        .build();
+            .options(wireMockConfig().dynamicPort())
+            .build();
 
     private StackOverflowClient stackOverflowClient;
 
@@ -33,9 +33,7 @@ class StackOverflowClientTest {
         props.setKey("fake-key");
         props.setAccessToken("fake-token");
         stackOverflowClient = new StackOverflowClient(props);
-        RestClient restClient = RestClient.builder()
-            .baseUrl(wireMock.baseUrl())
-            .build();
+        RestClient restClient = RestClient.builder().baseUrl(wireMock.baseUrl()).build();
         Field field = StackOverflowClient.class.getDeclaredField("restClient");
         field.setAccessible(true);
         field.set(stackOverflowClient, restClient);
@@ -44,13 +42,13 @@ class StackOverflowClientTest {
     @Test
     void fetchLastUpdated_shouldReturnDateWhen200() {
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-            .withQueryParam("site", equalTo("stackoverflow"))
-            .withQueryParam("key", equalTo("fake-key"))
-            .withQueryParam("access_token", equalTo("fake-token"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("""
+                .withQueryParam("site", equalTo("stackoverflow"))
+                .withQueryParam("key", equalTo("fake-key"))
+                .withQueryParam("access_token", equalTo("fake-token"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
                                 {
                                   "items": [
                                     {
@@ -68,21 +66,21 @@ class StackOverflowClientTest {
     @Test
     void fetchLastUpdated_shouldThrowExceptionWhen404() {
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-            .withQueryParam("site", equalTo("stackoverflow"))
-            .willReturn(aResponse().withStatus(404)));
+                .withQueryParam("site", equalTo("stackoverflow"))
+                .willReturn(aResponse().withStatus(404)));
 
         assertThatThrownBy(() -> stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345"))
-            .isInstanceOf(HttpClientErrorException.NotFound.class);
+                .isInstanceOf(HttpClientErrorException.NotFound.class);
     }
 
     @Test
     void fetchLastUpdated_shouldReturnNullWhenEmptyItems() {
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-            .withQueryParam("site", equalTo("stackoverflow"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("{\"items\": []}")));
+                .withQueryParam("site", equalTo("stackoverflow"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"items\": []}")));
 
         OffsetDateTime result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
 
@@ -91,8 +89,11 @@ class StackOverflowClientTest {
 
     @Test
     void supports_shouldReturnTrueForValidStackOverflowUrl() {
-        assertThat(stackOverflowClient.supports("https://stackoverflow.com/questions/12345")).isTrue();
-        assertThat(stackOverflowClient.supports("https://stackoverflow.com/questions/12345/")).isTrue();
-        assertThat(stackOverflowClient.supports("https://github.com/owner/repo")).isFalse();
+        assertThat(stackOverflowClient.supports("https://stackoverflow.com/questions/12345"))
+                .isTrue();
+        assertThat(stackOverflowClient.supports("https://stackoverflow.com/questions/12345/"))
+                .isTrue();
+        assertThat(stackOverflowClient.supports("https://github.com/owner/repo"))
+                .isFalse();
     }
 }

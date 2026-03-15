@@ -24,12 +24,11 @@ class CommandDispatcherTest {
     void setUp() {
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.unknown"), any(), any(Locale.class)))
-            .thenReturn("Неизвестная команда");
+                .thenReturn("Неизвестная команда");
 
         mockCommand = mock(Command.class);
         when(mockCommand.getCommand()).thenReturn("/test");
-        when(mockCommand.execute(any(CommandContext.class)))
-            .thenReturn(new TextCommandResult("test result"));
+        when(mockCommand.execute(any(CommandContext.class))).thenReturn(new TextCommandResult("test result"));
 
         dispatcher = new CommandDispatcher(List.of(mockCommand), messageSource);
     }
@@ -39,9 +38,9 @@ class CommandDispatcherTest {
         CommandResult result = dispatcher.dispatch("/test", 123L);
 
         assertThat(result.getText()).isEqualTo("test result");
-        verify(mockCommand).execute(argThat(ctx ->
-            ctx.text().equals("/test") && ctx.chatId().equals(123L)
-        ));
+        verify(mockCommand)
+                .execute(argThat(
+                        ctx -> ctx.text().equals("/test") && ctx.chatId().equals(123L)));
     }
 
     @Test

@@ -20,9 +20,9 @@ class StartCommandTest {
     void setUp() {
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.start.message"), any(), any(Locale.class)))
-            .thenReturn("Welcome!");
+                .thenReturn("Welcome!");
         when(messageSource.getMessage(eq("command.start.description"), any(), any(Locale.class)))
-            .thenReturn("Start description");
+                .thenReturn("Start description");
 
         command = new StartCommand(messageSource);
     }

@@ -1,5 +1,10 @@
 package backend.academy.linktracker.scrapper.controller;
 
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
 import backend.academy.linktracker.scrapper.dto.request.AddLinkRequest;
 import backend.academy.linktracker.scrapper.dto.request.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
@@ -9,6 +14,8 @@ import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,14 +24,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import java.util.List;
-import java.util.Set;
-
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
 class LinkControllerIntegrationTest {
@@ -39,8 +38,8 @@ class LinkControllerIntegrationTest {
     void setUp() {
         LinkController controller = new LinkController(linkService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
-            .setControllerAdvice(new GlobalExceptionHandler())
-            .build();
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @Test
@@ -49,16 +48,15 @@ class LinkControllerIntegrationTest {
         when(linkService.getLinks(1L, null)).thenReturn(links);
 
         mockMvc.perform(get("/links?chatId=1"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.links[0].url").value("url"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.links[0].url").value("url"));
     }
 
     @Test
     void getLinks_shouldReturn404_whenChatNotFound() throws Exception {
         when(linkService.getLinks(999L, null)).thenThrow(new ChatNotFoundException(999L));
 
-        mockMvc.perform(get("/links?chatId=999"))
-            .andExpect(status().isNotFound());
+        mockMvc.perform(get("/links?chatId=999")).andExpect(status().isNotFound());
     }
 
     @Test
@@ -68,22 +66,21 @@ class LinkControllerIntegrationTest {
         when(linkService.addLink(eq(1L), eq("url"), eq(Set.of("work")))).thenReturn(link);
 
         mockMvc.perform(post("/links?chatId=1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.url").value("url"));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.url").value("url"));
     }
 
     @Test
     void addLink_shouldReturn409_whenAlreadyExists() throws Exception {
         AddLinkRequest request = new AddLinkRequest("url", Set.of("work"));
-        when(linkService.addLink(eq(1L), eq("url"), anySet()))
-            .thenThrow(new LinkAlreadyExistsException("url"));
+        when(linkService.addLink(eq(1L), eq("url"), anySet())).thenThrow(new LinkAlreadyExistsException("url"));
 
         mockMvc.perform(post("/links?chatId=1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-            .andExpect(status().isConflict());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isConflict());
     }
 
     @Test
@@ -92,10 +89,10 @@ class LinkControllerIntegrationTest {
         doNothing().when(linkService).removeLink(1L, "url");
 
         mockMvc.perform(delete("/links?chatId=1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.url").value("url"));
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.url").value("url"));
     }
 
     @Test
@@ -104,9 +101,9 @@ class LinkControllerIntegrationTest {
         doThrow(new LinkNotFoundException("url")).when(linkService).removeLink(1L, "url");
 
         mockMvc.perform(delete("/links?chatId=1")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-            .andExpect(status().isNotFound());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -115,8 +112,8 @@ class LinkControllerIntegrationTest {
         doThrow(new ChatNotFoundException(999L)).when(linkService).removeLink(999L, "url");
 
         mockMvc.perform(delete("/links?chatId=999")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(request)))
-            .andExpect(status().isNotFound());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound());
     }
 }
