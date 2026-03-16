@@ -23,13 +23,16 @@ public class HelpCommand extends BaseCommand {
         StringBuilder message = new StringBuilder();
         message.append(getMessage("command.help.message")).append("\n");
         for (Command cmd : allCommands) {
-            message.append(cmd.getCommand())
+            if (!cmd.getCommand().equals("/help")) { // пропускаем себя
+                message.append(cmd.getCommand())
                     .append(" - ")
                     .append(cmd.getDescription())
                     .append("\n");
+            }
         }
-        // пришлось хардкодить, так как не нашла иное решение
-        // в цикле сама команда help игнорируется
+        // в цикле сама команда help игнорируется даже без условия
+        // условие поставлено для предотвращения теоретических проблем, которые могут возникнуть
+        // если вдруг все же в цикле подтянется команда help
         message.append(getCommand() + " - " + getDescription() + "\n");
         return new TextCommandResult(message.toString());
     }
