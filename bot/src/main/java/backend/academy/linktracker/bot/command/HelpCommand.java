@@ -25,9 +25,9 @@ public class HelpCommand extends BaseCommand {
         for (Command cmd : allCommands) {
             if (!cmd.getCommand().equals("/help")) { // пропускаем себя
                 message.append(cmd.getCommand())
-                    .append(" - ")
-                    .append(cmd.getDescription())
-                    .append("\n");
+                        .append(" - ")
+                        .append(cmd.getDescription())
+                        .append("\n");
             }
         }
         // в цикле сама команда help игнорируется даже без условия
