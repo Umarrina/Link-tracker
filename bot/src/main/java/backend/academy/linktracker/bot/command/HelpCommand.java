@@ -29,7 +29,8 @@ public class HelpCommand extends BaseCommand {
                     .append("\n");
         }
         // пришлось хардкодить, так как не нашла иное решение
-        message.append("/help - Показать список команд\n");
+        // в цикле сама команда help игнорируется
+        message.append(getCommand() + " - " + getDescription() + "\n");
         return new TextCommandResult(message.toString());
     }
 
