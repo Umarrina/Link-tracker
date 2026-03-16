@@ -28,7 +28,8 @@ public class TelegramUpdateListener {
         bot.setUpdatesListener(updates -> {
             for (Update update : updates) {
                 if (update.message() != null && update.message().text() != null) {
-                    commandHandler.handle(update.message().chat().id(), update.message().text());
+                    commandHandler.handle(
+                            update.message().chat().id(), update.message().text());
                 }
             }
             return UpdatesListener.CONFIRMED_UPDATES_ALL;
