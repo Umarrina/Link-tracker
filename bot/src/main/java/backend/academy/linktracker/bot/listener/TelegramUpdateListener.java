@@ -8,10 +8,13 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.annotation.Profile;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 @Component
+@Profile("!test")
+// из-за других таймингов на платформе слушатель запускается рано и делает лишние запросы, что влияет на тесты
 public class TelegramUpdateListener {
 
     private static final Logger log = LoggerFactory.getLogger(TelegramUpdateListener.class);
