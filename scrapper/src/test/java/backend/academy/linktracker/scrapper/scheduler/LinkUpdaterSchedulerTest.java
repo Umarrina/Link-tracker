@@ -9,7 +9,7 @@ import backend.academy.linktracker.scrapper.client.LinkChecker;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
-import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
+import backend.academy.linktracker.scrapper.repository.inMemory.SubscriptionRepositoryInMemory;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -27,7 +27,7 @@ class LinkUpdaterSchedulerTest {
     private LinkService linkService;
 
     @Mock
-    private SubscriptionRepository subscriptionRepository;
+    private SubscriptionRepositoryInMemory subscriptionRepositoryInMemory;
 
     @Mock
     private BotClient botClient;
@@ -42,7 +42,7 @@ class LinkUpdaterSchedulerTest {
 
     @BeforeEach
     void setUp() {
-        scheduler = new LinkUpdaterScheduler(linkService, subscriptionRepository, botClient, List.of(linkChecker));
+        scheduler = new LinkUpdaterScheduler(linkService, subscriptionRepositoryInMemory, botClient, List.of(linkChecker));
     }
 
     @Test
@@ -66,7 +66,7 @@ class LinkUpdaterSchedulerTest {
         when(linkChecker.supports(url)).thenReturn(true);
         when(linkChecker.fetchLastUpdated(url)).thenReturn(newDate);
         List<Subscription> subs = List.of(new Subscription(1L, link, Set.of()), new Subscription(2L, link, Set.of()));
-        when(subscriptionRepository.findByLink(link)).thenReturn(subs);
+        when(subscriptionRepositoryInMemory.findByLink(link)).thenReturn(subs);
 
         scheduler.update();
 

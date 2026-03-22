@@ -5,8 +5,8 @@ import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.model.Chat;
-import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
+import backend.academy.linktracker.scrapper.repository.inMemory.ChatRepositoryInMemory;
+import backend.academy.linktracker.scrapper.repository.inMemory.SubscriptionRepositoryInMemory;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,10 +21,10 @@ import org.mockito.quality.Strictness;
 class ChatServiceTest {
 
     @Mock
-    private ChatRepository chatRepository;
+    private ChatRepositoryInMemory chatRepositoryInMemory;
 
     @Mock
-    private SubscriptionRepository subscriptionRepository;
+    private SubscriptionRepositoryInMemory subscriptionRepositoryInMemory;
 
     @InjectMocks
     private ChatService chatService;
@@ -33,25 +33,25 @@ class ChatServiceTest {
 
     @Test
     void register_shouldSaveNewChat_whenChatDoesNotExist() {
-        when(chatRepository.existsById(chatId)).thenReturn(false);
+        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(false);
 
         chatService.register(chatId);
 
-        verify(chatRepository).save(any(Chat.class));
+        verify(chatRepositoryInMemory).save(any(Chat.class));
     }
 
     @Test
     void register_shouldNotSave_whenChatAlreadyExists() {
-        when(chatRepository.existsById(chatId)).thenReturn(true);
+        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(true);
 
         chatService.register(chatId);
 
-        verify(chatRepository, never()).save(any(Chat.class));
+        verify(chatRepositoryInMemory, never()).save(any(Chat.class));
     }
 
     @Test
     void delete_shouldThrowChatNotFoundException_whenChatNotFound() {
-        when(chatRepository.findById(chatId)).thenReturn(Optional.empty());
+        when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> chatService.delete(chatId)).isInstanceOf(ChatNotFoundException.class);
     }
@@ -59,17 +59,17 @@ class ChatServiceTest {
     @Test
     void delete_shouldRemoveChatAndSubscriptions() {
         Chat chat = new Chat(chatId);
-        when(chatRepository.findById(chatId)).thenReturn(Optional.of(chat));
+        when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.of(chat));
 
         chatService.delete(chatId);
 
-        verify(subscriptionRepository).deleteByChatId(chatId);
-        verify(chatRepository).deleteById(chatId);
+        verify(subscriptionRepositoryInMemory).deleteByChatId(chatId);
+        verify(chatRepositoryInMemory).deleteById(chatId);
     }
 
     @Test
     void getAllChats_shouldReturnAllChats() {
         chatService.getAllChats();
-        verify(chatRepository).findAll();
+        verify(chatRepositoryInMemory).findAll();
     }
 }

@@ -2,33 +2,16 @@ package backend.academy.linktracker.scrapper.repository;
 
 import backend.academy.linktracker.scrapper.model.Link;
 import java.util.Collection;
-import java.util.Map;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.stereotype.Repository;
 
-@Repository
-public class LinkRepository {
-    private final Map<String, Link> links = new ConcurrentHashMap<>();
+public interface LinkRepository {
+    Link save(Link link);
 
-    public Link save(Link link) {
-        links.put(link.getUrl(), link);
-        return link;
-    }
+    Optional<Link> findByUrl(String url);
 
-    public Optional<Link> findByUrl(String url) {
-        return Optional.ofNullable(links.get(url));
-    }
+    Collection<Link> findAll();
 
-    public Collection<Link> findAll() {
-        return links.values();
-    }
+    boolean existsByUrl(String url);
 
-    public boolean existsByUrl(String url) {
-        return links.containsKey(url);
-    }
-
-    public void deleteByUrl(String url) {
-        links.remove(url);
-    }
+    void deleteByUrl(String url);
 }
