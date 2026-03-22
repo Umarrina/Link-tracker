@@ -2,13 +2,13 @@ package backend.academy.linktracker.scrapper.repository.inMemory;
 
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
-import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository

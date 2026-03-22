@@ -1,12 +1,11 @@
 package backend.academy.linktracker.scrapper.repository.inMemory;
 
 import backend.academy.linktracker.scrapper.model.Chat;
+import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-
-import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import org.springframework.stereotype.Repository;
 
 @Repository

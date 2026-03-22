@@ -48,7 +48,8 @@ class LinkServiceTest {
 
     @BeforeEach
     void setUp() {
-        linkService = new LinkService(chatRepositoryInMemory, linkRepositoryInMemory, subscriptionRepositoryInMemory, List.of(linkChecker));
+        linkService = new LinkService(
+                chatRepositoryInMemory, linkRepositoryInMemory, subscriptionRepositoryInMemory, List.of(linkChecker));
     }
 
     @Test

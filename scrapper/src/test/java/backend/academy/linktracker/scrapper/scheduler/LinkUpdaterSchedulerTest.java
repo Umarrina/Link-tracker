@@ -42,7 +42,8 @@ class LinkUpdaterSchedulerTest {
 
     @BeforeEach
     void setUp() {
-        scheduler = new LinkUpdaterScheduler(linkService, subscriptionRepositoryInMemory, botClient, List.of(linkChecker));
+        scheduler =
+                new LinkUpdaterScheduler(linkService, subscriptionRepositoryInMemory, botClient, List.of(linkChecker));
     }
 
     @Test
