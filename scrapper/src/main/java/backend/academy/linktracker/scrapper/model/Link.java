@@ -7,7 +7,7 @@ import java.util.concurrent.atomic.AtomicLong;
 public class Link {
     private static final AtomicLong idGenerator = new AtomicLong(0);
 
-    private final Long id;
+    private Long id;
     private final String url;
     private OffsetDateTime lastUpdated;
 
@@ -44,5 +44,9 @@ public class Link {
     @Override
     public int hashCode() {
         return Objects.hash(url);
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 }
