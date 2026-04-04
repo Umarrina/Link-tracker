@@ -10,11 +10,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>backend.academy.link-tracker</groupId>
+    <groupId>backend.academy.linkEntity-tracker</groupId>
     <artifactId>parent</artifactId>
     <version>${revision}</version>
     <packaging>pom</packaging>
-    <name>link-tracker-parent</name>
+    <name>linkEntity-tracker-parent</name>
 
     <url/>
     <licenses>

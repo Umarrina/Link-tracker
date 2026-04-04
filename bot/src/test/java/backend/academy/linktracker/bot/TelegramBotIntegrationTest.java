@@ -107,7 +107,7 @@ class TelegramBotIntegrationTest implements WithAssertions {
                               "first_name": "Test",
                               "username": "testuser"
                             },
-                            "chat": {
+                            "chatEntity": {
                               "id": 987654321,
                               "type": "private"
                             },
