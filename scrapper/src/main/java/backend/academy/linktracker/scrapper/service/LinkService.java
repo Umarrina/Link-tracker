@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -45,6 +46,7 @@ public class LinkService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
     public Link addLink(Long chatId, String url, Set<String> tags) {
         chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
 
@@ -67,6 +69,7 @@ public class LinkService {
         return link;
     }
 
+    @Transactional
     public void removeLink(Long chatId, String url) {
         if (!chatRepository.existsById(chatId)) {
             throw new ChatNotFoundException(chatId);

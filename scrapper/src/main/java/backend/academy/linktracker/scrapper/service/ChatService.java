@@ -5,6 +5,7 @@ import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.Collection;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -17,12 +18,14 @@ public class ChatService {
         this.subscriptionRepository = subscriptionRepository;
     }
 
+    @Transactional
     public void register(Long chatId) {
         if (!chatRepository.existsById(chatId)) {
             chatRepository.save(new Chat(chatId));
         }
     }
 
+    @Transactional
     public void delete(Long chatId) {
         chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
         chatRepository.deleteById(chatId);
