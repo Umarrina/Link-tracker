@@ -11,7 +11,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Repository;
 
-@Repository
+//@Repository
 public class SubscriptionRepositoryInMemory implements SubscriptionRepository {
     private final Map<Long, List<Subscription>> subscriptionsByChat = new ConcurrentHashMap<>();
 
