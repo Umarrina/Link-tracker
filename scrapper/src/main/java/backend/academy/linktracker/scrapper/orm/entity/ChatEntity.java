@@ -12,11 +12,11 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Chat {
+public class ChatEntity {
     @Id
     private Long id;
 
-    public Chat(Long id) {
+    public ChatEntity(Long id) {
         this.id = id;
     }
 }
