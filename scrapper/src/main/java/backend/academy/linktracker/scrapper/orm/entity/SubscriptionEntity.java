@@ -15,7 +15,7 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Subscription {
+public class SubscriptionEntity {
     @EmbeddedId
     private SubscriptionId id;
 
@@ -27,11 +27,11 @@ public class Subscription {
     @ManyToOne
     @MapsId("linkId")
     @JoinColumn(name = "link_id")
-    private Link link;
+    private LinkEntity linkEntity;
 
-    public Subscription(ChatEntity chatEntity, Link link) {
+    public SubscriptionEntity(ChatEntity chatEntity, LinkEntity linkEntity) {
         this.chatEntity = chatEntity;
-        this.link = link;
-        this.id = new SubscriptionId(chatEntity.getId(), link.getId());
+        this.linkEntity = linkEntity;
+        this.id = new SubscriptionId(chatEntity.getId(), linkEntity.getId());
     }
 }

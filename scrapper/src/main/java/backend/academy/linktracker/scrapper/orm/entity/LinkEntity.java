@@ -16,7 +16,7 @@ import java.time.OffsetDateTime;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Link {
+public class LinkEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -27,7 +27,7 @@ public class Link {
     @Column(name = "last_updated", nullable = false)
     private OffsetDateTime lastUpdated;
 
-    public Link(String url) {
+    public LinkEntity(String url) {
         this.url = url;
         this.lastUpdated = OffsetDateTime.now();
     }
