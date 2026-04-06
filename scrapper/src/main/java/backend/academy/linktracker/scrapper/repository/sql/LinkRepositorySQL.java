@@ -4,6 +4,7 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import org.springframework.dao.DataAccessException;
 import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -45,9 +46,11 @@ public class LinkRepositorySQL implements LinkRepository {
     }
 
     @Override
-    public Collection<Link> findAll() {
+    public Collection<Link> findAll(Pageable pageable) {
+        int limit = pageable.getPageSize();
+        int offset = (int) pageable.getOffset();
         List<Link> links = new ArrayList<>();
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList("select id, url, last_updated from links");
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList("select id, url, last_updated from links order by id limit ? offset ?", limit, offset);
         for (Map<String, Object> row : rows) {
             Long id = (Long) row.get("id");
             String url = (String) row.get("url");
