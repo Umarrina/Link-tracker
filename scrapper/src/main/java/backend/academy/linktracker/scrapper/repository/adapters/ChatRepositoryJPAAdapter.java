@@ -40,6 +40,8 @@ public class ChatRepositoryJPAAdapter implements ChatRepository {
 
     @Override
     public Collection<Chat> findAll() {
-        return chatRepository.findAll().stream().map(chatEntity -> new Chat(chatEntity.getId())).collect(Collectors.toList());
+        return chatRepository.findAll().stream()
+                .map(chatEntity -> new Chat(chatEntity.getId()))
+                .collect(Collectors.toList());
     }
 }

@@ -6,9 +6,8 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
-import org.springframework.stereotype.Repository;
 
-//@Repository
+// @Repository
 public class ChatRepositoryInMemory implements ChatRepository {
     private final Map<Long, Chat> chats = new ConcurrentHashMap<>();
 

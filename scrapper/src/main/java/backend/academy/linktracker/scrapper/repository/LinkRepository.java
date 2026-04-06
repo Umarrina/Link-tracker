@@ -1,9 +1,9 @@
 package backend.academy.linktracker.scrapper.repository;
 
 import backend.academy.linktracker.scrapper.model.Link;
-import org.springframework.data.domain.Pageable;
 import java.util.Collection;
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
 
 public interface LinkRepository {
     Link save(Link link);
