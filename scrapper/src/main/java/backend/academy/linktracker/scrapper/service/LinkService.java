@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -85,7 +86,7 @@ public class LinkService {
         }
     }
 
-    public Collection<Link> getAllLinks() {
-        return linkRepository.findAll();
+    public Collection<Link> getAllLinks(Pageable pageable) {
+        return linkRepository.findAll(pageable);
     }
 }

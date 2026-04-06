@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 //@Repository
@@ -21,7 +22,7 @@ public class LinkRepositoryInMemory implements LinkRepository {
         return Optional.ofNullable(links.get(url));
     }
 
-    public Collection<Link> findAll() {
+    public Collection<Link> findAll(Pageable pageable) {
         return links.values();
     }
 

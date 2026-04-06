@@ -13,6 +13,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -37,19 +40,30 @@ public class LinkUpdaterScheduler {
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
     public void update() {
+        int pageSize = 100;
+        int pageNumber = 0;
+        boolean hasNext = true;
         log.info("Starting link update check");
-        Collection<Link> allLinks = linkService.getAllLinks();
 
-        for (Link link : allLinks) {
-            try {
-                OffsetDateTime lastUpdated = fetchLastUpdated(link.getUrl());
-                if (lastUpdated != null && lastUpdated.isAfter(link.getLastUpdated())) {
-                    notifySubscribers(link);
-                    link.setLastUpdated(lastUpdated);
-                }
-            } catch (Exception e) {
-                log.error("Failed to check link: {}", link.getUrl(), e);
+        while (hasNext) {
+            Pageable pageable = PageRequest.of(pageSize, pageSize, Sort.by("id").ascending());
+            Collection<Link> linksPage = linkService.getAllLinks(pageable);
+            if (linksPage.isEmpty()) {
+                break;
             }
+            for (Link link : linksPage) {
+                try {
+                    OffsetDateTime lastUpdated = fetchLastUpdated(link.getUrl());
+                    if (lastUpdated != null && lastUpdated.isAfter(link.getLastUpdated())) {
+                        notifySubscribers(link);
+                        link.setLastUpdated(lastUpdated);
+                    }
+                } catch (Exception e) {
+                    log.error("Failed to check link: {}", link.getUrl(), e);
+                }
+            }
+            pageNumber++;
+            hasNext = linksPage.size() == pageSize;
         }
     }
 
