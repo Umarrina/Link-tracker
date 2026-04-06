@@ -2,7 +2,6 @@ package backend.academy.linktracker.scrapper.config;
 
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import backend.academy.linktracker.scrapper.repository.LinkTagRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.repository.adapters.ChatRepositoryJPAAdapter;
 import backend.academy.linktracker.scrapper.repository.adapters.LinkRepositoryJPAAdapter;
@@ -36,8 +35,13 @@ public class DatabaseConfig {
 
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM", matchIfMissing = true)
-    public SubscriptionRepository subscriptionRepositoryORM(SubscriptionRepositoryJPA subscriptionRepository, ChatRepositoryJPA chatRepository, LinkRepositoryJPA linkRepository, LinkTagRepositoryJPA linkTagRepository) {
-        return new SubscriptionRepositoryJPAAdapter(subscriptionRepository, chatRepository, linkRepository, linkTagRepository);
+    public SubscriptionRepository subscriptionRepositoryORM(
+            SubscriptionRepositoryJPA subscriptionRepository,
+            ChatRepositoryJPA chatRepository,
+            LinkRepositoryJPA linkRepository,
+            LinkTagRepositoryJPA linkTagRepository) {
+        return new SubscriptionRepositoryJPAAdapter(
+                subscriptionRepository, chatRepository, linkRepository, linkTagRepository);
     }
 
     @Bean

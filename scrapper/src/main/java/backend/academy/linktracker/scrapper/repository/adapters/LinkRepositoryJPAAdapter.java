@@ -4,10 +4,10 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.orm.entity.LinkEntity;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.jpa.LinkRepositoryJPA;
-import org.springframework.data.domain.Pageable;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Pageable;
 
 public class LinkRepositoryJPAAdapter implements LinkRepository {
 
@@ -34,26 +34,26 @@ public class LinkRepositoryJPAAdapter implements LinkRepository {
         return link;
     }
 
-
     @Override
     public Optional<Link> findByUrl(String url) {
-        return linkRepository.findByUrl(url)
-            .map(entity -> {
-                Link link = new Link(entity.getUrl());
-                link.setId(entity.getId());
-                link.setLastUpdated(entity.getLastUpdated());
-                return link;
-            });
-    }
-
-    @Override
-    public Collection<Link> findAll(Pageable pageable) {
-        return linkRepository.findAll(pageable).stream().map(entity -> {
+        return linkRepository.findByUrl(url).map(entity -> {
             Link link = new Link(entity.getUrl());
             link.setId(entity.getId());
             link.setLastUpdated(entity.getLastUpdated());
             return link;
-        }).collect(Collectors.toList());
+        });
+    }
+
+    @Override
+    public Collection<Link> findAll(Pageable pageable) {
+        return linkRepository.findAll(pageable).stream()
+                .map(entity -> {
+                    Link link = new Link(entity.getUrl());
+                    link.setId(entity.getId());
+                    link.setLastUpdated(entity.getLastUpdated());
+                    return link;
+                })
+                .collect(Collectors.toList());
     }
 
     @Override

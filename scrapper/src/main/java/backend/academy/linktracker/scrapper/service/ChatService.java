@@ -4,8 +4,8 @@ import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
-import java.util.Collection;
 import jakarta.transaction.Transactional;
+import java.util.Collection;
 import org.springframework.stereotype.Service;
 
 @Service

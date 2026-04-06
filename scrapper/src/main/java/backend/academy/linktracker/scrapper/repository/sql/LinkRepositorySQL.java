@@ -2,16 +2,16 @@ package backend.academy.linktracker.scrapper.repository.sql;
 
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import org.springframework.dao.DataAccessException;
-import org.springframework.dao.EmptyResultDataAccessException;
-import org.springframework.data.domain.Pageable;
-import org.springframework.jdbc.core.JdbcTemplate;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.EmptyResultDataAccessException;
+import org.springframework.data.domain.Pageable;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 public class LinkRepositorySQL implements LinkRepository {
 
@@ -23,7 +23,10 @@ public class LinkRepositorySQL implements LinkRepository {
 
     @Override
     public Link save(Link link) {
-        jdbcTemplate.update("insert into links (url, last_updated) values (?, ?) on conflict (url) do nothing", link.getUrl(), link.getLastUpdated());
+        jdbcTemplate.update(
+                "insert into links (url, last_updated) values (?, ?) on conflict (url) do nothing",
+                link.getUrl(),
+                link.getLastUpdated());
         Optional<Link> linkSql = findByUrl(link.getUrl());
         if (linkSql.isPresent()) {
             return linkSql.get();
@@ -35,7 +38,8 @@ public class LinkRepositorySQL implements LinkRepository {
     public Optional<Link> findByUrl(String url) {
         try {
             Long id = jdbcTemplate.queryForObject("select id from links where url = ?", Long.class, url);
-            OffsetDateTime lastUpdated = jdbcTemplate.queryForObject("select last_updated from links where url = ?", OffsetDateTime.class, url);
+            OffsetDateTime lastUpdated = jdbcTemplate.queryForObject(
+                    "select last_updated from links where url = ?", OffsetDateTime.class, url);
             Link link = new Link(url);
             link.setId(id);
             link.setLastUpdated(lastUpdated);
@@ -50,7 +54,8 @@ public class LinkRepositorySQL implements LinkRepository {
         int limit = pageable.getPageSize();
         int offset = (int) pageable.getOffset();
         List<Link> links = new ArrayList<>();
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList("select id, url, last_updated from links order by id limit ? offset ?", limit, offset);
+        List<Map<String, Object>> rows = jdbcTemplate.queryForList(
+                "select id, url, last_updated from links order by id limit ? offset ?", limit, offset);
         for (Map<String, Object> row : rows) {
             Long id = (Long) row.get("id");
             String url = (String) row.get("url");
