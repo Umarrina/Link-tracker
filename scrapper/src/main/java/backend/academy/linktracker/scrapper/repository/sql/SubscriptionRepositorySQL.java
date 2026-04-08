@@ -118,7 +118,7 @@ public class SubscriptionRepositorySQL implements SubscriptionRepository {
         for (Long chatId : chatIds) {
             Set<String> tags = new HashSet<>();
             List<Map<String, Object>> tagRows = jdbcTemplate.queryForList(
-                    "select tag from link_tags WHERE subscription_chat_id = ? and subscriptoin_link_id = ?",
+                    "select tag from link_tags WHERE subscription_chat_id = ? and subscription_link_id = ?",
                     chatId,
                     link.getId());
             for (Map<String, Object> tagRow : tagRows) {
