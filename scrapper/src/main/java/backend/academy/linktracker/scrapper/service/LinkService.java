@@ -76,4 +76,9 @@ public class LinkService {
     public void updateLink(Link link) {
         repositoryFacade.save(link);
     }
+
+    @Transactional
+    public void updateLastUpdated(Link link) {
+        linkRepository.save(link);
+    }
 }
