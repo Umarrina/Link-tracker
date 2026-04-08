@@ -46,7 +46,7 @@ public class LinkUpdaterScheduler {
         log.info("Starting link update check");
 
         while (hasNext) {
-            Pageable pageable = PageRequest.of(pageSize, pageSize, Sort.by("id").ascending());
+            Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
             Collection<Link> linksPage = linkService.getAllLinks(pageable);
             if (linksPage.isEmpty()) {
                 break;
@@ -57,6 +57,7 @@ public class LinkUpdaterScheduler {
                     if (lastUpdated != null && lastUpdated.isAfter(link.getLastUpdated())) {
                         notifySubscribers(link);
                         link.setLastUpdated(lastUpdated);
+                        linkService.updateLastUpdated(link);
                     }
                 } catch (Exception e) {
                     log.error("Failed to check link: {}", link.getUrl(), e);

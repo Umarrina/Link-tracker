@@ -89,4 +89,9 @@ public class LinkService {
     public Collection<Link> getAllLinks(Pageable pageable) {
         return linkRepository.findAll(pageable);
     }
+
+    @Transactional
+    public void updateLastUpdated(Link link) {
+        linkRepository.save(link);
+    }
 }
