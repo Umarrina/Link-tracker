@@ -20,7 +20,7 @@ public class ChatRepositorySQL implements ChatRepository {
     @Override
     public Optional<Chat> findById(Long id) {
         try {
-            Long chatId = jdbcTemplate.queryForObject("select * from chats where id = ?", Long.class, id);
+            Long chatId = jdbcTemplate.queryForObject("select id from chats where id = ?", Long.class, id);
             if (chatId == null) {
                 return Optional.empty();
             }
