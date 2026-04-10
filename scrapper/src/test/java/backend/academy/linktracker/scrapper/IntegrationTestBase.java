@@ -1,18 +1,27 @@
 package backend.academy.linktracker.scrapper;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
-import org.testcontainers.postgresql.PostgreSQLContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
 
-@Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class IntegrationTestBase {
 
-    @Container
-    static PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:15").withDatabaseName("testdb").withUsername("test").withPassword("test");
+    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:15")
+            .withDatabaseName("testdb")
+            .withUsername("test")
+            .withPassword("test");
+
+    static {
+        POSTGRES.start();
+    }
+
+    @Autowired
+    protected JdbcTemplate jdbcTemplate;
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -23,11 +32,14 @@ public abstract class IntegrationTestBase {
         registry.add("spring.liquibase.change-log", () -> "classpath:db/changelog/db.changelog-master.xml");
         registry.add("spring.jpa.hibernate.ddl-auto", () -> "none");
         registry.add("app.bot.base-url", () -> "http://localhost:8080");
-
         registry.add("app.github.token", () -> "dummy-github-token");
         registry.add("app.stackoverflow.key", () -> "dummy-stackoverflow-key");
         registry.add("app.stackoverflow.access-token", () -> "dummy-stackoverflow-access-token");
-
         registry.add("app.scheduler.interval", () -> "60000");
+    }
+
+    @BeforeEach
+    void cleanDatabase() {
+        jdbcTemplate.execute("TRUNCATE TABLE link_tags, subscriptions, links, chats RESTART IDENTITY CASCADE");
     }
 }
