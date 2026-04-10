@@ -1,0 +1,9 @@
+--liquibase formatted sql
+
+--changeset liquibase:1
+--include file:changesets/V1__create_tables.sql
+--endChangeset
+
+--changeset liquibase:2
+--include file:changesets/V2__create_index.sql
+--endChangeset

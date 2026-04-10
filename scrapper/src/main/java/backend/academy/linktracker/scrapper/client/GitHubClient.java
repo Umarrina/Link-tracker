@@ -2,7 +2,8 @@ package backend.academy.linktracker.scrapper.client;
 
 import backend.academy.linktracker.scrapper.dto.response.GitHubRepositoryResponse;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
-import java.time.OffsetDateTime;
+
+import java.sql.Timestamp;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
@@ -22,7 +23,7 @@ public class GitHubClient implements LinkChecker {
                 .build();
     }
 
-    public OffsetDateTime fetchLastUpdated(String url) {
+    public Timestamp fetchLastUpdated(String url) {
         Matcher matcher = GITHUB_PATTERN.matcher(url);
         if (!matcher.matches()) {
             return null;

@@ -6,6 +6,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,10 +27,10 @@ public class LinkEntity {
     private String url;
 
     @Column(name = "last_updated", nullable = false)
-    private OffsetDateTime lastUpdated;
+    private Timestamp lastUpdated;
 
     public LinkEntity(String url) {
         this.url = url;
-        this.lastUpdated = OffsetDateTime.now();
+        this.lastUpdated = Timestamp.from(Instant.now());
     }
 }

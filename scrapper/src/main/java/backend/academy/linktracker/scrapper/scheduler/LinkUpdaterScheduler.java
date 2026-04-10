@@ -7,7 +7,7 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.service.LinkService;
-import java.time.OffsetDateTime;
+import java.sql.Timestamp;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -53,8 +53,8 @@ public class LinkUpdaterScheduler {
             }
             for (Link link : linksPage) {
                 try {
-                    OffsetDateTime lastUpdated = fetchLastUpdated(link.getUrl());
-                    if (lastUpdated != null && lastUpdated.isAfter(link.getLastUpdated())) {
+                    Timestamp lastUpdated = fetchLastUpdated(link.getUrl());
+                    if (lastUpdated != null && lastUpdated.after(link.getLastUpdated())) {
                         notifySubscribers(link);
                         link.setLastUpdated(lastUpdated);
                         linkService.updateLastUpdated(link);
@@ -68,7 +68,7 @@ public class LinkUpdaterScheduler {
         }
     }
 
-    private OffsetDateTime fetchLastUpdated(String url) {
+    private Timestamp fetchLastUpdated(String url) {
         for (LinkChecker checker : linkCheckers) {
             if (checker.supports(url)) {
                 return checker.fetchLastUpdated(url);

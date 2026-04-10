@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.repository.sql;
 
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
+import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -38,8 +39,8 @@ public class LinkRepositorySQL implements LinkRepository {
     public Optional<Link> findByUrl(String url) {
         try {
             Long id = jdbcTemplate.queryForObject("select id from links where url = ?", Long.class, url);
-            OffsetDateTime lastUpdated = jdbcTemplate.queryForObject(
-                    "select last_updated from links where url = ?", OffsetDateTime.class, url);
+            Timestamp lastUpdated = jdbcTemplate.queryForObject(
+                    "select last_updated from links where url = ?", Timestamp.class, url);
             Link link = new Link(url);
             link.setId(id);
             link.setLastUpdated(lastUpdated);
@@ -59,7 +60,7 @@ public class LinkRepositorySQL implements LinkRepository {
         for (Map<String, Object> row : rows) {
             Long id = (Long) row.get("id");
             String url = (String) row.get("url");
-            OffsetDateTime lastUpdated = (OffsetDateTime) row.get("last_updated");
+            Timestamp lastUpdated = (Timestamp) row.get("last_updated");
             Link link = new Link(url);
             link.setId(id);
             link.setLastUpdated(lastUpdated);

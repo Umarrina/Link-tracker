@@ -1,5 +1,7 @@
 package backend.academy.linktracker.scrapper.model;
 
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
@@ -9,12 +11,12 @@ public class Link {
 
     private Long id;
     private final String url;
-    private OffsetDateTime lastUpdated;
+    private Timestamp lastUpdated;
 
     public Link(String url) {
         this.id = idGenerator.incrementAndGet();
         this.url = url;
-        this.lastUpdated = OffsetDateTime.now();
+        this.lastUpdated = Timestamp.from(Instant.now());
     }
 
     public Long getId() {
@@ -25,11 +27,11 @@ public class Link {
         return url;
     }
 
-    public OffsetDateTime getLastUpdated() {
+    public Timestamp getLastUpdated() {
         return lastUpdated;
     }
 
-    public void setLastUpdated(OffsetDateTime lastUpdated) {
+    public void setLastUpdated(Timestamp lastUpdated) {
         this.lastUpdated = lastUpdated;
     }
 
