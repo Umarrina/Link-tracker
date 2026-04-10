@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.repository.sql;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
+import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -57,7 +58,7 @@ public class SubscriptionRepositorySQL implements SubscriptionRepository {
             Map<String, Object> linkRow =
                     jdbcTemplate.queryForMap("SELECT id, url, last_updated FROM links WHERE id = ?", linkId);
             String url = (String) linkRow.get("url");
-            OffsetDateTime lastUpdated = (OffsetDateTime) linkRow.get("last_updated");
+            Timestamp lastUpdated = (Timestamp) linkRow.get("last_updated");
             Link link = new Link(url);
             link.setId(linkId);
             link.setLastUpdated(lastUpdated);
@@ -90,7 +91,7 @@ public class SubscriptionRepositorySQL implements SubscriptionRepository {
             Map<String, Object> linkRow =
                     jdbcTemplate.queryForMap("SELECT id, url, last_updated FROM links WHERE id = ?", linkId);
             String url = (String) linkRow.get("url");
-            OffsetDateTime lastUpdated = (OffsetDateTime) linkRow.get("last_updated");
+            Timestamp lastUpdated = (Timestamp) linkRow.get("last_updated");
             Link link = new Link(url);
             link.setId(linkId);
             link.setLastUpdated(lastUpdated);

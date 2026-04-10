@@ -11,7 +11,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Getter
 public class LinkTagId implements Serializable {
-    private Long subcriptionChatId;
+    private Long subscriptionChatId;
     private Long subscriptionLinkId;
     private String tag;
 }
+
