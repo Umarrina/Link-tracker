@@ -24,11 +24,11 @@ public class LinkRepositorySQL implements LinkRepository {
     @Override
     public Link save(Link link) {
         jdbcTemplate.update(
-            "insert into links (url, last_updated) values (?, ?) on conflict (url) do nothing",
-            link.getUrl(),
-            link.getLastUpdated());
+                "insert into links (url, last_updated) values (?, ?) on conflict (url) do nothing",
+                link.getUrl(),
+                link.getLastUpdated());
         return findByUrl(link.getUrl())
-            .orElseThrow(() -> new RuntimeException("Link not found after save: " + link.getUrl()));
+                .orElseThrow(() -> new RuntimeException("Link not found after save: " + link.getUrl()));
     }
 
     @Override
