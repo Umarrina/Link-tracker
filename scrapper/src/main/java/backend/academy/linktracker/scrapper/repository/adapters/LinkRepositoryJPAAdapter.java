@@ -8,6 +8,7 @@ import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
 
 public class LinkRepositoryJPAAdapter implements LinkRepository {
 
@@ -62,10 +63,8 @@ public class LinkRepositoryJPAAdapter implements LinkRepository {
     }
 
     @Override
+    @Transactional
     public void deleteByUrl(String url) {
-        Optional<LinkEntity> existing = linkRepository.findByUrl(url);
-        if (existing.isPresent()) {
-            linkRepository.deleteByUrl(existing.get());
-        }
+        linkRepository.findByUrl(url).ifPresent(linkRepository::delete);
     }
 }
