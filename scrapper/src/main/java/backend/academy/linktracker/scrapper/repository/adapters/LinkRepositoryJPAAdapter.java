@@ -23,7 +23,7 @@ public class LinkRepositoryJPAAdapter implements LinkRepository {
         Optional<LinkEntity> existing = linkRepository.findByUrl(link.getUrl());
         LinkEntity entity;
         if (existing.isPresent()) {
-            entity = existing.get();
+            entity = existing.orElseThrow(() -> new RuntimeException("Link not found: " + link.getUrl()));
             entity.setLastUpdated(link.getLastUpdated());
         } else {
             entity = new LinkEntity(link.getUrl());
