@@ -24,16 +24,16 @@ public class SubscriptionRepositorySQL implements SubscriptionRepository {
         Long chatId = subscription.getChatId();
         Long linkId = subscription.getLink().getId();
         jdbcTemplate.update(
-            "insert into subscriptions (chat_id, link_id) values (?, ?) on conflict do nothing", chatId, linkId);
+                "insert into subscriptions (chat_id, link_id) values (?, ?) on conflict do nothing", chatId, linkId);
         jdbcTemplate.update(
-            "delete from link_tags where subscription_chat_id = ? and subscription_link_id = ?", chatId, linkId);
+                "delete from link_tags where subscription_chat_id = ? and subscription_link_id = ?", chatId, linkId);
         if (subscription.getTags() != null) {
             for (String tag : subscription.getTags()) {
                 jdbcTemplate.update(
-                    "insert into link_tags (subscription_chat_id, subscription_link_id, tag) values (?, ?, ?)",
-                    chatId,
-                    linkId,
-                    tag);
+                        "insert into link_tags (subscription_chat_id, subscription_link_id, tag) values (?, ?, ?)",
+                        chatId,
+                        linkId,
+                        tag);
             }
         }
     }
@@ -43,14 +43,14 @@ public class SubscriptionRepositorySQL implements SubscriptionRepository {
         Long linkId = jdbcTemplate.queryForObject("SELECT id FROM links WHERE url = ?", Long.class, url);
         jdbcTemplate.update("DELETE FROM subscriptions WHERE chat_id = ? AND link_id = ?", chatId, linkId);
         jdbcTemplate.update(
-            "DELETE FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?", chatId, linkId);
+                "DELETE FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?", chatId, linkId);
     }
 
     @Override
     public List<Subscription> findByChatId(Long chatId) {
         List<Subscription> subscriptions = new ArrayList<>();
-        List<Long> linkIds = jdbcTemplate.queryForList(
-            "SELECT link_id FROM subscriptions WHERE chat_id = ?", Long.class, chatId);
+        List<Long> linkIds =
+                jdbcTemplate.queryForList("SELECT link_id FROM subscriptions WHERE chat_id = ?", Long.class, chatId);
         for (Long linkId : linkIds) {
             subscriptions.add(buildSubscription(chatId, linkId));
         }
@@ -73,13 +73,13 @@ public class SubscriptionRepositorySQL implements SubscriptionRepository {
     public List<Subscription> findByLink(Link link) {
         List<Subscription> subscriptions = new ArrayList<>();
         List<Long> chatIds = jdbcTemplate.queryForList(
-            "SELECT chat_id FROM subscriptions WHERE link_id = ?", Long.class, link.getId());
+                "SELECT chat_id FROM subscriptions WHERE link_id = ?", Long.class, link.getId());
         for (Long chatId : chatIds) {
             Set<String> tags = new HashSet<>();
             List<Map<String, Object>> tagRows = jdbcTemplate.queryForList(
-                "SELECT tag FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?",
-                chatId,
-                link.getId());
+                    "SELECT tag FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?",
+                    chatId,
+                    link.getId());
             for (Map<String, Object> tagRow : tagRows) {
                 tags.add((String) tagRow.get("tag"));
             }
@@ -95,8 +95,8 @@ public class SubscriptionRepositorySQL implements SubscriptionRepository {
     }
 
     private Subscription buildSubscription(Long chatId, Long linkId) {
-        Map<String, Object> linkRow = jdbcTemplate.queryForMap(
-            "SELECT id, url, last_updated FROM links WHERE id = ?", linkId);
+        Map<String, Object> linkRow =
+                jdbcTemplate.queryForMap("SELECT id, url, last_updated FROM links WHERE id = ?", linkId);
         String url = (String) linkRow.get("url");
         Timestamp lastUpdated = (Timestamp) linkRow.get("last_updated");
         Link link = new Link(url);
@@ -105,8 +105,9 @@ public class SubscriptionRepositorySQL implements SubscriptionRepository {
 
         Set<String> tags = new HashSet<>();
         List<Map<String, Object>> tagRows = jdbcTemplate.queryForList(
-            "SELECT tag FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?",
-            chatId, linkId);
+                "SELECT tag FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?",
+                chatId,
+                linkId);
         for (Map<String, Object> row : tagRows) {
             tags.add((String) row.get("tag"));
         }
