@@ -20,8 +20,8 @@ spring:
         show_sql: true
         format_sql: true
   liquibase:
-    change-log: classpath:db/changelog/db.changelog-master.sql
     enabled: true
+    change-log: classpath:db/changelog/db.changelog-master.xml
 
 app:
   stackoverflow:
