@@ -201,7 +201,6 @@
             <scope>test</scope>
         </dependency>
 
-
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
@@ -210,15 +209,6 @@
     </dependencies>
 
     <build>
-<!--        <resources>-->
-<!--            <resource>-->
-<!--                <directory>src/main/resources/migrations</directory>-->
-<!--                <targetPath>db/changelog</targetPath>-->
-<!--                <includes>-->
-<!--                    <include>**/*.sql</include>-->
-<!--                </includes>-->
-<!--            </resource>-->
-<!--        </resources>-->
         <plugins>
             <!-- .proto gRPC compilation: -->
             <!-- <plugin> -->
