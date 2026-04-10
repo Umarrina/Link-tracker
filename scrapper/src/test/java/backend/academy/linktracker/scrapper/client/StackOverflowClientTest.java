@@ -1,9 +1,6 @@
 package backend.academy.linktracker.scrapper.client;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
-import static com.github.tomakehurst.wiremock.client.WireMock.get;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -11,7 +8,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import java.lang.reflect.Field;
-import java.time.OffsetDateTime;
+import java.sql.Timestamp;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -41,6 +39,8 @@ class StackOverflowClientTest {
 
     @Test
     void fetchLastUpdated_shouldReturnDateWhen200() {
+        Timestamp expected = Timestamp.from(Instant.parse("2025-03-14T12:00:00Z"));
+
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
                 .withQueryParam("site", equalTo("stackoverflow"))
                 .withQueryParam("key", equalTo("fake-key"))
@@ -48,19 +48,19 @@ class StackOverflowClientTest {
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader("Content-Type", "application/json")
-                        .withBody("""
+                        .withBody(String.format("""
                                 {
                                   "items": [
                                     {
-                                      "last_activity_date": 1741953600
+                                      "last_activity_date": %d
                                     }
                                   ]
                                 }
-                                """)));
+                                """, expected.getTime() / 1000))));
 
-        OffsetDateTime result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
+        Timestamp result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
 
-        assertThat(result).isEqualTo(OffsetDateTime.parse("2025-03-14T12:00:00Z"));
+        assertThat(result).isEqualTo(expected);
     }
 
     @Test
@@ -82,7 +82,7 @@ class StackOverflowClientTest {
                         .withHeader("Content-Type", "application/json")
                         .withBody("{\"items\": []}")));
 
-        OffsetDateTime result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
+        Timestamp result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
 
         assertThat(result).isNull();
     }

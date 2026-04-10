@@ -5,7 +5,8 @@ import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.dto.response.GitHubRepositoryResponse;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
-import java.time.OffsetDateTime;
+import java.sql.Timestamp;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -39,7 +40,7 @@ class GitHubClientTest {
 
     @Test
     void fetchLastUpdated_shouldReturnDateWhen200() {
-        OffsetDateTime expected = OffsetDateTime.parse("2025-03-14T12:00:00Z");
+        Timestamp expected = Timestamp.from(Instant.parse("2025-03-14T12:00:00Z"));
         GitHubRepositoryResponse response = mock(GitHubRepositoryResponse.class);
         when(response.updatedAt()).thenReturn(expected);
 
@@ -48,7 +49,7 @@ class GitHubClientTest {
         when(requestUriSpec.retrieve()).thenReturn(responseSpec);
         when(responseSpec.body(GitHubRepositoryResponse.class)).thenReturn(response);
 
-        OffsetDateTime result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
+        Timestamp result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
 
         assertThat(result).isEqualTo(expected);
     }
@@ -60,14 +61,14 @@ class GitHubClientTest {
         when(requestUriSpec.retrieve()).thenReturn(responseSpec);
         when(responseSpec.body(GitHubRepositoryResponse.class)).thenReturn(null);
 
-        OffsetDateTime result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
+        Timestamp result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
 
         assertThat(result).isNull();
     }
 
     @Test
     void fetchLastUpdated_shouldReturnNullWhenInvalidUrl() {
-        OffsetDateTime result = gitHubClient.fetchLastUpdated("https://invalid.com/owner/repo");
+        Timestamp result = gitHubClient.fetchLastUpdated("https://invalid.com/owner/repo");
         assertThat(result).isNull();
     }
 
