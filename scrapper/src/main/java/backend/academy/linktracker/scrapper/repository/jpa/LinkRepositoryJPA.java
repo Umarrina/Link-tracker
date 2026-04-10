@@ -8,6 +8,4 @@ public interface LinkRepositoryJPA extends JpaRepository<LinkEntity, Long> {
     Optional<LinkEntity> findByUrl(String url);
 
     Boolean existsByUrl(String url);
-
-    void deleteByUrl(LinkEntity entity);
 }
