@@ -46,7 +46,8 @@ public class LinkUpdaterScheduler {
         log.info("Starting link update check");
 
         while (hasNext) {
-            Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
+            Pageable pageable =
+                    PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
             Collection<Link> linksPage = linkService.getAllLinks(pageable);
             if (linksPage.isEmpty()) {
                 break;

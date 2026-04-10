@@ -15,4 +15,3 @@ public class LinkTagId implements Serializable {
     private Long subscriptionLinkId;
     private String tag;
 }
-

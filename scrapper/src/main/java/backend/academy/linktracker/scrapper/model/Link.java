@@ -2,7 +2,6 @@ package backend.academy.linktracker.scrapper.model;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.concurrent.atomic.AtomicLong;
 

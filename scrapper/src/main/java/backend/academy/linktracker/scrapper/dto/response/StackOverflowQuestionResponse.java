@@ -1,10 +1,8 @@
 package backend.academy.linktracker.scrapper.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.time.OffsetDateTime;
 import java.util.List;
 
 public class StackOverflowQuestionResponse {
@@ -33,5 +31,6 @@ public class StackOverflowQuestionResponse {
 
     public Timestamp getLastActivity() {
         if (items == null || items.isEmpty()) return null;
-        return Timestamp.from(Instant.ofEpochSecond(items.get(0).lastActivityDate));    }
+        return Timestamp.from(Instant.ofEpochSecond(items.get(0).lastActivityDate));
+    }
 }

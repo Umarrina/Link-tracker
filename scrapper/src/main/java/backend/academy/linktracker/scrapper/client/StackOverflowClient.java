@@ -2,7 +2,6 @@ package backend.academy.linktracker.scrapper.client;
 
 import backend.academy.linktracker.scrapper.dto.response.StackOverflowQuestionResponse;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
-
 import java.sql.Timestamp;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
