@@ -119,7 +119,7 @@ public class LinkUpdaterScheduler {
                 .max(Timestamp::compareTo)
                 .orElse(lastChecked);
         link.setLastUpdated(maxDate);
-        linkService.updateLastUpdated(link); // через сервис
+        linkService.updateLastUpdated(link);
 
         List<Long> chatIds = subscriptionRepository.findByLink(link).stream()
                 .map(Subscription::getChatId)
@@ -141,7 +141,7 @@ public class LinkUpdaterScheduler {
 
     private String formatDescription(UpdateEvent event) {
         return String.format(
-                "[%s] %s\nАвтор: %s\nВремя: %s\nПревью: %s",
+                "[%s] %s%nАвтор: %s%nВремя: %s%nПревью: %s",
                 event.getType().toUpperCase(),
                 event.getTitle(),
                 event.getAuthor(),
