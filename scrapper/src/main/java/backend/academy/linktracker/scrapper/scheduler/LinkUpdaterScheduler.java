@@ -39,7 +39,7 @@ public class LinkUpdaterScheduler {
             SubscriptionRepository subscriptionRepository,
             BotClient botClient,
             List<LinkUpdateFetcher> fetchers,
-            SchedulerProperties schedulerProperties ) {
+            SchedulerProperties schedulerProperties) {
         this.linkService = linkService;
         this.subscriptionRepository = subscriptionRepository;
         this.botClient = botClient;
@@ -100,9 +100,9 @@ public class LinkUpdaterScheduler {
 
     private void processLink(Link link) {
         LinkUpdateFetcher fetcher = fetchers.stream()
-            .filter(f -> f.supports(link.getUrl()))
-            .findFirst()
-            .orElse(null);
+                .filter(f -> f.supports(link.getUrl()))
+                .findFirst()
+                .orElse(null);
         if (fetcher == null) {
             log.debug("No fetcher for link: {}", link.getUrl());
             return;
@@ -115,27 +115,22 @@ public class LinkUpdaterScheduler {
         }
 
         Timestamp maxDate = events.stream()
-            .map(UpdateEvent::getCreatedAt)
-            .max(Timestamp::compareTo)
-            .orElse(lastChecked);
+                .map(UpdateEvent::getCreatedAt)
+                .max(Timestamp::compareTo)
+                .orElse(lastChecked);
         link.setLastUpdated(maxDate);
         linkService.updateLastUpdated(link); // через сервис
 
         List<Long> chatIds = subscriptionRepository.findByLink(link).stream()
-            .map(Subscription::getChatId)
-            .collect(Collectors.toList());
+                .map(Subscription::getChatId)
+                .collect(Collectors.toList());
         if (chatIds.isEmpty()) {
             return;
         }
 
         for (UpdateEvent event : events) {
             String description = formatDescription(event);
-            LinkUpdateRequest update = new LinkUpdateRequest(
-                link.getId(),
-                link.getUrl(),
-                description,
-                chatIds
-            );
+            LinkUpdateRequest update = new LinkUpdateRequest(link.getId(), link.getUrl(), description, chatIds);
             try {
                 botClient.sendUpdate(update);
             } catch (Exception e) {
@@ -146,12 +141,11 @@ public class LinkUpdaterScheduler {
 
     private String formatDescription(UpdateEvent event) {
         return String.format(
-            "[%s] %s\nАвтор: %s\nВремя: %s\nПревью: %s",
-            event.getType().toUpperCase(),
-            event.getTitle(),
-            event.getAuthor(),
-            event.getCreatedAt(),
-            event.getPreview()
-        );
+                "[%s] %s\nАвтор: %s\nВремя: %s\nПревью: %s",
+                event.getType().toUpperCase(),
+                event.getTitle(),
+                event.getAuthor(),
+                event.getCreatedAt(),
+                event.getPreview());
     }
 }

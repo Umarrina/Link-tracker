@@ -1,5 +1,8 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.scrapper.IntegrationTestBase;
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.GitHubUpdateFetcher;
@@ -12,6 +15,11 @@ import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import java.lang.reflect.Field;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -19,37 +27,33 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.client.RestClient;
 
-import java.lang.reflect.Field;
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.util.List;
-import java.util.Set;
-
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
-import static org.mockito.Mockito.*;
-
-@TestPropertySource(properties = {
-    "app.scheduler.interval=86400000",
-    "app.scheduler.batch-size=10",
-    "app.github.token=fake",
-    "app.stackoverflow.key=fake",
-    "app.stackoverflow.access-token=fake"
-})
+@TestPropertySource(
+        properties = {
+            "app.scheduler.interval=86400000",
+            "app.scheduler.batch-size=10",
+            "app.github.token=fake",
+            "app.stackoverflow.key=fake",
+            "app.stackoverflow.access-token=fake"
+        })
 public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-        .options(wireMockConfig().dynamicPort())
-        .build();
+            .options(wireMockConfig().dynamicPort())
+            .build();
 
     @Autowired
     private ChatRepository chatRepository;
+
     @Autowired
     private LinkRepository linkRepository;
+
     @Autowired
     private SubscriptionRepository subscriptionRepository;
+
     @Autowired
     private LinkUpdaterScheduler scheduler;
+
     @Autowired
     private List<LinkUpdateFetcher> fetchers;
 
@@ -67,9 +71,8 @@ public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
             if (fetcher instanceof GitHubUpdateFetcher) {
                 Field restClientField = GitHubUpdateFetcher.class.getDeclaredField("restClient");
                 restClientField.setAccessible(true);
-                RestClient wireMockRestClient = RestClient.builder()
-                    .baseUrl(wireMock.baseUrl())
-                    .build();
+                RestClient wireMockRestClient =
+                        RestClient.builder().baseUrl(wireMock.baseUrl()).build();
                 restClientField.set(fetcher, wireMockRestClient);
             }
         }
@@ -89,10 +92,10 @@ public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
 
         // Мокаем GitHub API – возвращаем новый issue
         wireMock.stubFor(WireMock.get(WireMock.urlPathMatching("/repos/owner/repo/issues.*"))
-            .willReturn(WireMock.aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("""
+                .willReturn(WireMock.aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
                                 [
                                   {
                                     "title": "Bug in code",

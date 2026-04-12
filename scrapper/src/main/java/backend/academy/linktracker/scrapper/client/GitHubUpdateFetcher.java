@@ -4,15 +4,15 @@ import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.web.client.RestClient;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.web.client.RestClient;
 
 public class GitHubUpdateFetcher implements LinkUpdateFetcher {
     private static final Pattern GITHUB_PATTERN = Pattern.compile("https?://github\\.com/([^/]+)/([^/]+)/?");
@@ -23,9 +23,9 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
 
     public GitHubUpdateFetcher(GithubProperties properties) {
         this.restClient = RestClient.builder()
-            .baseUrl("https://api.github.com")
-            .defaultHeader("Authorization", "token " + properties.getToken())
-            .build();
+                .baseUrl("https://api.github.com")
+                .defaultHeader("Authorization", "token " + properties.getToken())
+                .build();
     }
 
     @Override
@@ -58,10 +58,7 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
 
     private List<UpdateEvent> fetchAndMap(String url, String type) {
         try {
-            String json = restClient.get()
-                .uri(url)
-                .retrieve()
-                .body(String.class);
+            String json = restClient.get().uri(url).retrieve().body(String.class);
             JsonNode root = objectMapper.readTree(json);
             if (!root.isArray()) {
                 return List.of();
@@ -72,7 +69,9 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
                 String author = item.get("user").get("login").asText();
                 String createdAtStr = item.get("created_at").asText();
                 Timestamp createdAt = Timestamp.from(Instant.parse(createdAtStr));
-                String body = item.has("body") && !item.get("body").isNull() ? item.get("body").asText() : "";
+                String body = item.has("body") && !item.get("body").isNull()
+                        ? item.get("body").asText()
+                        : "";
                 String preview = body.length() > 200 ? body.substring(0, 200) : body;
                 events.add(new UpdateEvent(title, author, createdAt, preview, type));
             }

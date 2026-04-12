@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface LinkUpdateFetcher {
     boolean supports(String url);
+
     List<UpdateEvent> fetchUpdates(String url, Timestamp since);
 }
