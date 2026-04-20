@@ -47,7 +47,8 @@ class LinkControllerIntegrationTest {
         var links = List.of(new LinkResponse(1L, "url", Set.of("tag")));
         when(linkService.getLinks(1L, null)).thenReturn(links);
 
-        mockMvc.perform(get("/links?chatId=1"))
+        mockMvc.perform(get("/links")
+                .header("Tg-Chat-Id", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.links[0].url").value("url"));
     }
@@ -56,7 +57,9 @@ class LinkControllerIntegrationTest {
     void getLinks_shouldReturn404_whenChatNotFound() throws Exception {
         when(linkService.getLinks(999L, null)).thenThrow(new ChatNotFoundException(999L));
 
-        mockMvc.perform(get("/links?chatId=999")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/links")
+            .header("Tg-Chat-Id", 999L))
+            .andExpect(status().isNotFound());
     }
 
     @Test
@@ -65,7 +68,8 @@ class LinkControllerIntegrationTest {
         Link link = new Link("url");
         when(linkService.addLink(eq(1L), eq("url"), eq(Set.of("work")))).thenReturn(link);
 
-        mockMvc.perform(post("/links?chatId=1")
+        mockMvc.perform(post("/links")
+                .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -77,7 +81,8 @@ class LinkControllerIntegrationTest {
         AddLinkRequest request = new AddLinkRequest("url", Set.of("work"));
         when(linkService.addLink(eq(1L), eq("url"), anySet())).thenThrow(new LinkAlreadyExistsException("url"));
 
-        mockMvc.perform(post("/links?chatId=1")
+        mockMvc.perform(post("/links")
+                .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict());
@@ -88,7 +93,8 @@ class LinkControllerIntegrationTest {
         RemoveLinkRequest request = new RemoveLinkRequest("url");
         doNothing().when(linkService).removeLink(1L, "url");
 
-        mockMvc.perform(delete("/links?chatId=1")
+        mockMvc.perform(delete("/links")
+                .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -100,7 +106,8 @@ class LinkControllerIntegrationTest {
         RemoveLinkRequest request = new RemoveLinkRequest("url");
         doThrow(new LinkNotFoundException("url")).when(linkService).removeLink(1L, "url");
 
-        mockMvc.perform(delete("/links?chatId=1")
+        mockMvc.perform(delete("/links")
+                .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound());
@@ -111,8 +118,8 @@ class LinkControllerIntegrationTest {
         RemoveLinkRequest request = new RemoveLinkRequest("url");
         doThrow(new ChatNotFoundException(999L)).when(linkService).removeLink(999L, "url");
 
-        mockMvc.perform(delete("/links?chatId=999")
-                        .contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(delete("/links")
+                .header("Tg-Chat-Id", 999L)                        .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound());
     }

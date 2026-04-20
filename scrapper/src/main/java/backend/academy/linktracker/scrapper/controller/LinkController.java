@@ -22,21 +22,25 @@ public class LinkController {
 
     @GetMapping
     public ResponseEntity<ListLinksResponse> getLinks(
-            @RequestParam Long chatId, @RequestParam(required = false) String tag) {
+            @RequestHeader("Tg-chat-id") Long chatId,
+            @RequestParam(required = false) String tag) {
         List<LinkResponse> links = linkService.getLinks(chatId, tag);
         return ResponseEntity.ok(new ListLinksResponse(links));
     }
 
     @PostMapping
-    public ResponseEntity<LinkResponse> addLink(@RequestParam Long chatId, @Valid @RequestBody AddLinkRequest request) {
+    public ResponseEntity<LinkResponse> addLink(
+            @RequestHeader("Tg-chat-id") Long chatId,
+            @Valid @RequestBody AddLinkRequest request) {
         Link link = linkService.addLink(chatId, request.link(), request.tags());
-        return ResponseEntity.ok(new LinkResponse(link.getId(), link.getUrl(), request.tags()));
+        return ResponseEntity.ok(new LinkResponse(link.getId(), link.getUrl(), request.tags(), List.of()));
     }
 
     @DeleteMapping
     public ResponseEntity<LinkResponse> deleteLink(
-            @RequestParam Long chatId, @Valid @RequestBody RemoveLinkRequest request) {
+            @RequestHeader("Tg-chat-id") Long chatId,
+            @Valid @RequestBody RemoveLinkRequest request) {
         linkService.removeLink(chatId, request.link());
-        return ResponseEntity.ok(new LinkResponse(null, request.link(), null));
+        return ResponseEntity.ok(new LinkResponse(null, request.link(), null, List.of()));
     }
 }

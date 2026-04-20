@@ -36,25 +36,27 @@ public class ScrapperClient {
     }
 
     public ListLinksResponse getLinks(Long chatId, String tag) {
-        return restClient
-                .get()
-                .uri(uriBuilder -> {
-                    var uri = uriBuilder.path("/links").queryParam("chatId", chatId);
-                    if (tag != null && !tag.isBlank()) {
-                        uri.queryParam("tag", tag);
-                    }
-                    return uri.build();
-                })
-                .retrieve()
-                .body(ListLinksResponse.class);
+        return restClient.get()
+            .uri(uriBuilder -> {
+                var uri = uriBuilder.path("/links");
+                if (tag != null && !tag.isBlank()) {
+                    uri.queryParam("tag", tag);
+                }
+                return uri.build();
+            })
+            .header("Tg-Chat-Id", String.valueOf(chatId))
+            // не знаю причину, но лично у меня idea отмечает это место ошибкой и требует поменять метод на .notify()
+            // при этом запускается все без проблем, и бот работает
+            .retrieve()
+            .body(ListLinksResponse.class);
     }
 
     public void addLink(Long chatId, String url, Set<String> tags) {
         AddLinkRequest request = new AddLinkRequest(url, tags);
         restClient
                 .post()
-                .uri(uriBuilder ->
-                        uriBuilder.path("/links").queryParam("chatId", chatId).build())
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
                 .body(request)
                 .retrieve()
                 .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
@@ -68,12 +70,11 @@ public class ScrapperClient {
 
     public void removeLink(Long chatId, String url) {
         RemoveLinkRequest request = new RemoveLinkRequest(url);
-        restClient
-                .method(HttpMethod.DELETE)
-                .uri(uriBuilder ->
-                        uriBuilder.path("/links").queryParam("chatId", chatId).build())
-                .body(request)
-                .retrieve()
-                .toBodilessEntity();
+        restClient.method(HttpMethod.DELETE)
+            .uri("/links")
+            .header("Tg-Chat-Id", String.valueOf(chatId))
+            .body(request)
+            .retrieve()
+            .toBodilessEntity();
     }
 }
