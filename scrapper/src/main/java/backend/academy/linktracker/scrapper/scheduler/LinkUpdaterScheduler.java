@@ -46,6 +46,7 @@ public class LinkUpdaterScheduler {
                 if (lastUpdated != null && lastUpdated.isAfter(link.getLastUpdated())) {
                     notifySubscribers(link);
                     link.setLastUpdated(lastUpdated);
+                    linkService.updateLink(link);
                 }
             } catch (Exception e) {
                 log.error("Failed to check link: {}", link.getUrl(), e);

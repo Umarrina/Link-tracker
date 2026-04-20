@@ -85,4 +85,8 @@ public class LinkService {
     public Collection<Link> getAllLinks() {
         return linkRepository.findAll();
     }
+
+    public void updateLink(Link link) {
+        linkRepository.save(link);
+    }
 }

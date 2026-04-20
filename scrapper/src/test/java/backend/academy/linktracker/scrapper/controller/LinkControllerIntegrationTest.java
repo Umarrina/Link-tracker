@@ -123,4 +123,18 @@ class LinkControllerIntegrationTest {
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound());
     }
+
+    @Test
+    void getLinks_shouldReturnErrorWithApiErrorResponseStructure() throws Exception {
+        when(linkService.getLinks(999L, null)).thenThrow(new ChatNotFoundException(999L));
+
+        mockMvc.perform(get("/links")
+                .header("Tg-Chat-Id", 999L))
+            .andExpect(status().isNotFound())
+            .andExpect(jsonPath("$.description").exists())
+            .andExpect(jsonPath("$.code").value("CHAT_NOT_FOUND"))
+            .andExpect(jsonPath("$.exceptionName").exists())
+            .andExpect(jsonPath("$.exceptionMessage").exists())
+            .andExpect(jsonPath("$.stacktrace").isArray());
+    }
 }
