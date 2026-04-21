@@ -3,10 +3,10 @@ package backend.academy.linktracker.bot.client;
 import backend.academy.linktracker.bot.dto.AddLinkRequest;
 import backend.academy.linktracker.bot.dto.ListLinksResponse;
 import backend.academy.linktracker.bot.dto.RemoveLinkRequest;
-import java.util.Set;
 import backend.academy.linktracker.bot.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.bot.exception.ScrapperClientException;
 import backend.academy.linktracker.bot.exception.ScrapperServerException;
+import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpMethod;
@@ -22,16 +22,16 @@ public class ScrapperClient {
 
     public ScrapperClient(@Value("${app.scrapper.base-url}") String baseUrl) {
         this.restClient = RestClient.builder()
-            .baseUrl(baseUrl)
-            .defaultStatusHandler(HttpStatusCode::isError, (req, res) -> {
-                log.error("Scrapper error: {} {}", res.getStatusCode(), res.getStatusText());
-                if (res.getStatusCode().is5xxServerError()) {
-                    throw new ScrapperServerException("Scrapper service error: " + res.getStatusCode());
-                } else {
-                    throw new ScrapperClientException("Scrapper client error: " + res.getStatusCode());
-                }
-            })
-            .build();
+                .baseUrl(baseUrl)
+                .defaultStatusHandler(HttpStatusCode::isError, (req, res) -> {
+                    log.error("Scrapper error: {} {}", res.getStatusCode(), res.getStatusText());
+                    if (res.getStatusCode().is5xxServerError()) {
+                        throw new ScrapperServerException("Scrapper service error: " + res.getStatusCode());
+                    } else {
+                        throw new ScrapperClientException("Scrapper client error: " + res.getStatusCode());
+                    }
+                })
+                .build();
     }
 
     public void registerChat(Long chatId) {
@@ -43,19 +43,21 @@ public class ScrapperClient {
     }
 
     public ListLinksResponse getLinks(Long chatId, String tag) {
-        return restClient.get()
-            .uri(uriBuilder -> {
-                var uri = uriBuilder.path("/links");
-                if (tag != null && !tag.isBlank()) {
-                    uri.queryParam("tag", tag);
-                }
-                return uri.build();
-            })
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            // не знаю причину, но лично у меня idea отмечает это место ошибкой и требует поменять метод на .notify()
-            // при этом запускается все без проблем, и бот работает
-            .retrieve()
-            .body(ListLinksResponse.class);
+        return restClient
+                .get()
+                .uri(uriBuilder -> {
+                    var uri = uriBuilder.path("/links");
+                    if (tag != null && !tag.isBlank()) {
+                        uri.queryParam("tag", tag);
+                    }
+                    return uri.build();
+                })
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                // не знаю причину, но лично у меня idea отмечает это место ошибкой и требует поменять метод на
+                // .notify()
+                // при этом запускается все без проблем, и бот работает
+                .retrieve()
+                .body(ListLinksResponse.class);
     }
 
     public void addLink(Long chatId, String url, Set<String> tags) {
@@ -77,11 +79,12 @@ public class ScrapperClient {
 
     public void removeLink(Long chatId, String url) {
         RemoveLinkRequest request = new RemoveLinkRequest(url);
-        restClient.method(HttpMethod.DELETE)
-            .uri("/links")
-            .header("Tg-Chat-Id", String.valueOf(chatId))
-            .body(request)
-            .retrieve()
-            .toBodilessEntity();
+        restClient
+                .method(HttpMethod.DELETE)
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                .body(request)
+                .retrieve()
+                .toBodilessEntity();
     }
 }

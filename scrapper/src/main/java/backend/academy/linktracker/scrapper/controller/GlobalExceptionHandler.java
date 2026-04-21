@@ -19,63 +19,38 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ChatNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleChatNotFound(ChatNotFoundException e) {
         ApiErrorResponse error = new ApiErrorResponse(
-            e.getMessage(),
-            "CHAT_NOT_FOUND",
-            e.getClass().getName(),
-            e.getMessage(),
-            List.of()
-        );
+                e.getMessage(), "CHAT_NOT_FOUND", e.getClass().getName(), e.getMessage(), List.of());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
     @ExceptionHandler(LinkNotFoundException.class)
     public ResponseEntity<ApiErrorResponse> handleLinkNotFound(LinkNotFoundException e) {
         ApiErrorResponse error = new ApiErrorResponse(
-            e.getMessage(),
-            "LINK_NOT_FOUND",
-            e.getClass().getName(),
-            e.getMessage(),
-            List.of()
-        );
+                e.getMessage(), "LINK_NOT_FOUND", e.getClass().getName(), e.getMessage(), List.of());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
     }
 
     @ExceptionHandler(LinkAlreadyExistsException.class)
     public ResponseEntity<ApiErrorResponse> handleLinkAlreadyExists(LinkAlreadyExistsException e) {
         ApiErrorResponse error = new ApiErrorResponse(
-            e.getMessage(),
-            "LINK_ALREADY_EXISTS",
-            e.getClass().getName(),
-            e.getMessage(),
-            List.of()
-        );
+                e.getMessage(), "LINK_ALREADY_EXISTS", e.getClass().getName(), e.getMessage(), List.of());
         return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     @ExceptionHandler(UnsupportedLinkException.class)
     public ResponseEntity<ApiErrorResponse> handleUnsupportedLink(UnsupportedLinkException e) {
         ApiErrorResponse error = new ApiErrorResponse(
-            e.getMessage(),
-            "UNSUPPORTED_LINK",
-            e.getClass().getName(),
-            e.getMessage(),
-            List.of()
-        );
+                e.getMessage(), "UNSUPPORTED_LINK", e.getClass().getName(), e.getMessage(), List.of());
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleValidationExceptions(MethodArgumentNotValidException ex) {
         String description = ex.getBindingResult().getFieldErrors().stream()
-            .map(error -> error.getField() + ": " + error.getDefaultMessage())
-            .collect(Collectors.joining(", "));
+                .map(error -> error.getField() + ": " + error.getDefaultMessage())
+                .collect(Collectors.joining(", "));
         ApiErrorResponse error = new ApiErrorResponse(
-            description,
-            "VALIDATION_ERROR",
-            ex.getClass().getName(),
-            ex.getMessage(),
-            List.of()
-        );
+                description, "VALIDATION_ERROR", ex.getClass().getName(), ex.getMessage(), List.of());
         return ResponseEntity.badRequest().body(error);
     }
 }

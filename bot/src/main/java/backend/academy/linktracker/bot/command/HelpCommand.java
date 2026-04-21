@@ -5,7 +5,9 @@ import backend.academy.linktracker.bot.command.model.Command;
 import backend.academy.linktracker.bot.command.model.CommandContext;
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
+import java.util.Comparator;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
@@ -20,21 +22,17 @@ public class HelpCommand extends BaseCommand {
 
     @Override
     public CommandResult execute(CommandContext ctx) {
-        StringBuilder message = new StringBuilder();
-        message.append(getMessage("command.help.message")).append("\n");
-        for (Command cmd : allCommands) {
-            if (!cmd.getCommand().equals("/help")) { // пропускаем себя
-                message.append(cmd.getCommand())
-                        .append(" - ")
-                        .append(cmd.getDescription())
-                        .append("\n");
-            }
-        }
+        String commandList = allCommands.stream()
+                .filter(cmd -> !cmd.getCommand().equals("/help"))
+                .sorted(Comparator.comparing(Command::getCommand))
+                .map(cmd -> cmd.getCommand() + " - " + cmd.getDescription())
+                .collect(Collectors.joining("%n"));
+        String result = getMessage("command.help.message") + "%n" + commandList + "%n" + getCommand() + " - "
+                + getDescription();
         // в цикле сама команда help игнорируется даже без условия
         // условие поставлено для предотвращения теоретических проблем, которые могут возникнуть
         // если вдруг все же в цикле подтянется команда help
-        message.append(getCommand() + " - " + getDescription() + "\n");
-        return new TextCommandResult(message.toString());
+        return new TextCommandResult(result);
     }
 
     @Override

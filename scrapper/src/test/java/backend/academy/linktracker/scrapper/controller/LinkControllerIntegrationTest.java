@@ -47,8 +47,7 @@ class LinkControllerIntegrationTest {
         var links = List.of(new LinkResponse(1L, "url", Set.of("tag")));
         when(linkService.getLinks(1L, null)).thenReturn(links);
 
-        mockMvc.perform(get("/links")
-                .header("Tg-Chat-Id", 1L))
+        mockMvc.perform(get("/links").header("Tg-Chat-Id", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.links[0].url").value("url"));
     }
@@ -57,9 +56,7 @@ class LinkControllerIntegrationTest {
     void getLinks_shouldReturn404_whenChatNotFound() throws Exception {
         when(linkService.getLinks(999L, null)).thenThrow(new ChatNotFoundException(999L));
 
-        mockMvc.perform(get("/links")
-            .header("Tg-Chat-Id", 999L))
-            .andExpect(status().isNotFound());
+        mockMvc.perform(get("/links").header("Tg-Chat-Id", 999L)).andExpect(status().isNotFound());
     }
 
     @Test
@@ -69,7 +66,7 @@ class LinkControllerIntegrationTest {
         when(linkService.addLink(eq(1L), eq("url"), eq(Set.of("work")))).thenReturn(link);
 
         mockMvc.perform(post("/links")
-                .header("Tg-Chat-Id", 1L)
+                        .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -82,7 +79,7 @@ class LinkControllerIntegrationTest {
         when(linkService.addLink(eq(1L), eq("url"), anySet())).thenThrow(new LinkAlreadyExistsException("url"));
 
         mockMvc.perform(post("/links")
-                .header("Tg-Chat-Id", 1L)
+                        .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict());
@@ -94,7 +91,7 @@ class LinkControllerIntegrationTest {
         doNothing().when(linkService).removeLink(1L, "url");
 
         mockMvc.perform(delete("/links")
-                .header("Tg-Chat-Id", 1L)
+                        .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isOk())
@@ -107,7 +104,7 @@ class LinkControllerIntegrationTest {
         doThrow(new LinkNotFoundException("url")).when(linkService).removeLink(1L, "url");
 
         mockMvc.perform(delete("/links")
-                .header("Tg-Chat-Id", 1L)
+                        .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound());
@@ -119,7 +116,8 @@ class LinkControllerIntegrationTest {
         doThrow(new ChatNotFoundException(999L)).when(linkService).removeLink(999L, "url");
 
         mockMvc.perform(delete("/links")
-                .header("Tg-Chat-Id", 999L)                        .contentType(MediaType.APPLICATION_JSON)
+                        .header("Tg-Chat-Id", 999L)
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(request)))
                 .andExpect(status().isNotFound());
     }
@@ -128,13 +126,12 @@ class LinkControllerIntegrationTest {
     void getLinks_shouldReturnErrorWithApiErrorResponseStructure() throws Exception {
         when(linkService.getLinks(999L, null)).thenThrow(new ChatNotFoundException(999L));
 
-        mockMvc.perform(get("/links")
-                .header("Tg-Chat-Id", 999L))
-            .andExpect(status().isNotFound())
-            .andExpect(jsonPath("$.description").exists())
-            .andExpect(jsonPath("$.code").value("CHAT_NOT_FOUND"))
-            .andExpect(jsonPath("$.exceptionName").exists())
-            .andExpect(jsonPath("$.exceptionMessage").exists())
-            .andExpect(jsonPath("$.stacktrace").isArray());
+        mockMvc.perform(get("/links").header("Tg-Chat-Id", 999L))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.description").exists())
+                .andExpect(jsonPath("$.code").value("CHAT_NOT_FOUND"))
+                .andExpect(jsonPath("$.exceptionName").exists())
+                .andExpect(jsonPath("$.exceptionMessage").exists())
+                .andExpect(jsonPath("$.stacktrace").isArray());
     }
 }

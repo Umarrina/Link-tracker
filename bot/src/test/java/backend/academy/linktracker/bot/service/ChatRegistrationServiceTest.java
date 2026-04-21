@@ -34,7 +34,7 @@ class ChatRegistrationServiceTest {
         doThrow(new ScrapperServerException("error")).when(scrapperClient).registerChat(1L);
 
         assertThatThrownBy(() -> service.ensureRegistered(1L))
-            .isInstanceOf(ScrapperServerException.class)
-            .hasMessageContaining("Failed to register chat");
+                .isInstanceOf(ScrapperServerException.class)
+                .hasMessageContaining("Failed to register chat");
     }
 }
