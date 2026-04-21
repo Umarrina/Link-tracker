@@ -3,6 +3,7 @@ package backend.academy.linktracker.bot.service;
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
+import backend.academy.linktracker.bot.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
 import java.util.Arrays;
@@ -74,10 +75,9 @@ public class DialogProcessor {
             scrapperClient.addLink(chatId, link, tags);
             userStateStorage.setState(chatId, UserState.NONE);
             return new TextCommandResult(getMessage("command.track.success"));
-        } catch (RuntimeException e) {
-            if ("already_tracked".equals(e.getMessage())) {
-                return new TextCommandResult(getMessage("command.track.error.already_tracked"));
-            }
+        } catch (LinkAlreadyTrackedException e) {
+            return new TextCommandResult(getMessage("command.track.error.already_tracked"));
+        } catch (Exception e) {
             log.error("Error adding link", e);
             return new TextCommandResult(getMessage("command.track.error.generic", e.getMessage()));
         }

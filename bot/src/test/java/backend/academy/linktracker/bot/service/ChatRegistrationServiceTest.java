@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.bot.client.ScrapperClient;
+import backend.academy.linktracker.bot.exception.ScrapperServerException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -30,10 +31,10 @@ class ChatRegistrationServiceTest {
 
     @Test
     void ensureRegistered_shouldThrowIfRegisterFails() {
-        doThrow(new RuntimeException("error")).when(scrapperClient).registerChat(1L);
+        doThrow(new ScrapperServerException("error")).when(scrapperClient).registerChat(1L);
 
         assertThatThrownBy(() -> service.ensureRegistered(1L))
-                .isInstanceOf(RuntimeException.class)
-                .hasMessageContaining("Failed to register chat");
+            .isInstanceOf(ScrapperServerException.class)
+            .hasMessageContaining("Failed to register chat");
     }
 }
