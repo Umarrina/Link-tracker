@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import backend.academy.linktracker.bot.service.LinkMessageFormatter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.context.MessageSource;
@@ -23,13 +24,15 @@ class ListCommandTest {
     private ScrapperClient scrapperClient;
     private MessageSource messageSource;
     private ListCommand listCommand;
+    private LinkMessageFormatter linkMessageFormatter;
     private final Long chatId = 123L;
 
     @BeforeEach
     void setUp() {
         scrapperClient = mock(ScrapperClient.class);
         messageSource = mock(MessageSource.class);
-        listCommand = new ListCommand(messageSource, scrapperClient);
+        linkMessageFormatter = mock(LinkMessageFormatter.class);
+        listCommand = new ListCommand(messageSource, scrapperClient, linkMessageFormatter);
 
         when(messageSource.getMessage(eq("command.list.empty"), any(), any(Locale.class)))
                 .thenReturn("command.list.empty");

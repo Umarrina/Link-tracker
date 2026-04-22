@@ -24,7 +24,7 @@ public class ListCommand extends BaseCommand {
     private final ScrapperClient scrapperClient;
     private final LinkMessageFormatter linkMessageFormatter;
 
-    public ListCommand(MessageSource messageSource, ScrapperClient scrapperClient,  LinkMessageFormatter linkMessageFormatter) {
+    public ListCommand(MessageSource messageSource, ScrapperClient scrapperClient, LinkMessageFormatter linkMessageFormatter) {
         super(messageSource);
         this.scrapperClient = scrapperClient;
         this.linkMessageFormatter = linkMessageFormatter;
