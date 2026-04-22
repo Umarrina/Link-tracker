@@ -47,25 +47,21 @@ public class CommandHandler {
     }
 
     private CommandResult processMessage(Long chatId, String message) {
-        if ("/cancel".equals(message)) {
-            userStateStorage.setState(chatId, UserState.NONE);
-            return commandDispatcher.dispatch(message, chatId);
-        }
-
         UserState state = userStateStorage.getState(chatId);
         if (state != UserState.NONE) {
-            if (message.startsWith("/") && !"/skip".equals(message)) {
+            if (message.startsWith("/") && !"skip".equals(message)) {
                 userStateStorage.setState(chatId, UserState.NONE);
                 return commandDispatcher.dispatch(message, chatId);
             }
+
             CommandResult result = dialogProcessor.process(chatId, message);
             if (result != null) {
                 return result;
             }
+
             userStateStorage.setState(chatId, UserState.NONE);
             return commandDispatcher.dispatch(message, chatId);
-        } else {
-            return commandDispatcher.dispatch(message, chatId);
         }
+        return commandDispatcher.dispatch(message, chatId);
     }
 }
