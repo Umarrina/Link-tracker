@@ -1,12 +1,15 @@
 package backend.academy.linktracker.bot.service;
 
 import backend.academy.linktracker.bot.command.model.CommandResult;
+import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
+import java.util.Locale;
 
 @Component
 public class CommandHandler {
@@ -16,18 +19,21 @@ public class CommandHandler {
     private final DialogProcessor dialogProcessor;
     private final MessageSender messageSender;
     private final UserStateStorage userStateStorage;
+    private final MessageSource  messageSource;
 
     public CommandHandler(
             ChatRegistrationService registrationService,
             CommandDispatcher commandDispatcher,
             DialogProcessor dialogProcessor,
             MessageSender messageSender,
-            UserStateStorage userStateStorage) {
+            UserStateStorage userStateStorage,
+            MessageSource messageSource) {
         this.registrationService = registrationService;
         this.commandDispatcher = commandDispatcher;
         this.dialogProcessor = dialogProcessor;
         this.messageSender = messageSender;
         this.userStateStorage = userStateStorage;
+        this.messageSource = messageSource;
     }
 
     public void handle(Long chatId, String message) {
@@ -49,9 +55,11 @@ public class CommandHandler {
     private CommandResult processMessage(Long chatId, String message) {
         UserState state = userStateStorage.getState(chatId);
         if (state != UserState.NONE) {
-            if (message.startsWith("/") && !"skip".equals(message)) {
-                userStateStorage.setState(chatId, UserState.NONE);
-                return commandDispatcher.dispatch(message, chatId);
+            if (message.startsWith("/")) {
+                if ("/cancel".equals(message)) {
+                    return commandDispatcher.dispatch(message, chatId);
+                }
+                return new TextCommandResult(getMessage("command.dialog.in_progress"));
             }
 
             CommandResult result = dialogProcessor.process(chatId, message);
@@ -62,6 +70,11 @@ public class CommandHandler {
             userStateStorage.setState(chatId, UserState.NONE);
             return commandDispatcher.dispatch(message, chatId);
         }
+
         return commandDispatcher.dispatch(message, chatId);
+    }
+
+    private String getMessage(String code) {
+        return messageSource.getMessage(code, null, Locale.getDefault());
     }
 }
