@@ -7,49 +7,50 @@ import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.dto.LinkResponse;
 import backend.academy.linktracker.bot.dto.ListLinksResponse;
+import backend.academy.linktracker.bot.exception.ScrapperApiException;
+import backend.academy.linktracker.bot.service.LinkMessageFormatter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 @Component
 public class ListCommand extends BaseCommand {
-    private final ScrapperClient scrapperClient;
+    private static final Logger log = LoggerFactory.getLogger(ListCommand.class);
+    private static final Pattern TAG_PATTERN = Pattern.compile("^/list\\s+(\\S+)");
 
-    public ListCommand(MessageSource messageSource, ScrapperClient scrapperClient) {
+    private final ScrapperClient scrapperClient;
+    private final LinkMessageFormatter linkMessageFormatter;
+
+    public ListCommand(MessageSource messageSource, ScrapperClient scrapperClient,  LinkMessageFormatter linkMessageFormatter) {
         super(messageSource);
         this.scrapperClient = scrapperClient;
+        this.linkMessageFormatter = linkMessageFormatter;
     }
 
     @Override
     public CommandResult execute(CommandContext ctx) {
         String text = ctx.text().trim();
         String tag = null;
-        if (text.length() > "/list".length()) {
-            tag = text.substring("/list".length()).trim();
-            if (tag.isEmpty()) tag = null;
+
+        Matcher matcher =  TAG_PATTERN.matcher(text);
+        if (matcher.matches()) {
+            tag = matcher.group(1);
         }
 
-        ListLinksResponse response = scrapperClient.getLinks(ctx.chatId(), tag);
-        if (response.links() == null || response.links().isEmpty()) {
-            return new TextCommandResult(getMessage("command.list.empty"));
+        try {
+            ListLinksResponse response = scrapperClient.getLinks(ctx.chatId(), tag);
+            String formatted = linkMessageFormatter.formatList(response.links(), tag);
+            return new TextCommandResult(formatted);
+        } catch (ScrapperApiException e) {
+            log.error("Scrapper API error while getting links for chat {}", ctx.chatId(), e);
+            return new TextCommandResult(getMessage("command.list.error.scrapper_unavailable"));
+        } catch (Exception e) {
+            log.error("Unexpected error while getting links for chat {}", ctx.chatId(), e);
+            return new TextCommandResult(getMessage("command.list.error.generic"));
         }
-
-        StringBuilder sb = new StringBuilder();
-        if (tag != null) {
-            sb.append(getMessage("command.list.filtered_header", tag)).append("\n");
-        } else {
-            sb.append(getMessage("command.list.header")).append("\n");
-        }
-
-        for (LinkResponse link : response.links()) {
-            if (link.tags() != null && !link.tags().isEmpty()) {
-                String tagsStr = String.join(", ", link.tags());
-                sb.append(getMessage("command.list.item_with_tags", link.url(), tagsStr))
-                        .append("\n");
-            } else {
-                sb.append(getMessage("command.list.item", link.url())).append("\n");
-            }
-        }
-        return new TextCommandResult(sb.toString());
     }
 
     @Override
