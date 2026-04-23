@@ -28,15 +28,26 @@ public class CommandDispatcher {
     }
 
     public CommandResult dispatch(String commandText, Long chatId) {
-        Command command = commands.get(commandText);
-        if (command != null) {
-            MDC.put("status", "found");
-            log.info("Dispatching command: {}", commandText);
-            return command.execute(new CommandContext(chatId, commandText));
+        MDC.put("command", commandText);
+        try {
+            Command command = commands.get(commandText);
+            if (command != null) {
+                MDC.put("status", "found");
+                log.info("Dispatching command");
+                CommandContext ctx = new CommandContext(chatId, commandText);
+                return command.execute(ctx);
+            } else {
+                MDC.put("status", "not_found");
+                log.warn("Unknown command received");
+                String unknownMessage =
+                    messageSource.getMessage("command.unknown", null, java.util.Locale.getDefault());
+                return new TextCommandResult(unknownMessage);
+            }
+        } finally {
+            MDC.remove("status");
+            MDC.remove("command");
+
         }
-        MDC.put("status", "not_found");
-        log.warn("Unknown command: {}", commandText);
-        return new TextCommandResult(getMessage("command.unknown"));
     }
 
     private String getMessage(String code) {
