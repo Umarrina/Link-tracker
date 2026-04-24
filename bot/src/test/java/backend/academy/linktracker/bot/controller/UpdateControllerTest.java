@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
-import backend.academy.linktracker.bot.service.MessageSender;
 import backend.academy.linktracker.bot.service.UpdateService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;

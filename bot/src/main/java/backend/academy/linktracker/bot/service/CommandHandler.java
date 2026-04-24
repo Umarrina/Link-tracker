@@ -4,12 +4,12 @@ import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
-import java.util.Locale;
 
 @Component
 public class CommandHandler {
@@ -19,7 +19,7 @@ public class CommandHandler {
     private final DialogProcessor dialogProcessor;
     private final MessageSender messageSender;
     private final UserStateStorage userStateStorage;
-    private final MessageSource  messageSource;
+    private final MessageSource messageSource;
 
     public CommandHandler(
             ChatRegistrationService registrationService,

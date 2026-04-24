@@ -40,13 +40,12 @@ public class CommandDispatcher {
                 MDC.put("status", "not_found");
                 log.warn("Unknown command received");
                 String unknownMessage =
-                    messageSource.getMessage("command.unknown", null, java.util.Locale.getDefault());
+                        messageSource.getMessage("command.unknown", null, java.util.Locale.getDefault());
                 return new TextCommandResult(unknownMessage);
             }
         } finally {
             MDC.remove("status");
             MDC.remove("command");
-
         }
     }
 

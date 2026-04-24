@@ -1,11 +1,10 @@
 package backend.academy.linktracker.bot.service;
 
 import backend.academy.linktracker.bot.dto.LinkResponse;
-import org.springframework.context.MessageSource;
-import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Locale;
-
+import org.springframework.context.MessageSource;
+import org.springframework.stereotype.Service;
 
 @Service
 public class LinkMessageFormatter {
@@ -22,27 +21,22 @@ public class LinkMessageFormatter {
 
         StringBuilder sb = new StringBuilder();
         if (tag != null) {
-            sb.append(messageSource.getMessage("command.list.filtered_header", new Object[]{tag}, Locale.getDefault()))
-                .append("\n");
+            sb.append(messageSource.getMessage("command.list.filtered_header", new Object[] {tag}, Locale.getDefault()))
+                    .append("\n");
         } else {
             sb.append(messageSource.getMessage("command.list.header", null, Locale.getDefault()))
-                .append("\n");
+                    .append("\n");
         }
 
         for (LinkResponse link : links) {
             if (link.tags() != null && !link.tags().isEmpty()) {
                 String tagsStr = String.join(", ", link.tags());
                 sb.append(messageSource.getMessage(
-                        "command.list.item_with_tags",
-                        new Object[]{link.url(), tagsStr},
-                        Locale.getDefault()))
-                    .append("\n");
+                                "command.list.item_with_tags", new Object[] {link.url(), tagsStr}, Locale.getDefault()))
+                        .append("\n");
             } else {
-                sb.append(messageSource.getMessage(
-                        "command.list.item",
-                        new Object[]{link.url()},
-                        Locale.getDefault()))
-                    .append("\n");
+                sb.append(messageSource.getMessage("command.list.item", new Object[] {link.url()}, Locale.getDefault()))
+                        .append("\n");
             }
         }
         return sb.toString();

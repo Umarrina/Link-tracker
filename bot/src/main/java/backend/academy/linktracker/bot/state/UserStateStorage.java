@@ -3,7 +3,6 @@ package backend.academy.linktracker.bot.state;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import backend.academy.linktracker.bot.controller.UpdateController;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;

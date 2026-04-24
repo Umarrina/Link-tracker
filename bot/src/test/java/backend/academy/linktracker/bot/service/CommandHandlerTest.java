@@ -31,7 +31,12 @@ class CommandHandlerTest {
         userStateStorage = mock(UserStateStorage.class);
         messageSource = mock(MessageSource.class);
         handler = new CommandHandler(
-                registrationService, commandDispatcher, dialogProcessor, messageSender, userStateStorage, messageSource);
+                registrationService,
+                commandDispatcher,
+                dialogProcessor,
+                messageSender,
+                userStateStorage,
+                messageSource);
     }
 
     @Test

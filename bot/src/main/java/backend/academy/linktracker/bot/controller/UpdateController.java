@@ -1,7 +1,6 @@
 package backend.academy.linktracker.bot.controller;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
-import backend.academy.linktracker.bot.service.MessageSender;
 import backend.academy.linktracker.bot.service.UpdateService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;

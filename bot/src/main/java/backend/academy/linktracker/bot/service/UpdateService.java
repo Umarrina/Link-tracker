@@ -1,11 +1,11 @@
 package backend.academy.linktracker.bot.service;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
-import java.util.Locale;
 
 @Service
 public class UpdateService {
@@ -19,7 +19,8 @@ public class UpdateService {
     }
 
     public void processUpdate(LinkUpdate update) {
-        String text = messageSource.getMessage("update.message.template", new Object[]{update.url(), update.description()}, Locale.getDefault());
+        String text = messageSource.getMessage(
+                "update.message.template", new Object[] {update.url(), update.description()}, Locale.getDefault());
 
         for (Long chatId : update.tgChatIds()) {
             try {
@@ -29,5 +30,4 @@ public class UpdateService {
             }
         }
     }
-
 }

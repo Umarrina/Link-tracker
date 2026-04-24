@@ -8,12 +8,12 @@ import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.dto.ListLinksResponse;
 import backend.academy.linktracker.bot.exception.ScrapperApiException;
 import backend.academy.linktracker.bot.service.LinkMessageFormatter;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Component
 public class ListCommand extends BaseCommand {
@@ -23,7 +23,8 @@ public class ListCommand extends BaseCommand {
     private final ScrapperClient scrapperClient;
     private final LinkMessageFormatter linkMessageFormatter;
 
-    public ListCommand(MessageSource messageSource, ScrapperClient scrapperClient, LinkMessageFormatter linkMessageFormatter) {
+    public ListCommand(
+            MessageSource messageSource, ScrapperClient scrapperClient, LinkMessageFormatter linkMessageFormatter) {
         super(messageSource);
         this.scrapperClient = scrapperClient;
         this.linkMessageFormatter = linkMessageFormatter;
@@ -34,7 +35,7 @@ public class ListCommand extends BaseCommand {
         String text = ctx.text().trim();
         String tag = null;
 
-        Matcher matcher =  TAG_PATTERN.matcher(text);
+        Matcher matcher = TAG_PATTERN.matcher(text);
         if (matcher.matches()) {
             tag = matcher.group(1);
         }
