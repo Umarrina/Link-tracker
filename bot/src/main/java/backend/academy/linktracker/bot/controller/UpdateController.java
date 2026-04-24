@@ -1,6 +1,7 @@
 package backend.academy.linktracker.bot.controller;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
+import backend.academy.linktracker.bot.dto.LinkUpdateService;
 import backend.academy.linktracker.bot.service.UpdateService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
@@ -26,8 +27,10 @@ public class UpdateController {
         MDC.put("url", update.url());
         log.info("Received update from scrapper");
 
+        LinkUpdateService serviceUpdate = new LinkUpdateService(update);
+
         try {
-            updateService.processUpdate(update);
+            updateService.processUpdate(serviceUpdate);
         } finally {
             MDC.clear();
         }

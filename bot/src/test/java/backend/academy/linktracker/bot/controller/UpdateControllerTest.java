@@ -5,6 +5,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
+import backend.academy.linktracker.bot.dto.LinkUpdateService;
 import backend.academy.linktracker.bot.service.UpdateService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
@@ -37,7 +38,7 @@ class UpdateControllerTest {
                         .content(objectMapper.writeValueAsString(update)))
                 .andExpect(status().isOk());
 
-        verify(updateService, times(2)).processUpdate(any(LinkUpdate.class));
+        verify(updateService, times(2)).processUpdate(any(LinkUpdateService.class));
     }
 
     @Test
