@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
 import backend.academy.linktracker.bot.service.MessageSender;
+import backend.academy.linktracker.bot.service.UpdateService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
@@ -17,14 +18,14 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 class UpdateControllerTest {
 
     private MockMvc mockMvc;
-    private MessageSender messageSender;
+    private UpdateService updateService;
     private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
-        messageSender = mock(MessageSender.class);
+        updateService = mock(UpdateService.class);
         objectMapper = new ObjectMapper();
-        UpdateController controller = new UpdateController(messageSender);
+        UpdateController controller = new UpdateController(updateService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
     }
 
@@ -37,7 +38,7 @@ class UpdateControllerTest {
                         .content(objectMapper.writeValueAsString(update)))
                 .andExpect(status().isOk());
 
-        verify(messageSender, times(2)).send(anyLong(), anyString());
+        verify(updateService, times(2)).processUpdate(any(LinkUpdate.class));
     }
 
     @Test
@@ -49,6 +50,6 @@ class UpdateControllerTest {
                         .content(objectMapper.writeValueAsString(invalidUpdate)))
                 .andExpect(status().isBadRequest());
 
-        verifyNoInteractions(messageSender);
+        verifyNoInteractions(updateService);
     }
 }

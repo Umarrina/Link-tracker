@@ -2,6 +2,7 @@ package backend.academy.linktracker.bot.controller;
 
 import backend.academy.linktracker.bot.dto.LinkUpdate;
 import backend.academy.linktracker.bot.service.MessageSender;
+import backend.academy.linktracker.bot.service.UpdateService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,10 +15,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class UpdateController {
     private static final Logger log = LoggerFactory.getLogger(UpdateController.class);
-    private final MessageSender messageSender;
+    private final UpdateService updateService;
 
-    public UpdateController(MessageSender messageSender) {
-        this.messageSender = messageSender;
+    public UpdateController(UpdateService updateService) {
+        this.updateService = updateService;
     }
 
     @PostMapping("/updates")
@@ -26,12 +27,12 @@ public class UpdateController {
         MDC.put("url", update.url());
         log.info("Received update from scrapper");
 
-        for (Long chatId : update.tgChatIds()) {
-            String text = String.format("Обновление по ссылке %s:%n%s", update.url(), update.description());
-            messageSender.send(chatId, text);
+        try {
+            updateService.processUpdate(update);
+        } finally {
+            MDC.clear();
         }
 
-        MDC.clear();
         return ResponseEntity.ok().build();
     }
 }
