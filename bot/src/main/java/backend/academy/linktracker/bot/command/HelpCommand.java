@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
+import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
+
 @Component
 public class HelpCommand extends BaseCommand {
     private final List<Command> allCommands;

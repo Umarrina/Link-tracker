@@ -18,7 +18,6 @@ class CommandHandlerTest {
     private MessageSender messageSender;
     private UserStateStorage userStateStorage;
     private CommandHandler handler;
-    private MessageSource messageSource;
 
     private final Long chatId = 123L;
 
@@ -29,14 +28,12 @@ class CommandHandlerTest {
         dialogProcessor = mock(DialogProcessor.class);
         messageSender = mock(MessageSender.class);
         userStateStorage = mock(UserStateStorage.class);
-        messageSource = mock(MessageSource.class);
         handler = new CommandHandler(
                 registrationService,
                 commandDispatcher,
                 dialogProcessor,
                 messageSender,
-                userStateStorage,
-                messageSource);
+                userStateStorage);
     }
 
     @Test

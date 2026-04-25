@@ -49,10 +49,6 @@ public class CommandDispatcher {
         }
     }
 
-    private String getMessage(String code) {
-        return messageSource.getMessage(code, null, Locale.getDefault());
-    }
-
     public Map<String, Command> getAllCommands() {
         return commands;
     }

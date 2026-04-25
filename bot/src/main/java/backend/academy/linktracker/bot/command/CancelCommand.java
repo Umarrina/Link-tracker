@@ -8,6 +8,8 @@ import backend.academy.linktracker.bot.state.UserStateStorage;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
+import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
+
 @Component
 public class CancelCommand extends BaseCommand {
     private final UserStateStorage userStateStorage;

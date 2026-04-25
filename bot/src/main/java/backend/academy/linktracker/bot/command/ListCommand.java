@@ -15,6 +15,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
+import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
+
 @Component
 public class ListCommand extends BaseCommand {
     private static final Logger log = LoggerFactory.getLogger(ListCommand.class);
