@@ -29,8 +29,7 @@ class DialogProcessorTest {
     void setUp() {
         userStateStorage = mock(UserStateStorage.class);
         scrapperClient = mock(ScrapperClient.class);
-        messageSource = mock(MessageSource.class);
-        dialogProcessor = new DialogProcessor(userStateStorage, scrapperClient, messageSource);
+        dialogProcessor = new DialogProcessor(userStateStorage, scrapperClient);
 
         when(messageSource.getMessage(anyString(), any(), any(Locale.class))).thenAnswer(inv -> inv.getArgument(0));
     }

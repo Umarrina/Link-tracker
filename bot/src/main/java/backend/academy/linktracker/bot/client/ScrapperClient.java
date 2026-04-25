@@ -53,8 +53,8 @@ public class ScrapperClient {
                     return uri.build();
                 })
                 .header("Tg-Chat-Id", String.valueOf(chatId))
-                // не знаю причину, но лично у меня idea отмечает это место ошибкой и требует поменять метод на
-                // .notify()
+                // не знаю причину, но лично у меня idea отмечает это место ошибкой и требует
+                // поменять метод на .notify()
                 // при этом запускается все без проблем, и бот работает
                 .retrieve()
                 .body(ListLinksResponse.class);
