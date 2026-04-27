@@ -53,11 +53,6 @@ class TelegramBotIntegrationTest implements WithAssertions {
     @BeforeEach
     void setUp() {
         telegramBot.removeGetUpdatesListener();
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException ignored) {
-            Thread.currentThread().interrupt();
-        }
         com.github.tomakehurst.wiremock.client.WireMock.reset();
     }
 
