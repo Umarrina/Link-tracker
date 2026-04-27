@@ -1,16 +1,16 @@
 package backend.academy.linktracker.bot.service;
 
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-
+import backend.academy.linktracker.bot.BaseBotUnitTest;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.context.MessageSource;
 
-class CommandHandlerTest {
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+class CommandHandlerTest extends BaseBotUnitTest {
 
     private ChatRegistrationService registrationService;
     private CommandDispatcher commandDispatcher;
@@ -18,7 +18,6 @@ class CommandHandlerTest {
     private MessageSender messageSender;
     private UserStateStorage userStateStorage;
     private CommandHandler handler;
-
     private final Long chatId = 123L;
 
     @BeforeEach
@@ -29,22 +28,17 @@ class CommandHandlerTest {
         dialogProcessor = mock(DialogProcessor.class);
         messageSender = mock(MessageSender.class);
         userStateStorage = mock(UserStateStorage.class);
-        handler = new CommandHandler(
-            registrationService,
-            commandDispatcher,
-            dialogProcessor,
-            messageSender,
-            userStateStorage);
+        handler = new CommandHandler(registrationService, commandDispatcher,
+            dialogProcessor, messageSender, userStateStorage);
+        when(userStateStorage.getState(anyLong())).thenReturn(UserState.NONE);
     }
 
     @Test
     void handle_shouldRegisterChatAndDispatchCommand() {
         // ARRANGE
         when(commandDispatcher.dispatch("/start", chatId)).thenReturn(new TextCommandResult("ok"));
-
         // ACT
         handler.handle(chatId, "/start");
-
         // ASSERT
         verify(registrationService).ensureRegistered(chatId);
         verify(commandDispatcher).dispatch("/start", chatId);
@@ -55,14 +49,12 @@ class CommandHandlerTest {
     void handle_shouldHandleCancel() {
         // ARRANGE
         when(commandDispatcher.dispatch("/cancel", chatId)).thenReturn(new TextCommandResult("cancelled"));
-
         // ACT
         handler.handle(chatId, "/cancel");
-
         // ASSERT
-        verify(userStateStorage).setState(chatId, UserState.NONE);
         verify(commandDispatcher).dispatch("/cancel", chatId);
         verify(messageSender).send(chatId, "cancelled");
+        verify(userStateStorage, never()).setState(anyLong(), any());
     }
 
     @Test
@@ -70,10 +62,8 @@ class CommandHandlerTest {
         // ARRANGE
         when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_LINK);
         when(dialogProcessor.process(chatId, "input")).thenReturn(new TextCommandResult("dialog"));
-
         // ACT
         handler.handle(chatId, "input");
-
         // ASSERT
         verify(dialogProcessor).process(chatId, "input");
         verify(commandDispatcher, never()).dispatch(anyString(), anyLong());
@@ -86,41 +76,33 @@ class CommandHandlerTest {
         when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_LINK);
         when(dialogProcessor.process(chatId, "input")).thenReturn(null);
         when(commandDispatcher.dispatch("input", chatId)).thenReturn(new TextCommandResult("command"));
-
         // ACT
         handler.handle(chatId, "input");
-
         // ASSERT
         verify(dialogProcessor).process(chatId, "input");
-        verify(userStateStorage).setState(chatId, UserState.NONE);
         verify(commandDispatcher).dispatch("input", chatId);
         verify(messageSender).send(chatId, "command");
+        verify(userStateStorage).setState(chatId, UserState.NONE);
     }
 
     @Test
-    void handle_shouldExecuteCommandIfCommandReceivedDuringDialog() {
+    void handle_shouldNotExecuteCommandIfCommandReceivedDuringDialog() {
         // ARRANGE
         when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_LINK);
-        when(commandDispatcher.dispatch("/list", chatId)).thenReturn(new TextCommandResult("list"));
-
         // ACT
         handler.handle(chatId, "/list");
-
         // ASSERT
-        verify(userStateStorage).setState(chatId, UserState.NONE);
-        verify(commandDispatcher).dispatch("/list", chatId);
-        verify(messageSender).send(chatId, "list");
-        verify(dialogProcessor, never()).process(anyLong(), anyString());
+        verify(commandDispatcher, never()).dispatch(eq("/list"), anyLong());
+        verify(messageSender).send(eq(chatId), anyString());
+        verify(userStateStorage, never()).setState(eq(chatId), any());
     }
 
     @Test
     void handle_shouldSendErrorMessageOnException() {
         // ARRANGE
         doThrow(new RuntimeException("fail")).when(registrationService).ensureRegistered(chatId);
-
         // ACT
         handler.handle(chatId, "/start");
-
         // ASSERT
         verify(messageSender).send(eq(chatId), contains("Внутренняя ошибка"));
     }

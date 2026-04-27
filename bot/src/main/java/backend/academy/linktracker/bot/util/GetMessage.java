@@ -14,6 +14,10 @@ public class GetMessage {
         GetMessage.messageSource = messageSource;
     }
 
+    public static void setTestMessageSource(MessageSource testMessageSource) {
+        messageSource = testMessageSource;
+    }
+
     public static String getMessage(String code, Object... args) {
         return messageSource.getMessage(code, args, Locale.getDefault());
     }
