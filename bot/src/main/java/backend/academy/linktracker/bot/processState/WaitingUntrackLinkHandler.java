@@ -18,7 +18,8 @@ public class WaitingUntrackLinkHandler {
     private final ScrapperClient scrapperClient;
     private final GetMessage getMessage;
 
-    public WaitingUntrackLinkHandler(UserStateStorage userStateStorage, ScrapperClient scrapperClient, GetMessage getMessage) {
+    public WaitingUntrackLinkHandler(
+            UserStateStorage userStateStorage, ScrapperClient scrapperClient, GetMessage getMessage) {
         this.userStateStorage = userStateStorage;
         this.scrapperClient = scrapperClient;
         this.getMessage = getMessage;

@@ -28,7 +28,8 @@ class CommandHandlerTest extends BaseBotUnitTest {
         dialogProcessor = mock(DialogProcessor.class);
         messageSender = mock(MessageSender.class);
         userStateStorage = mock(UserStateStorage.class);
-        handler = new CommandHandler(registrationService, commandDispatcher, dialogProcessor, messageSender, userStateStorage, getMessage);
+        handler = new CommandHandler(
+                registrationService, commandDispatcher, dialogProcessor, messageSender, userStateStorage, getMessage);
         when(userStateStorage.getState(anyLong())).thenReturn(UserState.NONE);
     }
 

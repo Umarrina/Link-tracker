@@ -30,7 +30,8 @@ class DialogProcessorTest extends BaseBotUnitTest {
         waitingLinkHandler = mock(WaitingLinkHandler.class);
         waitingTagHandler = mock(WaitingTagHandler.class);
         waitingUntrackLinkHandler = mock(WaitingUntrackLinkHandler.class);
-        dialogProcessor = new DialogProcessor(userStateStorage, waitingLinkHandler, waitingTagHandler, waitingUntrackLinkHandler);
+        dialogProcessor =
+                new DialogProcessor(userStateStorage, waitingLinkHandler, waitingTagHandler, waitingUntrackLinkHandler);
     }
 
     @Test

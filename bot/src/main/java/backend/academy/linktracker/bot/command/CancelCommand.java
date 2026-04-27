@@ -13,9 +13,7 @@ import org.springframework.stereotype.Component;
 public class CancelCommand extends BaseCommand {
     private final UserStateStorage userStateStorage;
 
-    public CancelCommand(MessageSource messageSource,
-                         GetMessage getMessage,
-                         UserStateStorage userStateStorage) {
+    public CancelCommand(MessageSource messageSource, GetMessage getMessage, UserStateStorage userStateStorage) {
         super(messageSource, getMessage);
         this.userStateStorage = userStateStorage;
     }

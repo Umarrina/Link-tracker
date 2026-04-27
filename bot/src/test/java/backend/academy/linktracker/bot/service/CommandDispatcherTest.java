@@ -35,7 +35,9 @@ class CommandDispatcherTest extends BaseBotUnitTest {
         CommandResult result = dispatcher.dispatch(commandText, chatId);
         // ASSERT
         assertThat(result.getText()).isEqualTo("test result");
-        verify(mockCommand).execute(argThat(ctx -> ctx.text().equals(commandText) && ctx.chatId().equals(chatId)));
+        verify(mockCommand)
+                .execute(argThat(
+                        ctx -> ctx.text().equals(commandText) && ctx.chatId().equals(chatId)));
     }
 
     @Test

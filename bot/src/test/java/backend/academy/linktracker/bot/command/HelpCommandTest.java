@@ -21,7 +21,7 @@ class HelpCommandTest extends BaseBotUnitTest {
     void setUp() {
         // ARRANGE – настройка моков для сообщений
         when(messageSource.getMessage(eq("command.help.description"), any(), any(Locale.class)))
-            .thenReturn("Показать помощь");
+                .thenReturn("Показать помощь");
         when(getMessage.execute("command.help.description")).thenReturn("Показать помощь");
         when(getMessage.execute("command.help.message")).thenReturn("command.help.message");
 

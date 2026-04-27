@@ -8,9 +8,9 @@ import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.dto.ListLinksResponse;
 import backend.academy.linktracker.bot.exception.ScrapperApiException;
 import backend.academy.linktracker.bot.service.LinkMessageFormatter;
+import backend.academy.linktracker.bot.util.GetMessage;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import backend.academy.linktracker.bot.util.GetMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
@@ -25,7 +25,10 @@ public class ListCommand extends BaseCommand {
     private final LinkMessageFormatter linkMessageFormatter;
 
     public ListCommand(
-        MessageSource messageSource, GetMessage getMessage, ScrapperClient scrapperClient, LinkMessageFormatter linkMessageFormatter) {
+            MessageSource messageSource,
+            GetMessage getMessage,
+            ScrapperClient scrapperClient,
+            LinkMessageFormatter linkMessageFormatter) {
         super(messageSource, getMessage);
         this.scrapperClient = scrapperClient;
         this.linkMessageFormatter = linkMessageFormatter;

@@ -16,10 +16,11 @@ public class DialogProcessor {
     private final WaitingTagHandler waitingTagHandler;
     private final WaitingUntrackLinkHandler waitingUntrackLinkHandler;
 
-    public DialogProcessor(UserStateStorage userStateStorage,
-                           WaitingLinkHandler waitingLinkHandler,
-                           WaitingTagHandler waitingTagHandler,
-                           WaitingUntrackLinkHandler waitingUntrackLinkHandler) {
+    public DialogProcessor(
+            UserStateStorage userStateStorage,
+            WaitingLinkHandler waitingLinkHandler,
+            WaitingTagHandler waitingTagHandler,
+            WaitingUntrackLinkHandler waitingUntrackLinkHandler) {
         this.userStateStorage = userStateStorage;
         this.waitingLinkHandler = waitingLinkHandler;
         this.waitingTagHandler = waitingTagHandler;

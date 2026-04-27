@@ -7,8 +7,7 @@ public abstract class BaseCommand implements Command {
     protected final MessageSource messageSource;
     protected GetMessage getMessage;
 
-    protected BaseCommand(MessageSource messageSource,
-                          GetMessage getMessage) {
+    protected BaseCommand(MessageSource messageSource, GetMessage getMessage) {
         this.messageSource = messageSource;
         this.getMessage = getMessage;
     }

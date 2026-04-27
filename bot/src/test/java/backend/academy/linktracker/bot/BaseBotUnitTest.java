@@ -22,10 +22,8 @@ public abstract class BaseBotUnitTest {
     void baseSetup() {
         MockitoAnnotations.openMocks(this);
         when(messageSource.getMessage(anyString(), any(), any(Locale.class)))
-            .thenAnswer(invocation -> invocation.getArgument(0));
-        when(getMessage.execute(anyString()))
-            .thenAnswer(invocation -> invocation.getArgument(0));
-        when(getMessage.execute(anyString(), any()))
-            .thenAnswer(invocation -> invocation.getArgument(0));
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        when(getMessage.execute(anyString())).thenAnswer(invocation -> invocation.getArgument(0));
+        when(getMessage.execute(anyString(), any())).thenAnswer(invocation -> invocation.getArgument(0));
     }
 }
