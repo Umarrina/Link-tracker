@@ -23,6 +23,7 @@ class HelpCommandTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.help.message"), any(), any(Locale.class)))
                 .thenReturn("Справка:");
@@ -46,9 +47,13 @@ class HelpCommandTest {
 
     @Test
     void shouldReturnHelpTextWithoutDuplicatingItself() {
+        // ARRANGE
         CommandResult result = helpCommand.execute(new CommandContext(123L, "/help"));
 
+        // ACT
         String text = result.getText();
+
+        // ASSERT
         assertThat(text).contains("Справка:");
         assertThat(text).contains("/cmd1 - Команда 1");
         assertThat(text).contains("/cmd2 - Команда 2");
@@ -58,7 +63,12 @@ class HelpCommandTest {
 
     @Test
     void shouldReturnCorrectCommandAndDescription() {
-        assertThat(helpCommand.getCommand()).isEqualTo("/help");
-        assertThat(helpCommand.getDescription()).isEqualTo("Показать помощь");
+        // ACT
+        String actualCommand = helpCommand.getCommand();
+        String actualDescription = helpCommand.getDescription();
+
+        // ASSERT
+        assertThat(actualCommand).isEqualTo("/help");
+        assertThat(actualDescription).isEqualTo("Показать помощь");
     }
 }

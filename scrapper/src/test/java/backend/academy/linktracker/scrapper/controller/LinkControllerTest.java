@@ -25,39 +25,49 @@ class LinkControllerTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         linkService = mock(LinkService.class);
         controller = new LinkController(linkService);
     }
 
     @Test
     void getLinks_shouldReturnList() {
+        // ARRANGE
         List<LinkResponse> links = List.of(new LinkResponse(1L, url, tags));
         when(linkService.getLinks(chatId, null)).thenReturn(links);
 
+        // ACT
         ResponseEntity<ListLinksResponse> response = controller.getLinks(chatId, null);
 
+        // ASSERT
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(response.getBody().links()).hasSize(1);
     }
 
     @Test
     void getLinks_shouldReturnEmptyList() {
+        // ARRANGE
         when(linkService.getLinks(chatId, null)).thenReturn(List.of());
 
+        // ACT
         ResponseEntity<ListLinksResponse> response = controller.getLinks(chatId, null);
 
+        // ASSERT
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(response.getBody().links()).isEmpty();
     }
 
     @Test
     void addLink_shouldReturnLink() {
+        // ARRANGE
         AddLinkRequest request = new AddLinkRequest(url, tags);
         Link link = new Link(url);
         when(linkService.addLink(chatId, url, tags)).thenReturn(link);
 
+        // ACT
         ResponseEntity<LinkResponse> response = controller.addLink(chatId, request);
 
+        // ASSERT
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(response.getBody().url()).isEqualTo(url);
     }

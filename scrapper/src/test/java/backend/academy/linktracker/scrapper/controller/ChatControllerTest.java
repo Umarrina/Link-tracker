@@ -16,28 +16,40 @@ class ChatControllerTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         chatService = mock(ChatService.class);
         controller = new ChatController(chatService);
     }
 
     @Test
     void registerChat_shouldReturnOk() {
+        // ACT
         ResponseEntity<Void> response = controller.registerChat(123L);
+
+        // ASSERT
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
         verify(chatService).register(123L);
     }
 
     @Test
     void deleteChat_shouldReturnOk_whenChatExists() {
+        // ARRANGE
         doNothing().when(chatService).delete(123L);
+
+        // ACT
         ResponseEntity<Void> response = controller.deleteChat(123L);
+
+        // ASSERT
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
         verify(chatService).delete(123L);
     }
 
     @Test
     void deleteChat_shouldPropagateException() {
+        // ARRANGE
         doThrow(new ChatNotFoundException(999L)).when(chatService).delete(999L);
+
+        // ACT & ASSERT
         try {
             controller.deleteChat(999L);
         } catch (ChatNotFoundException e) {

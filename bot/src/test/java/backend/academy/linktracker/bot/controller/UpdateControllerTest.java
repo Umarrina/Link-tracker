@@ -23,6 +23,7 @@ class UpdateControllerTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         updateService = mock(UpdateService.class);
         objectMapper = new ObjectMapper();
         UpdateController controller = new UpdateController(updateService);
@@ -31,25 +32,31 @@ class UpdateControllerTest {
 
     @Test
     void shouldReturn200ForValidUpdate() throws Exception {
+        // ARRANGE
         LinkUpdate update = new LinkUpdate(1L, "https://github.com/user/repo", "description", List.of(123L, 456L));
 
+        // ACT
         mockMvc.perform(post("/updates")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(update)))
-                .andExpect(status().isOk());
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(update)))
+            .andExpect(status().isOk());
 
+        // ASSERT
         verify(updateService, times(2)).processUpdate(any(LinkUpdateService.class));
     }
 
     @Test
     void shouldReturn400ForInvalidUpdate() throws Exception {
+        // ARRANGE
         LinkUpdate invalidUpdate = new LinkUpdate(null, "", "desc", List.of(123L));
 
+        // ACT
         mockMvc.perform(post("/updates")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidUpdate)))
-                .andExpect(status().isBadRequest());
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(invalidUpdate)))
+            .andExpect(status().isBadRequest());
 
+        // ASSERT
         verifyNoInteractions(updateService);
     }
 }

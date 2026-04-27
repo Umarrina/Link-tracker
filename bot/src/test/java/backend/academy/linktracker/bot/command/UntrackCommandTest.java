@@ -21,11 +21,12 @@ class UntrackCommandTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.untrack.prompt.link"), any(), any(Locale.class)))
-                .thenReturn("Введите ссылку для удаления");
+            .thenReturn("Введите ссылку для удаления");
         when(messageSource.getMessage(eq("command.untrack.description"), any(), any(Locale.class)))
-                .thenReturn("Прекратить отслеживание");
+            .thenReturn("Прекратить отслеживание");
 
         userStateStorage = mock(UserStateStorage.class);
         command = new UntrackCommand(messageSource, userStateStorage);
@@ -33,15 +34,25 @@ class UntrackCommandTest {
 
     @Test
     void shouldSetWaitingUntrackLinkStateAndReturnPrompt() {
-        CommandResult result = command.execute(new CommandContext(123L, "/untrack"));
+        // ARRANGE
+        CommandContext ctx = new CommandContext(123L, "/untrack");
 
+        // ACT
+        CommandResult result = command.execute(ctx);
+
+        // ASSERT
         assertThat(result.getText()).isEqualTo("Введите ссылку для удаления");
         verify(userStateStorage).setState(123L, UserState.WAITING_UNTRACK_LINK);
     }
 
     @Test
     void shouldReturnCorrectCommandAndDescription() {
-        assertThat(command.getCommand()).isEqualTo("/untrack");
-        assertThat(command.getDescription()).isEqualTo("Прекратить отслеживание");
+        // ACT
+        String cmd = command.getCommand();
+        String desc = command.getDescription();
+
+        // ASSERT
+        assertThat(cmd).isEqualTo("/untrack");
+        assertThat(desc).isEqualTo("Прекратить отслеживание");
     }
 }

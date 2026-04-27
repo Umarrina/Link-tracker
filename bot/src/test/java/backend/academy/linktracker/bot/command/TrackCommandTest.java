@@ -21,11 +21,12 @@ class TrackCommandTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.track.prompt.link"), any(), any(Locale.class)))
-                .thenReturn("Введите ссылку");
+            .thenReturn("Введите ссылку");
         when(messageSource.getMessage(eq("command.track.description"), any(), any(Locale.class)))
-                .thenReturn("Начать отслеживание");
+            .thenReturn("Начать отслеживание");
 
         userStateStorage = mock(UserStateStorage.class);
         command = new TrackCommand(messageSource, userStateStorage);
@@ -33,15 +34,25 @@ class TrackCommandTest {
 
     @Test
     void shouldSetWaitingLinkStateAndReturnPrompt() {
-        CommandResult result = command.execute(new CommandContext(123L, "/track"));
+        // ARRANGE
+        CommandContext ctx = new CommandContext(123L, "/track");
 
+        // ACT
+        CommandResult result = command.execute(ctx);
+
+        // ASSERT
         assertThat(result.getText()).isEqualTo("Введите ссылку");
         verify(userStateStorage).setState(123L, UserState.WAITING_LINK);
     }
 
     @Test
     void shouldReturnCorrectCommandAndDescription() {
-        assertThat(command.getCommand()).isEqualTo("/track");
-        assertThat(command.getDescription()).isEqualTo("Начать отслеживание");
+        // ACT
+        String cmd = command.getCommand();
+        String desc = command.getDescription();
+
+        // ASSERT
+        assertThat(cmd).isEqualTo("/track");
+        assertThat(desc).isEqualTo("Начать отслеживание");
     }
 }

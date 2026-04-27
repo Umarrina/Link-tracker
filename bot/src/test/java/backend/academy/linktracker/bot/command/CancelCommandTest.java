@@ -20,6 +20,7 @@ class CancelCommandTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.cancel.message"), any(), any(Locale.class)))
                 .thenReturn("Операция отменена");
@@ -32,15 +33,25 @@ class CancelCommandTest {
 
     @Test
     void shouldResetStateAndReturnCancelMessage() {
-        CommandResult result = command.execute(new CommandContext(123L, "/cancel"));
+        // ARRANGE
+        CommandContext commandContext = new CommandContext(123L, "/cancel");
 
+        // ACT
+        CommandResult result = command.execute(commandContext);
+
+        // ASSERT
         assertThat(result.getText()).isEqualTo("Операция отменена");
         verify(userStateStorage).setState(123L, null);
     }
 
     @Test
     void shouldReturnCorrectCommandAndDescription() {
-        assertThat(command.getCommand()).isEqualTo("/cancel");
-        assertThat(command.getDescription()).isEqualTo("Отмена");
+        // ACT
+        String actualCommand = command.getCommand();
+        String actualDescription = command.getDescription();
+
+        // ASSERT
+        assertThat(actualCommand).isEqualTo("/cancel");
+        assertThat(actualDescription).isEqualTo("Отмена");
     }
 }

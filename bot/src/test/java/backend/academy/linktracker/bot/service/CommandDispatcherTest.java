@@ -22,9 +22,10 @@ class CommandDispatcherTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.unknown"), any(), any(Locale.class)))
-                .thenReturn("Неизвестная команда");
+            .thenReturn("Неизвестная команда");
 
         mockCommand = mock(Command.class);
         when(mockCommand.getCommand()).thenReturn("/test");
@@ -35,26 +36,44 @@ class CommandDispatcherTest {
 
     @Test
     void shouldFindExactCommand() {
-        CommandResult result = dispatcher.dispatch("/test", 123L);
+        // ARRANGE
+        Long chatId = 123L;
+        String commandText = "/test";
 
+        // ACT
+        CommandResult result = dispatcher.dispatch(commandText, chatId);
+
+        // ASSERT
         assertThat(result.getText()).isEqualTo("test result");
         verify(mockCommand)
-                .execute(argThat(
-                        ctx -> ctx.text().equals("/test") && ctx.chatId().equals(123L)));
+            .execute(argThat(
+                ctx -> ctx.text().equals(commandText) && ctx.chatId().equals(chatId)));
     }
 
     @Test
     void shouldReturnUnknownForUnknownCommand() {
-        CommandResult result = dispatcher.dispatch("/unknown", 123L);
+        // ARRANGE
+        Long chatId = 123L;
+        String unknownCommand = "/unknown";
 
+        // ACT
+        CommandResult result = dispatcher.dispatch(unknownCommand, chatId);
+
+        // ASSERT
         assertThat(result.getText()).isEqualTo("Неизвестная команда");
         verify(mockCommand, never()).execute(any());
     }
 
     @Test
     void shouldReturnUnknownForCommandWithArguments() {
-        CommandResult result = dispatcher.dispatch("/test arg", 123L);
+        // ARRANGE
+        Long chatId = 123L;
+        String commandWithArg = "/test arg";
 
+        // ACT
+        CommandResult result = dispatcher.dispatch(commandWithArg, chatId);
+
+        // ASSERT
         assertThat(result.getText()).isEqualTo("Неизвестная команда");
     }
 }

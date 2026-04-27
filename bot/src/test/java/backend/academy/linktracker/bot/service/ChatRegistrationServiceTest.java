@@ -15,26 +15,32 @@ class ChatRegistrationServiceTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         scrapperClient = mock(ScrapperClient.class);
         service = new ChatRegistrationService(scrapperClient);
     }
 
     @Test
     void ensureRegistered_shouldCallRegisterOnce() {
+        // ARRANGE
         doNothing().when(scrapperClient).registerChat(1L);
 
+        // ACT
         service.ensureRegistered(1L);
         service.ensureRegistered(1L);
 
+        // ASSERT
         verify(scrapperClient, times(1)).registerChat(1L);
     }
 
     @Test
     void ensureRegistered_shouldThrowIfRegisterFails() {
+        // ARRANGE
         doThrow(new ScrapperServerException("error")).when(scrapperClient).registerChat(1L);
 
+        // ACT & ASSERT
         assertThatThrownBy(() -> service.ensureRegistered(1L))
-                .isInstanceOf(ScrapperServerException.class)
-                .hasMessageContaining("Failed to register chat");
+            .isInstanceOf(ScrapperServerException.class)
+            .hasMessageContaining("Failed to register chat");
     }
 }

@@ -29,6 +29,7 @@ class GitHubClientTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        // ARRANGE
         GithubProperties props = new GithubProperties();
         props.setToken("fake-token");
         gitHubClient = new GitHubClient(props);
@@ -39,42 +40,61 @@ class GitHubClientTest {
 
     @Test
     void fetchLastUpdated_shouldReturnDateWhen200() {
+        // ARRANGE
         OffsetDateTime expected = OffsetDateTime.parse("2025-03-14T12:00:00Z");
         GitHubRepositoryResponse response = mock(GitHubRepositoryResponse.class);
         when(response.updatedAt()).thenReturn(expected);
-
         when(restClient.get()).thenReturn(requestUriSpec);
         when(requestUriSpec.uri("/repos/{owner}/{repo}", "owner", "repo")).thenReturn(requestUriSpec);
         when(requestUriSpec.retrieve()).thenReturn(responseSpec);
         when(responseSpec.body(GitHubRepositoryResponse.class)).thenReturn(response);
 
+        // ACT
         OffsetDateTime result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
 
+        // ASSERT
         assertThat(result).isEqualTo(expected);
     }
 
     @Test
     void fetchLastUpdated_shouldReturnNullWhen404() {
+        // ARRANGE
         when(restClient.get()).thenReturn(requestUriSpec);
         when(requestUriSpec.uri("/repos/{owner}/{repo}", "owner", "repo")).thenReturn(requestUriSpec);
         when(requestUriSpec.retrieve()).thenReturn(responseSpec);
         when(responseSpec.body(GitHubRepositoryResponse.class)).thenReturn(null);
 
+        // ACT
         OffsetDateTime result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
 
+        // ASSERT
         assertThat(result).isNull();
     }
 
     @Test
     void fetchLastUpdated_shouldReturnNullWhenInvalidUrl() {
+        // ACT
         OffsetDateTime result = gitHubClient.fetchLastUpdated("https://invalid.com/owner/repo");
+
+        // ASSERT
         assertThat(result).isNull();
     }
 
     @Test
     void supports_shouldReturnTrueForValidGitHubUrl() {
-        assertThat(gitHubClient.supports("https://github.com/owner/repo")).isTrue();
-        assertThat(gitHubClient.supports("https://github.com/owner/repo/")).isTrue();
-        assertThat(gitHubClient.supports("https://gitlab.com/owner/repo")).isFalse();
+        // ARRANGE
+        String validUrl1 = "https://github.com/owner/repo";
+        String validUrl2 = "https://github.com/owner/repo/";
+        String invalidUrl = "https://gitlab.com/owner/repo";
+
+        // ACT
+        boolean result1 = gitHubClient.supports(validUrl1);
+        boolean result2 = gitHubClient.supports(validUrl2);
+        boolean result3 = gitHubClient.supports(invalidUrl);
+
+        // ASSERT
+        assertThat(result1).isTrue();
+        assertThat(result2).isTrue();
+        assertThat(result3).isFalse();
     }
 }

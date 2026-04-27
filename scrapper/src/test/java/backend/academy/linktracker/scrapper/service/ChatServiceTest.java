@@ -33,43 +33,58 @@ class ChatServiceTest {
 
     @Test
     void register_shouldSaveNewChat_whenChatDoesNotExist() {
+        // ARRANGE
         when(chatRepositoryInMemory.existsById(chatId)).thenReturn(false);
 
+        // ACT
         chatService.register(chatId);
 
+        // ASSERT
         verify(chatRepositoryInMemory).save(any(Chat.class));
     }
 
     @Test
     void register_shouldNotSave_whenChatAlreadyExists() {
+        // ARRANGE
         when(chatRepositoryInMemory.existsById(chatId)).thenReturn(true);
 
+        // ACT
         chatService.register(chatId);
 
+        // ASSERT
         verify(chatRepositoryInMemory, never()).save(any(Chat.class));
     }
 
     @Test
     void delete_shouldThrowChatNotFoundException_whenChatNotFound() {
+        // ARRANGE
         when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> chatService.delete(chatId)).isInstanceOf(ChatNotFoundException.class);
+        // ACT & ASSERT
+        assertThatThrownBy(() -> chatService.delete(chatId))
+            .isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test
     void delete_shouldRemoveChatAndSubscriptions() {
+        // ARRANGE
         Chat chat = new Chat(chatId);
         when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.of(chat));
 
+        // ACT
         chatService.delete(chatId);
 
+        // ASSERT
         verify(subscriptionRepositoryInMemory).deleteByChatId(chatId);
         verify(chatRepositoryInMemory).deleteById(chatId);
     }
 
     @Test
     void getAllChats_shouldReturnAllChats() {
+        // ACT
         chatService.getAllChats();
+
+        // ASSERT
         verify(chatRepositoryInMemory).findAll();
     }
 }

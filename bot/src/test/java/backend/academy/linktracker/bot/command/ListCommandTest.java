@@ -29,6 +29,7 @@ class ListCommandTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         scrapperClient = mock(ScrapperClient.class);
         messageSource = mock(MessageSource.class);
         linkMessageFormatter = mock(LinkMessageFormatter.class);
@@ -58,24 +59,30 @@ class ListCommandTest {
 
     @Test
     void shouldReturnEmptyMessageWhenNoLinks() {
+        // ARRANGE
         when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
 
+        // ACT
         CommandResult result = listCommand.execute(new CommandContext(chatId, "/list"));
 
+        // ASSERT
         assertThat(result.getText()).isEqualTo("command.list.empty");
     }
 
     @Test
     void shouldReturnFormattedList() {
+        // ARRANGE
         Set<String> tags = new HashSet<>();
         tags.add("work");
         LinkResponse link1 = new LinkResponse(1L, "https://github.com/user/repo1", tags);
         LinkResponse link2 = new LinkResponse(2L, "https://github.com/user/repo2", Collections.emptySet());
         when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(Arrays.asList(link1, link2), 2));
 
+        // ACT
         CommandResult result = listCommand.execute(new CommandContext(chatId, "/list"));
-
         String text = result.getText();
+
+        // ASSERT
         assertThat(text).contains("command.list.header");
         assertThat(text).contains("https://github.com/user/repo1");
         assertThat(text).contains("(теги: work)");
@@ -84,15 +91,18 @@ class ListCommandTest {
 
     @Test
     void shouldFilterByTag() {
+        // ARRANGE
         Set<String> tags = new HashSet<>();
         tags.add("work");
         when(scrapperClient.getLinks(chatId, "work"))
                 .thenReturn(new ListLinksResponse(
                         Collections.singletonList(new LinkResponse(1L, "https://github.com/user/repo1", tags)), 1));
 
+        // ACT
         CommandResult result = listCommand.execute(new CommandContext(chatId, "/list work"));
-
         String text = result.getText();
+
+        // ASSERT
         assertThat(text).contains("command.list.filtered_header");
         assertThat(text).contains("https://github.com/user/repo1");
         assertThat(text).contains("(теги: work)");
@@ -100,14 +110,24 @@ class ListCommandTest {
 
     @Test
     void shouldTreatEmptyTagAsNull() {
+        // ARRANGE
         when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
+
+        // ACT
         listCommand.execute(new CommandContext(chatId, "/list   "));
+
+        // ASSERT
         verify(scrapperClient).getLinks(chatId, null);
     }
 
     @Test
     void shouldReturnCorrectCommandAndDescription() {
-        assertThat(listCommand.getCommand()).isEqualTo("/list");
-        assertThat(listCommand.getDescription()).isEqualTo("command.list.description");
+        // ACT
+        String actualCommand = listCommand.getCommand();
+        String actualDescription = listCommand.getDescription();
+
+        // ASSERT
+        assertThat(actualCommand).isEqualTo("/list");
+        assertThat(actualDescription).isEqualTo("command.list.description");
     }
 }

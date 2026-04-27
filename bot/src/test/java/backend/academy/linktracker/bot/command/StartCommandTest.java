@@ -18,6 +18,7 @@ class StartCommandTest {
 
     @BeforeEach
     void setUp() {
+        // ARRANGE
         messageSource = mock(MessageSource.class);
         when(messageSource.getMessage(eq("command.start.message"), any(), any(Locale.class)))
                 .thenReturn("Welcome!");
@@ -29,13 +30,21 @@ class StartCommandTest {
 
     @Test
     void shouldReturnWelcomeMessage() {
+        // ACT
         CommandResult result = command.execute(new CommandContext(123L, "/start"));
+
+        // ASSERT
         assertThat(result.getText()).isEqualTo("Welcome!");
     }
 
     @Test
     void shouldReturnCorrectCommandAndDescription() {
-        assertThat(command.getCommand()).isEqualTo("/start");
-        assertThat(command.getDescription()).isEqualTo("Start description");
+        // ACT
+        String actualCommand = command.getCommand();
+        String actualDescription = command.getDescription();
+
+        // ASSERT
+        assertThat(actualCommand).isEqualTo("/start");
+        assertThat(actualDescription).isEqualTo("Start description");
     }
 }
