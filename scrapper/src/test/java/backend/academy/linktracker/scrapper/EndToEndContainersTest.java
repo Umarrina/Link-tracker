@@ -1,8 +1,15 @@
 package backend.academy.linktracker.scrapper;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.scrapper.dto.request.AddLinkRequest;
 import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.response.ListLinksResponse;
+import java.io.File;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.Duration;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.*;
@@ -13,14 +20,6 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.MountableFile;
-
-import java.io.File;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.time.Duration;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @Testcontainers
 public class EndToEndContainersTest {
@@ -41,8 +40,10 @@ public class EndToEndContainersTest {
         System.out.println("PROJECT_ROOT = " + PROJECT_ROOT);
     }
 
-    private static final String SCRAPPER_JAR = PROJECT_ROOT.resolve("scrapper/target/scrapper-0.0.1.jar").toString();
-    private static final String BOT_JAR = PROJECT_ROOT.resolve("bot/target/bot-0.0.1.jar").toString();
+    private static final String SCRAPPER_JAR =
+            PROJECT_ROOT.resolve("scrapper/target/scrapper-0.0.1.jar").toString();
+    private static final String BOT_JAR =
+            PROJECT_ROOT.resolve("bot/target/bot-0.0.1.jar").toString();
 
     static {
         System.out.println("Scrapper JAR path: " + SCRAPPER_JAR + " exists = " + new File(SCRAPPER_JAR).exists());
@@ -57,27 +58,27 @@ public class EndToEndContainersTest {
 
     @Container
     static GenericContainer<?> scrapper = new GenericContainer<>(JAVA_IMAGE)
-        .withNetwork(NETWORK)
-        .withNetworkAliases("scrapper")
-        .withExposedPorts(8081)
-        .withCopyFileToContainer(MountableFile.forHostPath(SCRAPPER_JAR), "/app.jar")
-        .withCommand("java", "-jar", "/app.jar")
-        .withEnv("SPRING_PROFILES_ACTIVE", "test")
-        .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
-        .withStartupTimeout(Duration.ofSeconds(120));
+            .withNetwork(NETWORK)
+            .withNetworkAliases("scrapper")
+            .withExposedPorts(8081)
+            .withCopyFileToContainer(MountableFile.forHostPath(SCRAPPER_JAR), "/app.jar")
+            .withCommand("java", "-jar", "/app.jar")
+            .withEnv("SPRING_PROFILES_ACTIVE", "test")
+            .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
+            .withStartupTimeout(Duration.ofSeconds(120));
 
     @Container
     static GenericContainer<?> bot = new GenericContainer<>(JAVA_IMAGE)
-        .withNetwork(NETWORK)
-        .withNetworkAliases("bot")
-        .withExposedPorts(8080)
-        .withCopyFileToContainer(MountableFile.forHostPath(BOT_JAR), "/app.jar")
-        .withCommand("java", "-jar", "/app.jar")
-        .withEnv("SCRAPPER_BASE_URL", "http://scrapper:8081")
-        .withEnv("TELEGRAM_TOKEN", "dummy_token_for_test")
-        .withEnv("SPRING_PROFILES_ACTIVE", "test")
-        .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
-        .withStartupTimeout(Duration.ofSeconds(120));
+            .withNetwork(NETWORK)
+            .withNetworkAliases("bot")
+            .withExposedPorts(8080)
+            .withCopyFileToContainer(MountableFile.forHostPath(BOT_JAR), "/app.jar")
+            .withCommand("java", "-jar", "/app.jar")
+            .withEnv("SCRAPPER_BASE_URL", "http://scrapper:8081")
+            .withEnv("TELEGRAM_TOKEN", "dummy_token_for_test")
+            .withEnv("SPRING_PROFILES_ACTIVE", "test")
+            .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
+            .withStartupTimeout(Duration.ofSeconds(120));
 
     private RestTemplate restTemplate = new RestTemplate();
     private String scrapperUrl;
@@ -98,32 +99,19 @@ public class EndToEndContainersTest {
         headers.set("Tg-Chat-Id", String.valueOf(chatId));
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
-        ResponseEntity<Void> reg = restTemplate.exchange(
-            scrapperUrl + "/tg-chat/{id}",
-            HttpMethod.POST,
-            entity,
-            Void.class,
-            chatId
-        );
+        ResponseEntity<Void> reg =
+                restTemplate.exchange(scrapperUrl + "/tg-chat/{id}", HttpMethod.POST, entity, Void.class, chatId);
         assertThat(reg.getStatusCode().is2xxSuccessful()).isTrue();
 
         AddLinkRequest request = new AddLinkRequest(url, Set.of("test"));
         HttpEntity<AddLinkRequest> postEntity = new HttpEntity<>(request, headers);
-        ResponseEntity<LinkResponse> add = restTemplate.exchange(
-            scrapperUrl + "/links",
-            HttpMethod.POST,
-            postEntity,
-            LinkResponse.class
-        );
+        ResponseEntity<LinkResponse> add =
+                restTemplate.exchange(scrapperUrl + "/links", HttpMethod.POST, postEntity, LinkResponse.class);
         assertThat(add.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(add.getBody().url()).isEqualTo(url);
 
-        ResponseEntity<ListLinksResponse> list = restTemplate.exchange(
-            scrapperUrl + "/links",
-            HttpMethod.GET,
-            entity,
-            ListLinksResponse.class
-        );
+        ResponseEntity<ListLinksResponse> list =
+                restTemplate.exchange(scrapperUrl + "/links", HttpMethod.GET, entity, ListLinksResponse.class);
         assertThat(list.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(list.getBody().links()).hasSize(1);
     }

@@ -101,9 +101,9 @@ class TelegramBotIntegrationTest implements WithAssertions {
     @Test
     void nonExistingTokenRequest() {
         stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
-            .willReturn(aResponse()
-                .withStatus(404)
-                .withBody("{\"ok\":false,\"error_code\":404,\"description\":\"Not Found\"}")));
+                .willReturn(aResponse()
+                        .withStatus(404)
+                        .withBody("{\"ok\":false,\"error_code\":404,\"description\":\"Not Found\"}")));
 
         var getUpdatesRequest = new GetUpdates();
         var getUpdatesResponse = telegramBot.execute(getUpdatesRequest);
@@ -111,28 +111,30 @@ class TelegramBotIntegrationTest implements WithAssertions {
         assertFalse(getUpdatesResponse.isOk());
         assertEquals(404, getUpdatesResponse.errorCode());
 
-        verify(1, postRequestedFor(urlPathTemplate("/bot{token}/getUpdates"))
-            .withPathParam("token", equalTo(telegramProperties.getToken())));
+        verify(
+                1,
+                postRequestedFor(urlPathTemplate("/bot{token}/getUpdates"))
+                        .withPathParam("token", equalTo(telegramProperties.getToken())));
     }
 
     @Test
     void updatesListenerReceivesUpdates() throws InterruptedException {
         stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
-            .inScenario("Updates Listener")
-            .whenScenarioStateIs(STARTED)
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .withBody(initialUpdateBody()))
-            .willSetStateTo("Updates Received"));
+                .inScenario("Updates Listener")
+                .whenScenarioStateIs(STARTED)
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                        .withBody(initialUpdateBody()))
+                .willSetStateTo("Updates Received"));
 
         stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
-            .inScenario("Updates Listener")
-            .whenScenarioStateIs("Updates Received")
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                .withBody(emptyUpdateBody())));
+                .inScenario("Updates Listener")
+                .whenScenarioStateIs("Updates Received")
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                        .withBody(emptyUpdateBody())));
 
         List<Update> receivedUpdates = new CopyOnWriteArrayList<>();
         CountDownLatch latch = new CountDownLatch(1);
@@ -146,15 +148,15 @@ class TelegramBotIntegrationTest implements WithAssertions {
         boolean received = latch.await(10, TimeUnit.SECONDS);
         assertTrue(received);
         assertThat(receivedUpdates)
-            .hasSize(1)
-            .first()
-            .returns(REMOVED, Update::updateId)
-            .extracting(Update::message)
-            .returns("Hello Bot", Message::text)
-            .extracting(Message::from)
-            .returns("testuser", User::username);
+                .hasSize(1)
+                .first()
+                .returns(REMOVED, Update::updateId)
+                .extracting(Update::message)
+                .returns("Hello Bot", Message::text)
+                .extracting(Message::from)
+                .returns("testuser", User::username);
 
         verify(postRequestedFor(urlPathTemplate("/bot{token}/getUpdates"))
-            .withPathParam("token", equalTo(telegramProperties.getToken())));
+                .withPathParam("token", equalTo(telegramProperties.getToken())));
     }
 }

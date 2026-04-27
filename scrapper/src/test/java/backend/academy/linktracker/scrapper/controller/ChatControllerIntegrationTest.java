@@ -27,8 +27,8 @@ class ChatControllerIntegrationTest {
         // ARRANGE
         ChatController controller = new ChatController(chatService);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
-            .setControllerAdvice(new GlobalExceptionHandler())
-            .build();
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @Test
@@ -37,8 +37,7 @@ class ChatControllerIntegrationTest {
         doNothing().when(chatService).register(123L);
 
         // ACT
-        mockMvc.perform(post("/tg-chat/123"))
-            .andExpect(status().isOk());
+        mockMvc.perform(post("/tg-chat/123")).andExpect(status().isOk());
 
         // ASSERT
         verify(chatService).register(123L);
@@ -50,8 +49,7 @@ class ChatControllerIntegrationTest {
         doNothing().when(chatService).delete(123L);
 
         // ACT
-        mockMvc.perform(delete("/tg-chat/123"))
-            .andExpect(status().isOk());
+        mockMvc.perform(delete("/tg-chat/123")).andExpect(status().isOk());
 
         // ASSERT
         verify(chatService).delete(123L);
@@ -63,7 +61,6 @@ class ChatControllerIntegrationTest {
         doThrow(new ChatNotFoundException(999L)).when(chatService).delete(999L);
 
         // ACT
-        mockMvc.perform(delete("/tg-chat/999"))
-            .andExpect(status().isNotFound());
+        mockMvc.perform(delete("/tg-chat/999")).andExpect(status().isNotFound());
     }
 }

@@ -1,5 +1,7 @@
 package backend.academy.linktracker.bot.command;
 
+import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
+
 import backend.academy.linktracker.bot.command.model.BaseCommand;
 import backend.academy.linktracker.bot.command.model.Command;
 import backend.academy.linktracker.bot.command.model.CommandContext;
@@ -10,8 +12,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
-
-import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
 
 @Component
 public class HelpCommand extends BaseCommand {

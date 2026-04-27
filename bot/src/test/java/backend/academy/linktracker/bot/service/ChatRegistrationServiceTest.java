@@ -1,12 +1,12 @@
 package backend.academy.linktracker.bot.service;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.bot.BaseBotUnitTest;
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.*;
 
 class ChatRegistrationServiceTest extends BaseBotUnitTest {
 
@@ -37,7 +37,7 @@ class ChatRegistrationServiceTest extends BaseBotUnitTest {
         doThrow(new RuntimeException("scrapper error")).when(scrapperClient).registerChat(1L);
         // ACT & ASSERT
         assertThatThrownBy(() -> service.ensureRegistered(1L))
-            .isInstanceOf(RuntimeException.class)
-            .hasMessageContaining("Failed to register chat");
+                .isInstanceOf(RuntimeException.class)
+                .hasMessageContaining("Failed to register chat");
     }
 }

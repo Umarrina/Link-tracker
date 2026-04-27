@@ -1,8 +1,7 @@
 package backend.academy.linktracker.bot.service;
 
-import backend.academy.linktracker.bot.dto.LinkUpdate;
-import java.util.Locale;
 import backend.academy.linktracker.bot.dto.LinkUpdateService;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;

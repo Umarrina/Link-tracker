@@ -18,8 +18,7 @@ public class DialogProcessor {
     private final UserStateStorage userStateStorage;
     private final ScrapperClient scrapperClient;
 
-    public DialogProcessor(
-            UserStateStorage userStateStorage, ScrapperClient scrapperClient) {
+    public DialogProcessor(UserStateStorage userStateStorage, ScrapperClient scrapperClient) {
         this.userStateStorage = userStateStorage;
         this.scrapperClient = scrapperClient;
     }

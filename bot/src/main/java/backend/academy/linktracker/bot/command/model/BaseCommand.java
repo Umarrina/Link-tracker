@@ -8,5 +8,4 @@ public abstract class BaseCommand implements Command {
     protected BaseCommand(MessageSource messageSource) {
         this.messageSource = messageSource;
     }
-
 }

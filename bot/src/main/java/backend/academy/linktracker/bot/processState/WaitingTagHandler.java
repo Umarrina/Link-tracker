@@ -1,25 +1,24 @@
 package backend.academy.linktracker.bot.processState;
 
+import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
+
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.exception.LinkAlreadyTrackedException;
-import backend.academy.linktracker.bot.service.DialogProcessor;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
-
-import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class WaitingTagHandler {
     private static final Logger log = LoggerFactory.getLogger(WaitingTagHandler.class);
 
-    public static CommandResult execute(Long chatId, String message, UserStateStorage userStateStorage, ScrapperClient scrapperClient) {
+    public static CommandResult execute(
+            Long chatId, String message, UserStateStorage userStateStorage, ScrapperClient scrapperClient) {
         String link = userStateStorage.getPendingLink(chatId);
         if (link == null) {
             userStateStorage.setState(chatId, UserState.NONE);

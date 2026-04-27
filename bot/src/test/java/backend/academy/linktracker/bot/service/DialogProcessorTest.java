@@ -1,18 +1,17 @@
 package backend.academy.linktracker.bot.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.bot.BaseBotUnitTest;
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.exception.LinkAlreadyTrackedException;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
 
 class DialogProcessorTest extends BaseBotUnitTest {
 
@@ -96,7 +95,8 @@ class DialogProcessorTest extends BaseBotUnitTest {
         when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_TAG);
         when(userStateStorage.getPendingLink(chatId)).thenReturn(validLink);
         doThrow(new LinkAlreadyTrackedException("already_tracked"))
-            .when(scrapperClient).addLink(anyLong(), anyString(), anySet());
+                .when(scrapperClient)
+                .addLink(anyLong(), anyString(), anySet());
         // ACT
         CommandResult result = dialogProcessor.process(chatId, "work");
         // ASSERT

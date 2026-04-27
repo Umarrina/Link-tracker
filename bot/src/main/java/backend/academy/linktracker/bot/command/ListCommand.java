@@ -1,5 +1,7 @@
 package backend.academy.linktracker.bot.command;
 
+import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
+
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.command.model.BaseCommand;
 import backend.academy.linktracker.bot.command.model.CommandContext;
@@ -14,8 +16,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
-
-import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
 
 @Component
 public class ListCommand extends BaseCommand {

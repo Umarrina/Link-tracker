@@ -1,5 +1,8 @@
 package backend.academy.linktracker.bot.command;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.bot.BaseBotUnitTest;
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.command.model.CommandContext;
@@ -7,15 +10,11 @@ import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.dto.LinkResponse;
 import backend.academy.linktracker.bot.dto.ListLinksResponse;
 import backend.academy.linktracker.bot.service.LinkMessageFormatter;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class ListCommandTest extends BaseBotUnitTest {
 
@@ -35,10 +34,8 @@ class ListCommandTest extends BaseBotUnitTest {
     @Test
     void shouldReturnEmptyMessageWhenNoLinks() {
         // ARRANGE
-        when(scrapperClient.getLinks(chatId, null))
-            .thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
-        when(linkMessageFormatter.formatList(Collections.emptyList(), null))
-            .thenReturn("command.list.empty");
+        when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
+        when(linkMessageFormatter.formatList(Collections.emptyList(), null)).thenReturn("command.list.empty");
         CommandContext ctx = new CommandContext(chatId, "/list");
         // ACT
         CommandResult result = listCommand.execute(ctx);

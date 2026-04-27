@@ -50,7 +50,7 @@ class LinkServiceTest {
     void setUp() {
         // ARRANGE
         linkService = new LinkService(
-            chatRepositoryInMemory, linkRepositoryInMemory, subscriptionRepositoryInMemory, List.of(linkChecker));
+                chatRepositoryInMemory, linkRepositoryInMemory, subscriptionRepositoryInMemory, List.of(linkChecker));
     }
 
     @Test
@@ -59,8 +59,7 @@ class LinkServiceTest {
         when(chatRepositoryInMemory.existsById(chatId)).thenReturn(false);
 
         // ACT & ASSERT
-        assertThatThrownBy(() -> linkService.getLinks(chatId, null))
-            .isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> linkService.getLinks(chatId, null)).isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test
@@ -69,9 +68,8 @@ class LinkServiceTest {
         when(chatRepositoryInMemory.existsById(chatId)).thenReturn(true);
         Link link1 = new Link("url1");
         Link link2 = new Link("url2");
-        List<Subscription> subs = List.of(
-            new Subscription(chatId, link1, Set.of("work")),
-            new Subscription(chatId, link2, Set.of()));
+        List<Subscription> subs =
+                List.of(new Subscription(chatId, link1, Set.of("work")), new Subscription(chatId, link2, Set.of()));
         when(subscriptionRepositoryInMemory.findByChatId(chatId)).thenReturn(subs);
 
         // ACT
@@ -88,8 +86,7 @@ class LinkServiceTest {
         Link link1 = new Link("url1");
         Link link2 = new Link("url2");
         List<Subscription> subs = List.of(
-            new Subscription(chatId, link1, Set.of("work")),
-            new Subscription(chatId, link2, Set.of("hobby")));
+                new Subscription(chatId, link1, Set.of("work")), new Subscription(chatId, link2, Set.of("hobby")));
         when(subscriptionRepositoryInMemory.findByChatId(chatId)).thenReturn(subs);
 
         // ACT
@@ -107,8 +104,7 @@ class LinkServiceTest {
         when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.empty());
 
         // ACT & ASSERT
-        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags))
-            .isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test
@@ -118,8 +114,7 @@ class LinkServiceTest {
         when(linkChecker.supports(url)).thenReturn(false);
 
         // ACT & ASSERT
-        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags))
-            .isInstanceOf(UnsupportedLinkException.class);
+        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(UnsupportedLinkException.class);
     }
 
     @Test
@@ -129,11 +124,10 @@ class LinkServiceTest {
         when(linkChecker.supports(url)).thenReturn(true);
         Link existingLink = new Link(url);
         when(subscriptionRepositoryInMemory.findByChatId(chatId))
-            .thenReturn(List.of(new Subscription(chatId, existingLink, tags)));
+                .thenReturn(List.of(new Subscription(chatId, existingLink, tags)));
 
         // ACT & ASSERT
-        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags))
-            .isInstanceOf(LinkAlreadyExistsException.class);
+        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(LinkAlreadyExistsException.class);
     }
 
     @Test
@@ -161,8 +155,7 @@ class LinkServiceTest {
         when(chatRepositoryInMemory.existsById(chatId)).thenReturn(false);
 
         // ACT & ASSERT
-        assertThatThrownBy(() -> linkService.removeLink(chatId, url))
-            .isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> linkService.removeLink(chatId, url)).isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test

@@ -1,13 +1,13 @@
 package backend.academy.linktracker.bot.processState;
 
+import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
+import static backend.academy.linktracker.bot.util.IsValidUrl.isValidUrl;
+
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
 import org.springframework.stereotype.Component;
-
-import static backend.academy.linktracker.bot.util.IsValidUrl.isValidUrl;
-import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
 
 @Component
 public class WaitingLinkHandler {

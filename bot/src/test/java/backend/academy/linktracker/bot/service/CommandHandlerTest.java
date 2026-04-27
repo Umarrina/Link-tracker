@@ -1,14 +1,14 @@
 package backend.academy.linktracker.bot.service;
 
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.bot.BaseBotUnitTest;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
 
 class CommandHandlerTest extends BaseBotUnitTest {
 
@@ -28,8 +28,8 @@ class CommandHandlerTest extends BaseBotUnitTest {
         dialogProcessor = mock(DialogProcessor.class);
         messageSender = mock(MessageSender.class);
         userStateStorage = mock(UserStateStorage.class);
-        handler = new CommandHandler(registrationService, commandDispatcher,
-            dialogProcessor, messageSender, userStateStorage);
+        handler = new CommandHandler(
+                registrationService, commandDispatcher, dialogProcessor, messageSender, userStateStorage);
         when(userStateStorage.getState(anyLong())).thenReturn(UserState.NONE);
     }
 

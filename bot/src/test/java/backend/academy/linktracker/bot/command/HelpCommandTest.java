@@ -1,18 +1,17 @@
 package backend.academy.linktracker.bot.command;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.bot.BaseBotUnitTest;
 import backend.academy.linktracker.bot.command.model.Command;
 import backend.academy.linktracker.bot.command.model.CommandContext;
 import backend.academy.linktracker.bot.command.model.CommandResult;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Locale;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class HelpCommandTest extends BaseBotUnitTest {
 
@@ -22,7 +21,7 @@ class HelpCommandTest extends BaseBotUnitTest {
     void setUp() {
         // ARRANGE
         when(messageSource.getMessage(eq("command.help.description"), any(), any(Locale.class)))
-            .thenReturn("Показать помощь");
+                .thenReturn("Показать помощь");
 
         Command mockCmd1 = mock(Command.class);
         when(mockCmd1.getCommand()).thenReturn("/cmd1");

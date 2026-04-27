@@ -1,5 +1,7 @@
 package backend.academy.linktracker.bot.service;
 
+import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
+
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserState;
@@ -7,10 +9,7 @@ import backend.academy.linktracker.bot.state.UserStateStorage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
-
-import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
 
 @Component
 public class CommandHandler {

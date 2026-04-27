@@ -61,8 +61,7 @@ class ChatServiceTest {
         when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.empty());
 
         // ACT & ASSERT
-        assertThatThrownBy(() -> chatService.delete(chatId))
-            .isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> chatService.delete(chatId)).isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test

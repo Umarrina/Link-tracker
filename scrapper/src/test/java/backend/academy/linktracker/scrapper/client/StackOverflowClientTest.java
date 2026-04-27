@@ -19,8 +19,8 @@ class StackOverflowClientTest {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-        .options(wireMockConfig().dynamicPort())
-        .build();
+            .options(wireMockConfig().dynamicPort())
+            .build();
 
     private StackOverflowClient stackOverflowClient;
 
@@ -41,13 +41,13 @@ class StackOverflowClientTest {
     void fetchLastUpdated_shouldReturnDateWhen200() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-            .withQueryParam("site", equalTo("stackoverflow"))
-            .withQueryParam("key", equalTo("fake-key"))
-            .withQueryParam("access_token", equalTo("fake-token"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("""
+                .withQueryParam("site", equalTo("stackoverflow"))
+                .withQueryParam("key", equalTo("fake-key"))
+                .withQueryParam("access_token", equalTo("fake-token"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
                                 {
                                   "items": [
                                     {
@@ -68,23 +68,23 @@ class StackOverflowClientTest {
     void fetchLastUpdated_shouldThrowExceptionWhen404() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-            .withQueryParam("site", equalTo("stackoverflow"))
-            .willReturn(aResponse().withStatus(404)));
+                .withQueryParam("site", equalTo("stackoverflow"))
+                .willReturn(aResponse().withStatus(404)));
 
         // ACT & ASSERT
         assertThatThrownBy(() -> stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345"))
-            .isInstanceOf(HttpClientErrorException.NotFound.class);
+                .isInstanceOf(HttpClientErrorException.NotFound.class);
     }
 
     @Test
     void fetchLastUpdated_shouldReturnNullWhenEmptyItems() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-            .withQueryParam("site", equalTo("stackoverflow"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("{\"items\": []}")));
+                .withQueryParam("site", equalTo("stackoverflow"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"items\": []}")));
 
         // ACT
         OffsetDateTime result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
