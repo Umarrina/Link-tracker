@@ -1,6 +1,5 @@
 package backend.academy.linktracker.bot.service;
 
-import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.processState.WaitingLinkHandler;
@@ -8,19 +7,23 @@ import backend.academy.linktracker.bot.processState.WaitingTagHandler;
 import backend.academy.linktracker.bot.processState.WaitingUntrackLinkHandler;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Component
 public class DialogProcessor {
-    private static final Logger log = LoggerFactory.getLogger(DialogProcessor.class);
     private final UserStateStorage userStateStorage;
-    private final ScrapperClient scrapperClient;
+    private final WaitingLinkHandler waitingLinkHandler;
+    private final WaitingTagHandler waitingTagHandler;
+    private final WaitingUntrackLinkHandler waitingUntrackLinkHandler;
 
-    public DialogProcessor(UserStateStorage userStateStorage, ScrapperClient scrapperClient) {
+    public DialogProcessor(UserStateStorage userStateStorage,
+                           WaitingLinkHandler waitingLinkHandler,
+                           WaitingTagHandler waitingTagHandler,
+                           WaitingUntrackLinkHandler waitingUntrackLinkHandler) {
         this.userStateStorage = userStateStorage;
-        this.scrapperClient = scrapperClient;
+        this.waitingLinkHandler = waitingLinkHandler;
+        this.waitingTagHandler = waitingTagHandler;
+        this.waitingUntrackLinkHandler = waitingUntrackLinkHandler;
     }
 
     public CommandResult process(Long chatId, String message) {
@@ -31,11 +34,11 @@ public class DialogProcessor {
 
         switch (userState) {
             case WAITING_LINK:
-                return WaitingLinkHandler.execute(chatId, message, userStateStorage);
+                return waitingLinkHandler.execute(chatId, message);
             case WAITING_TAG:
-                return WaitingTagHandler.execute(chatId, message, userStateStorage, scrapperClient);
+                return waitingTagHandler.execute(chatId, message);
             case WAITING_UNTRACK_LINK:
-                return WaitingUntrackLinkHandler.execute(chatId, message, userStateStorage, scrapperClient);
+                return waitingUntrackLinkHandler.execute(chatId, message);
             default:
                 userStateStorage.setState(chatId, UserState.NONE);
                 return new TextCommandResult("Неизвестное состояние. Отмена.");
