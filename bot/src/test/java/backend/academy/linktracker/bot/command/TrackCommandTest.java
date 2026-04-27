@@ -20,7 +20,7 @@ class TrackCommandTest extends BaseBotUnitTest {
     void setUp() {
         // ARRANGE
         userStateStorage = mock(UserStateStorage.class);
-        command = new TrackCommand(messageSource, userStateStorage);
+        command = new TrackCommand(messageSource, getMessage, userStateStorage);
     }
 
     @Test

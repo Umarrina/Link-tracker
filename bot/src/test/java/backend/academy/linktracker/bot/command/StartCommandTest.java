@@ -15,7 +15,7 @@ class StartCommandTest extends BaseBotUnitTest {
     @BeforeEach
     void setUp() {
         // ARRANGE
-        command = new StartCommand(messageSource);
+        command = new StartCommand(messageSource, getMessage);
     }
 
     @Test

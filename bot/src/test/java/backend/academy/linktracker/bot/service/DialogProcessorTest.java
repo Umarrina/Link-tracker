@@ -4,30 +4,33 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.bot.BaseBotUnitTest;
-import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.command.model.CommandResult;
-import backend.academy.linktracker.bot.exception.LinkAlreadyTrackedException;
+import backend.academy.linktracker.bot.command.model.TextCommandResult;
+import backend.academy.linktracker.bot.processState.WaitingLinkHandler;
+import backend.academy.linktracker.bot.processState.WaitingTagHandler;
+import backend.academy.linktracker.bot.processState.WaitingUntrackLinkHandler;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
-import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class DialogProcessorTest extends BaseBotUnitTest {
 
     private UserStateStorage userStateStorage;
-    private ScrapperClient scrapperClient;
+    private WaitingLinkHandler waitingLinkHandler;
+    private WaitingTagHandler waitingTagHandler;
+    private WaitingUntrackLinkHandler waitingUntrackLinkHandler;
     private DialogProcessor dialogProcessor;
     private final Long chatId = 123L;
-    private final String validLink = "https://github.com/user/repo";
-    private final String invalidLink = "not a url";
 
     @BeforeEach
     void setUp() {
         // ARRANGE
         userStateStorage = mock(UserStateStorage.class);
-        scrapperClient = mock(ScrapperClient.class);
-        dialogProcessor = new DialogProcessor(userStateStorage, scrapperClient);
+        waitingLinkHandler = mock(WaitingLinkHandler.class);
+        waitingTagHandler = mock(WaitingTagHandler.class);
+        waitingUntrackLinkHandler = mock(WaitingUntrackLinkHandler.class);
+        dialogProcessor = new DialogProcessor(userStateStorage, waitingLinkHandler, waitingTagHandler, waitingUntrackLinkHandler);
     }
 
     @Test
@@ -41,102 +44,38 @@ class DialogProcessorTest extends BaseBotUnitTest {
     }
 
     @Test
-    void waitingLink_withValidLink_shouldSetPendingAndMoveToWaitingTag() {
+    void process_shouldCallWaitingLinkHandler() {
         // ARRANGE
         when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_LINK);
+        when(waitingLinkHandler.execute(chatId, "link")).thenReturn(new TextCommandResult("link result"));
         // ACT
-        CommandResult result = dialogProcessor.process(chatId, validLink);
+        CommandResult result = dialogProcessor.process(chatId, "link");
         // ASSERT
-        assertThat(result.getText()).isEqualTo("command.track.prompt.tags");
-        verify(userStateStorage).setPendingLink(chatId, validLink);
-        verify(userStateStorage).setState(chatId, UserState.WAITING_TAG);
+        verify(waitingLinkHandler).execute(chatId, "link");
+        assertThat(result.getText()).isEqualTo("link result");
     }
 
     @Test
-    void waitingLink_withInvalidLink_shouldReturnError() {
-        // ARRANGE
-        when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_LINK);
-        // ACT
-        CommandResult result = dialogProcessor.process(chatId, invalidLink);
-        // ASSERT
-        assertThat(result.getText()).isEqualTo("command.track.error.invalid_link");
-        verify(userStateStorage, never()).setPendingLink(anyLong(), anyString());
-    }
-
-    @Test
-    void waitingTag_withTags_shouldAddLinkAndResetState() {
+    void process_shouldCallWaitingTagHandler() {
         // ARRANGE
         when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_TAG);
-        when(userStateStorage.getPendingLink(chatId)).thenReturn(validLink);
+        when(waitingTagHandler.execute(chatId, "tag")).thenReturn(new TextCommandResult("tag result"));
         // ACT
-        CommandResult result = dialogProcessor.process(chatId, "work, bug");
+        CommandResult result = dialogProcessor.process(chatId, "tag");
         // ASSERT
-        assertThat(result.getText()).isEqualTo("command.track.success");
-        verify(scrapperClient).addLink(chatId, validLink, Set.of("work", "bug"));
-        verify(userStateStorage).setState(chatId, UserState.NONE);
+        verify(waitingTagHandler).execute(chatId, "tag");
+        assertThat(result.getText()).isEqualTo("tag result");
     }
 
     @Test
-    void waitingTag_withSkip_shouldAddLinkWithEmptyTags() {
-        // ARRANGE
-        when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_TAG);
-        when(userStateStorage.getPendingLink(chatId)).thenReturn(validLink);
-        // ACT
-        CommandResult result = dialogProcessor.process(chatId, "/skip");
-        // ASSERT
-        assertThat(result.getText()).isEqualTo("command.track.success");
-        verify(scrapperClient).addLink(chatId, validLink, Set.of());
-        verify(userStateStorage).setState(chatId, UserState.NONE);
-    }
-
-    @Test
-    void waitingTag_withAlreadyTracked_shouldReturnError() {
-        // ARRANGE
-        when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_TAG);
-        when(userStateStorage.getPendingLink(chatId)).thenReturn(validLink);
-        doThrow(new LinkAlreadyTrackedException("already_tracked"))
-                .when(scrapperClient)
-                .addLink(anyLong(), anyString(), anySet());
-        // ACT
-        CommandResult result = dialogProcessor.process(chatId, "work");
-        // ASSERT
-        assertThat(result.getText()).isEqualTo("command.track.error.already_tracked");
-        verify(userStateStorage, never()).setState(chatId, UserState.NONE);
-    }
-
-    @Test
-    void waitingTag_withoutPendingLink_shouldResetState() {
-        // ARRANGE
-        when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_TAG);
-        when(userStateStorage.getPendingLink(chatId)).thenReturn(null);
-        // ACT
-        CommandResult result = dialogProcessor.process(chatId, "work");
-        // ASSERT
-        assertThat(result.getText()).isEqualTo("command.track.error.no_link");
-        verify(userStateStorage).setState(chatId, UserState.NONE);
-    }
-
-    @Test
-    void waitingUntrack_withValidLink_shouldRemoveLinkAndReset() {
+    void process_shouldCallWaitingUntrackLinkHandler() {
         // ARRANGE
         when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_UNTRACK_LINK);
-        doNothing().when(scrapperClient).removeLink(chatId, validLink);
+        when(waitingUntrackLinkHandler.execute(chatId, "untrack")).thenReturn(new TextCommandResult("untrack result"));
         // ACT
-        CommandResult result = dialogProcessor.process(chatId, validLink);
+        CommandResult result = dialogProcessor.process(chatId, "untrack");
         // ASSERT
-        assertThat(result.getText()).isEqualTo("command.untrack.success");
-        verify(scrapperClient).removeLink(chatId, validLink);
-        verify(userStateStorage).setState(chatId, UserState.NONE);
-    }
-
-    @Test
-    void waitingUntrack_withInvalidLink_shouldReturnError() {
-        // ARRANGE
-        when(userStateStorage.getState(chatId)).thenReturn(UserState.WAITING_UNTRACK_LINK);
-        // ACT
-        CommandResult result = dialogProcessor.process(chatId, invalidLink);
-        // ASSERT
-        assertThat(result.getText()).isEqualTo("command.untrack.error.invalid_link");
-        verify(scrapperClient, never()).removeLink(anyLong(), anyString());
+        verify(waitingUntrackLinkHandler).execute(chatId, "untrack");
+        assertThat(result.getText()).isEqualTo("untrack result");
     }
 }

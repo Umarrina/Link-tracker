@@ -1,7 +1,5 @@
 package backend.academy.linktracker.bot.command;
 
-import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
-
 import backend.academy.linktracker.bot.client.ScrapperClient;
 import backend.academy.linktracker.bot.command.model.BaseCommand;
 import backend.academy.linktracker.bot.command.model.CommandContext;
@@ -12,6 +10,7 @@ import backend.academy.linktracker.bot.exception.ScrapperApiException;
 import backend.academy.linktracker.bot.service.LinkMessageFormatter;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import backend.academy.linktracker.bot.util.GetMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
@@ -26,8 +25,8 @@ public class ListCommand extends BaseCommand {
     private final LinkMessageFormatter linkMessageFormatter;
 
     public ListCommand(
-            MessageSource messageSource, ScrapperClient scrapperClient, LinkMessageFormatter linkMessageFormatter) {
-        super(messageSource);
+        MessageSource messageSource, GetMessage getMessage, ScrapperClient scrapperClient, LinkMessageFormatter linkMessageFormatter) {
+        super(messageSource, getMessage);
         this.scrapperClient = scrapperClient;
         this.linkMessageFormatter = linkMessageFormatter;
     }
@@ -48,10 +47,10 @@ public class ListCommand extends BaseCommand {
             return new TextCommandResult(formatted);
         } catch (ScrapperApiException e) {
             log.error("Scrapper API error while getting links for chat {}", ctx.chatId(), e);
-            return new TextCommandResult(getMessage("command.list.error.scrapper_unavailable"));
+            return new TextCommandResult(getMessage.execute("command.list.error.scrapper_unavailable"));
         } catch (Exception e) {
             log.error("Unexpected error while getting links for chat {}", ctx.chatId(), e);
-            return new TextCommandResult(getMessage("command.list.error.generic"));
+            return new TextCommandResult(getMessage.execute("command.list.error.generic"));
         }
     }
 
@@ -62,6 +61,6 @@ public class ListCommand extends BaseCommand {
 
     @Override
     public String getDescription() {
-        return getMessage("command.list.description");
+        return getMessage.execute("command.list.description");
     }
 }

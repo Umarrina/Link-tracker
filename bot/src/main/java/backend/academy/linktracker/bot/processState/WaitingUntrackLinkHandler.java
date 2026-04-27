@@ -26,15 +26,15 @@ public class WaitingUntrackLinkHandler {
 
     public CommandResult execute(Long chatId, String message) {
         if (!IsValidUrl.isValidUrl(message)) {
-            return new TextCommandResult(getMessage.getMessage("command.untrack.error.invalid_link"));
+            return new TextCommandResult(getMessage.execute("command.untrack.error.invalid_link"));
         }
         try {
             scrapperClient.removeLink(chatId, message);
             userStateStorage.setState(chatId, UserState.NONE);
-            return new TextCommandResult(getMessage.getMessage("command.untrack.success"));
+            return new TextCommandResult(getMessage.execute("command.untrack.success"));
         } catch (Exception e) {
             log.error("Error removing link", e);
-            return new TextCommandResult(getMessage.getMessage("command.untrack.error.generic", e.getMessage()));
+            return new TextCommandResult(getMessage.execute("command.untrack.error.generic", e.getMessage()));
         }
     }
 }

@@ -19,7 +19,7 @@ class CancelCommandTest extends BaseBotUnitTest {
     void setUp() {
         // ARRANGE
         userStateStorage = mock(UserStateStorage.class);
-        command = new CancelCommand(messageSource, userStateStorage);
+        command = new CancelCommand(messageSource, getMessage, userStateStorage);
     }
 
     @Test

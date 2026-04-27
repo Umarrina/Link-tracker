@@ -58,7 +58,7 @@ public class CommandHandler {
                 if ("/cancel".equals(message)) {
                     return commandDispatcher.dispatch(message, chatId);
                 }
-                return new TextCommandResult(getMessage.getMessage("command.dialog.in_progress"));
+                return new TextCommandResult(getMessage.execute("command.dialog.in_progress"));
             }
             CommandResult result = dialogProcessor.process(chatId, message);
             if (result != null) {

@@ -1,7 +1,5 @@
 package backend.academy.linktracker.bot.command;
 
-import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
-
 import backend.academy.linktracker.bot.command.model.BaseCommand;
 import backend.academy.linktracker.bot.command.model.Command;
 import backend.academy.linktracker.bot.command.model.CommandContext;
@@ -10,6 +8,7 @@ import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import backend.academy.linktracker.bot.util.GetMessage;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
@@ -17,8 +16,10 @@ import org.springframework.stereotype.Component;
 public class HelpCommand extends BaseCommand {
     private final List<Command> allCommands;
 
-    public HelpCommand(MessageSource messageSource, List<Command> allCommands) {
-        super(messageSource);
+    public HelpCommand(MessageSource messageSource,
+                       GetMessage getMessage,
+                       List<Command> allCommands) {
+        super(messageSource, getMessage);
         this.allCommands = allCommands;
     }
 
@@ -29,7 +30,7 @@ public class HelpCommand extends BaseCommand {
                 .sorted(Comparator.comparing(Command::getCommand))
                 .map(cmd -> cmd.getCommand() + " - " + cmd.getDescription())
                 .collect(Collectors.joining("%n"));
-        String result = getMessage("command.help.message") + "%n" + commandList + "%n" + getCommand() + " - "
+        String result = getMessage.execute("command.help.message") + "%n" + commandList + "%n" + getCommand() + " - "
                 + getDescription();
         // в цикле сама команда help игнорируется даже без условия
         // условие поставлено для предотвращения теоретических проблем, которые могут возникнуть
@@ -44,6 +45,6 @@ public class HelpCommand extends BaseCommand {
 
     @Override
     public String getDescription() {
-        return getMessage("command.help.description");
+        return getMessage.execute("command.help.description");
     }
 }

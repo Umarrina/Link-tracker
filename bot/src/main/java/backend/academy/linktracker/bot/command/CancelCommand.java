@@ -1,12 +1,11 @@
 package backend.academy.linktracker.bot.command;
 
-import static backend.academy.linktracker.bot.util.GetMessage.getMessage;
-
 import backend.academy.linktracker.bot.command.model.BaseCommand;
 import backend.academy.linktracker.bot.command.model.CommandContext;
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserStateStorage;
+import backend.academy.linktracker.bot.util.GetMessage;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
@@ -14,15 +13,17 @@ import org.springframework.stereotype.Component;
 public class CancelCommand extends BaseCommand {
     private final UserStateStorage userStateStorage;
 
-    public CancelCommand(MessageSource messageSource, UserStateStorage userStateStorage) {
-        super(messageSource);
+    public CancelCommand(MessageSource messageSource,
+                         GetMessage getMessage,
+                         UserStateStorage userStateStorage) {
+        super(messageSource, getMessage);
         this.userStateStorage = userStateStorage;
     }
 
     @Override
     public CommandResult execute(CommandContext commandContext) {
         userStateStorage.setState(commandContext.chatId(), null);
-        return new TextCommandResult(getMessage("command.cancel.message"));
+        return new TextCommandResult(getMessage.execute("command.cancel.message"));
     }
 
     @Override
@@ -32,6 +33,6 @@ public class CancelCommand extends BaseCommand {
 
     @Override
     public String getDescription() {
-        return getMessage("command.cancel.description");
+        return getMessage.execute("command.cancel.description");
     }
 }

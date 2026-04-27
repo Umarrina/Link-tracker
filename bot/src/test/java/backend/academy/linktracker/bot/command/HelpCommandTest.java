@@ -19,9 +19,11 @@ class HelpCommandTest extends BaseBotUnitTest {
 
     @BeforeEach
     void setUp() {
-        // ARRANGE
+        // ARRANGE – настройка моков для сообщений
         when(messageSource.getMessage(eq("command.help.description"), any(), any(Locale.class)))
-                .thenReturn("Показать помощь");
+            .thenReturn("Показать помощь");
+        when(getMessage.execute("command.help.description")).thenReturn("Показать помощь");
+        when(getMessage.execute("command.help.message")).thenReturn("command.help.message");
 
         Command mockCmd1 = mock(Command.class);
         when(mockCmd1.getCommand()).thenReturn("/cmd1");
@@ -35,7 +37,7 @@ class HelpCommandTest extends BaseBotUnitTest {
         when(mockHelp.getCommand()).thenReturn("/help");
         when(mockHelp.getDescription()).thenReturn("Показать помощь");
 
-        helpCommand = new HelpCommand(messageSource, List.of(mockCmd1, mockCmd2, mockHelp));
+        helpCommand = new HelpCommand(messageSource, getMessage, List.of(mockCmd1, mockCmd2, mockHelp));
     }
 
     @Test

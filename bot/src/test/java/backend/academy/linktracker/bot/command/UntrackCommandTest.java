@@ -20,7 +20,7 @@ class UntrackCommandTest extends BaseBotUnitTest {
     void setUp() {
         // ARRANGE
         userStateStorage = mock(UserStateStorage.class);
-        command = new UntrackCommand(messageSource, userStateStorage);
+        command = new UntrackCommand(messageSource, getMessage, userStateStorage);
     }
 
     @Test

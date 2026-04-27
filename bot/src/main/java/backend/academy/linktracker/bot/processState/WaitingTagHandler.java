@@ -31,7 +31,7 @@ public class WaitingTagHandler {
         String link = userStateStorage.getPendingLink(chatId);
         if (link == null) {
             userStateStorage.setState(chatId, UserState.NONE);
-            return new TextCommandResult(getMessage.getMessage("command.track.error.no_link"));
+            return new TextCommandResult(getMessage.execute("command.track.error.no_link"));
         }
 
         Set<String> tags;
@@ -44,12 +44,12 @@ public class WaitingTagHandler {
         try {
             scrapperClient.addLink(chatId, link, tags);
             userStateStorage.setState(chatId, UserState.NONE);
-            return new TextCommandResult(getMessage.getMessage("command.track.success"));
+            return new TextCommandResult(getMessage.execute("command.track.success"));
         } catch (LinkAlreadyTrackedException e) {
-            return new TextCommandResult(getMessage.getMessage("command.track.error.already_tracked"));
+            return new TextCommandResult(getMessage.execute("command.track.error.already_tracked"));
         } catch (Exception e) {
             log.error("Error adding link", e);
-            return new TextCommandResult(getMessage.getMessage("command.track.error.generic", e.getMessage()));
+            return new TextCommandResult(getMessage.execute("command.track.error.generic", e.getMessage()));
         }
     }
 

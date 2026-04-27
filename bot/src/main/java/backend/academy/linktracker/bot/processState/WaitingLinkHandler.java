@@ -20,10 +20,10 @@ public class WaitingLinkHandler {
 
     public CommandResult execute(Long chatId, String message) {
         if (!IsValidUrl.isValidUrl(message)) {
-            return new TextCommandResult(getMessage.getMessage("command.track.error.invalid_link"));
+            return new TextCommandResult(getMessage.execute("command.track.error.invalid_link"));
         }
         userStateStorage.setPendingLink(chatId, message);
         userStateStorage.setState(chatId, UserState.WAITING_TAG);
-        return new TextCommandResult(getMessage.getMessage("command.track.prompt.tags"));
+        return new TextCommandResult(getMessage.execute("command.track.prompt.tags"));
     }
 }

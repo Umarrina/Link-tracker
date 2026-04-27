@@ -13,7 +13,7 @@ public class GetMessage {
         this.messageSource = messageSource;
     }
 
-    public String getMessage(String code, Object... args) {
+    public String execute(String code, Object... args) {
         return messageSource.getMessage(code, args, Locale.getDefault());
     }
 }

@@ -28,7 +28,9 @@ class ListCommandTest extends BaseBotUnitTest {
         // ARRANGE
         scrapperClient = mock(ScrapperClient.class);
         linkMessageFormatter = mock(LinkMessageFormatter.class);
-        listCommand = new ListCommand(messageSource, scrapperClient, linkMessageFormatter);
+        // Настройка мока getMessage.execute для метода getDescription()
+        when(getMessage.execute("command.list.description")).thenReturn("command.list.description");
+        listCommand = new ListCommand(messageSource, getMessage, scrapperClient, linkMessageFormatter);
     }
 
     @Test

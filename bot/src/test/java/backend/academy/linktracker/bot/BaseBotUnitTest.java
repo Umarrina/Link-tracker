@@ -15,11 +15,17 @@ public abstract class BaseBotUnitTest {
     @Mock
     protected MessageSource messageSource;
 
+    @Mock
+    protected GetMessage getMessage;
+
     @BeforeEach
     void baseSetup() {
         MockitoAnnotations.openMocks(this);
         when(messageSource.getMessage(anyString(), any(), any(Locale.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-        GetMessage.setTestMessageSource(messageSource);
+            .thenAnswer(invocation -> invocation.getArgument(0));
+        when(getMessage.execute(anyString()))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+        when(getMessage.execute(anyString(), any()))
+            .thenAnswer(invocation -> invocation.getArgument(0));
     }
 }
