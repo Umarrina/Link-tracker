@@ -1,6 +1,8 @@
 package backend.academy.linktracker.scrapper.properties;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Pattern;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,4 +23,10 @@ public class StackoverflowProperties {
 
     @NotEmpty
     private String accessToken;
+
+    @NotBlank
+    private String baseUrl = "https://api.stackexchange.com/2.3";
+
+    @Pattern(regexp = "^https?://stackoverflow\\.com/questions/(\\d+)/?$")
+    private String urlPattern = "https?://stackoverflow\\.com/questions/(\\d+)/?";
 }

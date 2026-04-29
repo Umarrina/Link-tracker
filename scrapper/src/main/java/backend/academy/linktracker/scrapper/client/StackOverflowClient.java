@@ -10,19 +10,20 @@ import org.springframework.web.client.RestClient;
 
 @Component
 public class StackOverflowClient implements LinkChecker {
-    private static final Pattern SO_PATTERN = Pattern.compile("https?://stackoverflow\\.com/questions/(\\d+)/?");
+    private static Pattern soPattern = Pattern.compile("https?://stackoverflow\\.com/questions/(\\d+)/?");
     private final RestClient restClient;
     private final StackoverflowProperties properties;
 
     public StackOverflowClient(StackoverflowProperties properties) {
         this.properties = properties;
+        this.soPattern = Pattern.compile(properties.getUrlPattern());
         this.restClient = RestClient.builder()
-                .baseUrl("https://api.stackexchange.com/2.3")
-                .build();
+            .baseUrl(properties.getBaseUrl())
+            .build();
     }
 
     public OffsetDateTime fetchLastUpdated(String url) {
-        Matcher matcher = SO_PATTERN.matcher(url);
+        Matcher matcher = soPattern.matcher(url);
         if (!matcher.matches()) {
             return null;
         }
@@ -41,6 +42,6 @@ public class StackOverflowClient implements LinkChecker {
     }
 
     public boolean supports(String url) {
-        return SO_PATTERN.matcher(url).matches();
+        return soPattern.matcher(url).matches();
     }
 }
