@@ -10,20 +10,20 @@ import org.springframework.web.client.RestClient;
 
 @Component
 public class GitHubClient implements LinkChecker {
-    private static final Pattern GITHUB_PATTERN = Pattern.compile("https?://github\\.com/([^/]+)/([^/]+)/?");
+    private static Pattern githubPattern = Pattern.compile("https?://github\\.com/([^/]+)/([^/]+)/?");
     private final RestClient restClient;
-    private final GithubProperties properties;
+    private GithubProperties properties;
 
     public GitHubClient(GithubProperties properties) {
-        this.properties = properties;
+        this.githubPattern = Pattern.compile(properties.getUrlPattern());
         this.restClient = RestClient.builder()
-                .baseUrl("https://api.github.com")
-                .defaultHeader("Authorization", "token " + properties.getToken())
-                .build();
+            .baseUrl(properties.getBaseUrl())
+            .defaultHeader("Authorization", "token " + properties.getToken())
+            .build();
     }
 
     public OffsetDateTime fetchLastUpdated(String url) {
-        Matcher matcher = GITHUB_PATTERN.matcher(url);
+        Matcher matcher = githubPattern.matcher(url);
         if (!matcher.matches()) {
             return null;
         }
@@ -38,6 +38,6 @@ public class GitHubClient implements LinkChecker {
     }
 
     public boolean supports(String url) {
-        return GITHUB_PATTERN.matcher(url).matches();
+        return githubPattern.matcher(url).matches();
     }
 }
