@@ -17,7 +17,7 @@ public class ChatRepositoryInMemory implements ChatRepository {
     }
 
     public Chat save(Chat chat) {
-        chats.put(chat.getId(), chat);
+        chats.put(chat.id(), chat);
         return chat;
     }
 
