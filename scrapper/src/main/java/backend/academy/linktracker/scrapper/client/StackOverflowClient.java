@@ -36,7 +36,7 @@ public class StackOverflowClient implements LinkChecker {
                         .build(questionId))
                 .retrieve()
                 .body(StackOverflowQuestionResponse.class);
-        return response != null ? response.getLastActivity() : null;
+        return new StackOverflowQuestionResponseWrapper(response).getLastActivityDate().orElse(null);
     }
 
     public boolean supports(String url) {
