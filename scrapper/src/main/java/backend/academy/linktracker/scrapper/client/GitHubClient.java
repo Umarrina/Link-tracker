@@ -17,9 +17,9 @@ public class GitHubClient implements LinkChecker {
     public GitHubClient(GithubProperties properties) {
         this.githubPattern = Pattern.compile(properties.getUrlPattern());
         this.restClient = RestClient.builder()
-            .baseUrl(properties.getBaseUrl())
-            .defaultHeader("Authorization", "token " + properties.getToken())
-            .build();
+                .baseUrl(properties.getBaseUrl())
+                .defaultHeader("Authorization", "token " + properties.getToken())
+                .build();
     }
 
     public OffsetDateTime fetchLastUpdated(String url) {

@@ -5,7 +5,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.client.BotClient;
-import backend.academy.linktracker.scrapper.client.LinkChecker;
+import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
@@ -33,7 +33,7 @@ class LinkUpdaterSchedulerTest {
     private BotClient botClient;
 
     @Mock
-    private LinkChecker linkChecker;
+    private LinkCheckerWrapper linkCheckerWrapper;
 
     private LinkUpdaterScheduler scheduler;
 
@@ -44,7 +44,7 @@ class LinkUpdaterSchedulerTest {
     void setUp() {
         // ARRANGE (scheduler creation)
         scheduler =
-                new LinkUpdaterScheduler(linkService, subscriptionRepositoryInMemory, botClient, List.of(linkChecker));
+                new LinkUpdaterScheduler(linkService, subscriptionRepositoryInMemory, botClient, linkCheckerWrapper);
     }
 
     @Test
@@ -52,8 +52,8 @@ class LinkUpdaterSchedulerTest {
         // ARRANGE
         link.setLastUpdated(OffsetDateTime.now().minusDays(1));
         when(linkService.getAllLinks()).thenReturn(List.of(link));
-        when(linkChecker.supports(url)).thenReturn(true);
-        when(linkChecker.fetchLastUpdated(url)).thenReturn(link.getLastUpdated());
+        when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
+        when(linkCheckerWrapper.fetchLastUpdated(url)).thenReturn(link.getLastUpdated());
 
         // ACT
         scheduler.update();
@@ -69,8 +69,8 @@ class LinkUpdaterSchedulerTest {
         link.setLastUpdated(oldDate);
         OffsetDateTime newDate = OffsetDateTime.now().minusHours(1);
         when(linkService.getAllLinks()).thenReturn(List.of(link));
-        when(linkChecker.supports(url)).thenReturn(true);
-        when(linkChecker.fetchLastUpdated(url)).thenReturn(newDate);
+        when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
+        when(linkCheckerWrapper.fetchLastUpdated(url)).thenReturn(newDate);
         List<Subscription> subs = List.of(new Subscription(1L, link, Set.of()), new Subscription(2L, link, Set.of()));
         when(subscriptionRepositoryInMemory.findByLink(link)).thenReturn(subs);
 
@@ -86,8 +86,8 @@ class LinkUpdaterSchedulerTest {
     void update_shouldSkipIfCheckerFails() {
         // ARRANGE
         when(linkService.getAllLinks()).thenReturn(List.of(link));
-        when(linkChecker.supports(url)).thenReturn(true);
-        when(linkChecker.fetchLastUpdated(url)).thenThrow(new RuntimeException("API error"));
+        when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
+        when(linkCheckerWrapper.fetchLastUpdated(url)).thenThrow(new RuntimeException("API error"));
 
         // ACT
         scheduler.update();
@@ -100,13 +100,13 @@ class LinkUpdaterSchedulerTest {
     void update_shouldSkipIfNoCheckerSupports() {
         // ARRANGE
         when(linkService.getAllLinks()).thenReturn(List.of(link));
-        when(linkChecker.supports(url)).thenReturn(false);
+        when(linkCheckerWrapper.isSupported(url)).thenReturn(false);
 
         // ACT
         scheduler.update();
 
         // ASSERT
-        verify(linkChecker, never()).fetchLastUpdated(anyString());
+        verify(linkCheckerWrapper, never()).fetchLastUpdated(anyString());
         verify(botClient, never()).sendUpdate(any());
     }
 }

@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.service;
 
-import backend.academy.linktracker.scrapper.client.LinkChecker;
+import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
@@ -21,17 +21,17 @@ public class LinkService {
     private final ChatRepository chatRepository;
     private final LinkRepository linkRepository;
     private final SubscriptionRepository subscriptionRepository;
-    private final List<LinkChecker> linkCheckers;
+    private final LinkCheckerWrapper linkCheckerWrapper;
 
     public LinkService(
             ChatRepository chatRepository,
             LinkRepository linkRepository,
             SubscriptionRepository subscriptionRepository,
-            List<LinkChecker> linkCheckers) {
+            LinkCheckerWrapper linkCheckerWrapper) {
         this.chatRepository = chatRepository;
         this.linkRepository = linkRepository;
         this.subscriptionRepository = subscriptionRepository;
-        this.linkCheckers = linkCheckers;
+        this.linkCheckerWrapper = linkCheckerWrapper;
     }
 
     public List<LinkResponse> getLinks(Long chatId, String tag) {
@@ -48,7 +48,7 @@ public class LinkService {
     public Link addLink(Long chatId, String url, Set<String> tags) {
         chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
 
-        boolean supported = linkCheckers.stream().anyMatch(c -> c.supports(url));
+        boolean supported = linkCheckerWrapper.isSupported(url);
         if (!supported) {
             throw new UnsupportedLinkException(url);
         }

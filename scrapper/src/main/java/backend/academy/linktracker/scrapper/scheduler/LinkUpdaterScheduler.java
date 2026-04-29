@@ -1,7 +1,7 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
 import backend.academy.linktracker.scrapper.client.BotClient;
-import backend.academy.linktracker.scrapper.client.LinkChecker;
+import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
@@ -22,17 +22,17 @@ public class LinkUpdaterScheduler {
     private final LinkService linkService;
     private final SubscriptionRepository subscriptionRepository;
     private final BotClient botClient;
-    private final List<LinkChecker> linkCheckers;
+    private final LinkCheckerWrapper linkCheckerWrapper;
 
     public LinkUpdaterScheduler(
             LinkService linkService,
             SubscriptionRepository subscriptionRepository,
             BotClient botClient,
-            List<LinkChecker> linkCheckers) {
+            LinkCheckerWrapper linkCheckerWrapper) {
         this.linkService = linkService;
         this.subscriptionRepository = subscriptionRepository;
         this.botClient = botClient;
-        this.linkCheckers = linkCheckers;
+        this.linkCheckerWrapper = linkCheckerWrapper;
     }
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
@@ -55,12 +55,7 @@ public class LinkUpdaterScheduler {
     }
 
     private OffsetDateTime fetchLastUpdated(String url) {
-        for (LinkChecker checker : linkCheckers) {
-            if (checker.supports(url)) {
-                return checker.fetchLastUpdated(url);
-            }
-        }
-        return null;
+        return linkCheckerWrapper.fetchLastUpdated(url);
     }
 
     private void notifySubscribers(Link link) {

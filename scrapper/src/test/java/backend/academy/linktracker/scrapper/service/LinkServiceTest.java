@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import backend.academy.linktracker.scrapper.client.LinkChecker;
+import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
@@ -38,7 +38,7 @@ class LinkServiceTest {
     private SubscriptionRepositoryInMemory subscriptionRepositoryInMemory;
 
     @Mock
-    private LinkChecker linkChecker;
+    private LinkCheckerWrapper linkCheckerWrapper;
 
     private LinkService linkService;
 
@@ -50,7 +50,7 @@ class LinkServiceTest {
     void setUp() {
         // ARRANGE
         linkService = new LinkService(
-                chatRepositoryInMemory, linkRepositoryInMemory, subscriptionRepositoryInMemory, List.of(linkChecker));
+                chatRepositoryInMemory, linkRepositoryInMemory, subscriptionRepositoryInMemory, linkCheckerWrapper);
     }
 
     @Test
@@ -111,7 +111,7 @@ class LinkServiceTest {
     void addLink_shouldThrowUnsupportedLinkException_whenNoCheckerSupports() {
         // ARRANGE
         when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
-        when(linkChecker.supports(url)).thenReturn(false);
+        when(linkCheckerWrapper.isSupported(url)).thenReturn(false);
 
         // ACT & ASSERT
         assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(UnsupportedLinkException.class);
@@ -121,7 +121,7 @@ class LinkServiceTest {
     void addLink_shouldThrowLinkAlreadyExistsException_whenAlreadyTracked() {
         // ARRANGE
         when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
-        when(linkChecker.supports(url)).thenReturn(true);
+        when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
         Link existingLink = new Link(url);
         when(subscriptionRepositoryInMemory.findByChatId(chatId))
                 .thenReturn(List.of(new Subscription(chatId, existingLink, tags)));
@@ -134,7 +134,7 @@ class LinkServiceTest {
     void addLink_shouldCreateNewLinkAndSubscription_whenNew() {
         // ARRANGE
         when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
-        when(linkChecker.supports(url)).thenReturn(true);
+        when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
         when(subscriptionRepositoryInMemory.findByChatId(chatId)).thenReturn(List.of());
         when(linkRepositoryInMemory.findByUrl(url)).thenReturn(Optional.empty());
         Link newLink = new Link(url);

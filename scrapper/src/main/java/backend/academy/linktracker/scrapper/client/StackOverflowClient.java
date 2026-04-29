@@ -17,9 +17,7 @@ public class StackOverflowClient implements LinkChecker {
     public StackOverflowClient(StackoverflowProperties properties) {
         this.properties = properties;
         this.soPattern = Pattern.compile(properties.getUrlPattern());
-        this.restClient = RestClient.builder()
-            .baseUrl(properties.getBaseUrl())
-            .build();
+        this.restClient = RestClient.builder().baseUrl(properties.getBaseUrl()).build();
     }
 
     public OffsetDateTime fetchLastUpdated(String url) {

@@ -7,7 +7,6 @@ import backend.academy.linktracker.scrapper.properties.BotProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClient;
@@ -18,9 +17,8 @@ public class BotClient {
     private final RestClient restClient;
 
     public BotClient(BotProperties botProperties) {
-        this.restClient = RestClient.builder()
-            .baseUrl(botProperties.getBaseUrl())
-            .build();
+        this.restClient =
+                RestClient.builder().baseUrl(botProperties.getBaseUrl()).build();
     }
 
     public void sendUpdate(LinkUpdateRequest update) {
