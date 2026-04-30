@@ -5,8 +5,7 @@ import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.model.Chat;
-import backend.academy.linktracker.scrapper.repository.inMemory.ChatRepositoryInMemory;
-import backend.academy.linktracker.scrapper.repository.inMemory.SubscriptionRepositoryInMemory;
+import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,10 +20,7 @@ import org.mockito.quality.Strictness;
 class ChatServiceTest {
 
     @Mock
-    private ChatRepositoryInMemory chatRepositoryInMemory;
-
-    @Mock
-    private SubscriptionRepositoryInMemory subscriptionRepositoryInMemory;
+    private RepositoryFacade repositoryFacade;
 
     @InjectMocks
     private ChatService chatService;
@@ -34,31 +30,31 @@ class ChatServiceTest {
     @Test
     void register_shouldSaveNewChat_whenChatDoesNotExist() {
         // ARRANGE
-        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(false);
+        when(repositoryFacade.existsById(chatId)).thenReturn(false);
 
         // ACT
         chatService.register(chatId);
 
         // ASSERT
-        verify(chatRepositoryInMemory).save(any(Chat.class));
+        verify(repositoryFacade).save(any(Chat.class));
     }
 
     @Test
     void register_shouldNotSave_whenChatAlreadyExists() {
         // ARRANGE
-        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(true);
+        when(repositoryFacade.existsById(chatId)).thenReturn(true);
 
         // ACT
         chatService.register(chatId);
 
         // ASSERT
-        verify(chatRepositoryInMemory, never()).save(any(Chat.class));
+        verify(repositoryFacade, never()).save(any(Chat.class));
     }
 
     @Test
     void delete_shouldThrowChatNotFoundException_whenChatNotFound() {
         // ARRANGE
-        when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.empty());
+        when(repositoryFacade.findById(chatId)).thenReturn(Optional.empty());
 
         // ACT & ASSERT
         assertThatThrownBy(() -> chatService.delete(chatId)).isInstanceOf(ChatNotFoundException.class);
@@ -68,14 +64,14 @@ class ChatServiceTest {
     void delete_shouldRemoveChatAndSubscriptions() {
         // ARRANGE
         Chat chat = new Chat(chatId);
-        when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.of(chat));
+        when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(chat));
 
         // ACT
         chatService.delete(chatId);
 
         // ASSERT
-        verify(subscriptionRepositoryInMemory).deleteByChatId(chatId);
-        verify(chatRepositoryInMemory).deleteById(chatId);
+        verify(repositoryFacade).deleteByChatId(chatId);
+        verify(repositoryFacade).deleteById(chatId);
     }
 
     @Test
@@ -84,6 +80,6 @@ class ChatServiceTest {
         chatService.getAllChats();
 
         // ASSERT
-        verify(chatRepositoryInMemory).findAll();
+        verify(repositoryFacade).findAllChats();
     }
 }

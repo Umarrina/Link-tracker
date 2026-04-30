@@ -13,6 +13,7 @@ import backend.academy.linktracker.scrapper.exception.UnsupportedLinkException;
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.repository.inMemory.ChatRepositoryInMemory;
 import backend.academy.linktracker.scrapper.repository.inMemory.LinkRepositoryInMemory;
 import backend.academy.linktracker.scrapper.repository.inMemory.SubscriptionRepositoryInMemory;
@@ -29,13 +30,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class LinkServiceTest {
 
     @Mock
-    private ChatRepositoryInMemory chatRepositoryInMemory;
-
-    @Mock
-    private LinkRepositoryInMemory linkRepositoryInMemory;
-
-    @Mock
-    private SubscriptionRepositoryInMemory subscriptionRepositoryInMemory;
+    private RepositoryFacade repositoryFacade;
 
     @Mock
     private LinkCheckerWrapper linkCheckerWrapper;
@@ -50,13 +45,13 @@ class LinkServiceTest {
     void setUp() {
         // ARRANGE
         linkService = new LinkService(
-                chatRepositoryInMemory, linkRepositoryInMemory, subscriptionRepositoryInMemory, linkCheckerWrapper);
+                repositoryFacade, linkCheckerWrapper);
     }
 
     @Test
     void getLinks_shouldThrowChatNotFoundException_whenChatNotFound() {
         // ARRANGE
-        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(false);
+        when(repositoryFacade.existsById(chatId)).thenReturn(false);
 
         // ACT & ASSERT
         assertThatThrownBy(() -> linkService.getLinks(chatId, null)).isInstanceOf(ChatNotFoundException.class);
@@ -65,12 +60,12 @@ class LinkServiceTest {
     @Test
     void getLinks_shouldReturnAllLinks_whenTagNull() {
         // ARRANGE
-        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(true);
+        when(repositoryFacade.existsById(chatId)).thenReturn(true);
         Link link1 = new Link("url1");
         Link link2 = new Link("url2");
         List<Subscription> subs =
                 List.of(new Subscription(chatId, link1, Set.of("work")), new Subscription(chatId, link2, Set.of()));
-        when(subscriptionRepositoryInMemory.findByChatId(chatId)).thenReturn(subs);
+        when(repositoryFacade.findByChatId(chatId)).thenReturn(subs);
 
         // ACT
         List<LinkResponse> result = linkService.getLinks(chatId, null);
@@ -82,12 +77,12 @@ class LinkServiceTest {
     @Test
     void getLinks_shouldFilterByTag() {
         // ARRANGE
-        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(true);
+        when(repositoryFacade.existsById(chatId)).thenReturn(true);
         Link link1 = new Link("url1");
         Link link2 = new Link("url2");
         List<Subscription> subs = List.of(
                 new Subscription(chatId, link1, Set.of("work")), new Subscription(chatId, link2, Set.of("hobby")));
-        when(subscriptionRepositoryInMemory.findByChatId(chatId)).thenReturn(subs);
+        when(repositoryFacade.findByChatId(chatId)).thenReturn(subs);
 
         // ACT
         List<LinkResponse> result = linkService.getLinks(chatId, "work");
@@ -101,7 +96,7 @@ class LinkServiceTest {
     @Test
     void addLink_shouldThrowChatNotFoundException_whenChatNotFound() {
         // ARRANGE
-        when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.empty());
+        when(repositoryFacade.findById(chatId)).thenReturn(Optional.empty());
 
         // ACT & ASSERT
         assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(ChatNotFoundException.class);
@@ -110,7 +105,7 @@ class LinkServiceTest {
     @Test
     void addLink_shouldThrowUnsupportedLinkException_whenNoCheckerSupports() {
         // ARRANGE
-        when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
+        when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(false);
 
         // ACT & ASSERT
@@ -120,10 +115,10 @@ class LinkServiceTest {
     @Test
     void addLink_shouldThrowLinkAlreadyExistsException_whenAlreadyTracked() {
         // ARRANGE
-        when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
+        when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
         Link existingLink = new Link(url);
-        when(subscriptionRepositoryInMemory.findByChatId(chatId))
+        when(repositoryFacade.findByChatId(chatId))
                 .thenReturn(List.of(new Subscription(chatId, existingLink, tags)));
 
         // ACT & ASSERT
@@ -133,26 +128,26 @@ class LinkServiceTest {
     @Test
     void addLink_shouldCreateNewLinkAndSubscription_whenNew() {
         // ARRANGE
-        when(chatRepositoryInMemory.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
+        when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
-        when(subscriptionRepositoryInMemory.findByChatId(chatId)).thenReturn(List.of());
-        when(linkRepositoryInMemory.findByUrl(url)).thenReturn(Optional.empty());
+        when(repositoryFacade.findByChatId(chatId)).thenReturn(List.of());
+        when(repositoryFacade.findByUrl(url)).thenReturn(Optional.empty());
         Link newLink = new Link(url);
-        when(linkRepositoryInMemory.save(any(Link.class))).thenReturn(newLink);
+        when(repositoryFacade.save(any(Link.class))).thenReturn(newLink);
 
         // ACT
         Link result = linkService.addLink(chatId, url, tags);
 
         // ASSERT
         assertThat(result).isNotNull();
-        verify(linkRepositoryInMemory).save(any(Link.class));
-        verify(subscriptionRepositoryInMemory).save(any(Subscription.class));
+        verify(repositoryFacade).save(any(Link.class));
+        verify(repositoryFacade).save(any(Subscription.class));
     }
 
     @Test
     void removeLink_shouldThrowChatNotFoundException_whenChatNotFound() {
         // ARRANGE
-        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(false);
+        when(repositoryFacade.existsById(chatId)).thenReturn(false);
 
         // ACT & ASSERT
         assertThatThrownBy(() -> linkService.removeLink(chatId, url)).isInstanceOf(ChatNotFoundException.class);
@@ -161,47 +156,47 @@ class LinkServiceTest {
     @Test
     void removeLink_shouldDeleteSubscriptionAndLink_whenLinkHasNoOtherSubscriptions() {
         // ARRANGE
-        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(true);
+        when(repositoryFacade.existsById(chatId)).thenReturn(true);
         Link link = new Link(url);
-        when(linkRepositoryInMemory.findByUrl(url)).thenReturn(Optional.of(link));
-        when(subscriptionRepositoryInMemory.findByLink(link)).thenReturn(List.of());
+        when(repositoryFacade.findByUrl(url)).thenReturn(Optional.of(link));
+        when(repositoryFacade.findByLink(link)).thenReturn(List.of());
 
         // ACT
         linkService.removeLink(chatId, url);
 
         // ASSERT
-        verify(subscriptionRepositoryInMemory).delete(chatId, url);
-        verify(linkRepositoryInMemory).deleteByUrl(url);
+        verify(repositoryFacade).delete(chatId, url);
+        verify(repositoryFacade).deleteByUrl(url);
     }
 
     @Test
     void removeLink_shouldDeleteSubscriptionOnly_whenLinkHasOtherSubscriptions() {
         // ARRANGE
-        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(true);
+        when(repositoryFacade.existsById(chatId)).thenReturn(true);
         Link link = new Link(url);
-        when(linkRepositoryInMemory.findByUrl(url)).thenReturn(Optional.of(link));
-        when(subscriptionRepositoryInMemory.findByLink(link)).thenReturn(List.of(new Subscription(2L, link, Set.of())));
+        when(repositoryFacade.findByUrl(url)).thenReturn(Optional.of(link));
+        when(repositoryFacade.findByLink(link)).thenReturn(List.of(new Subscription(2L, link, Set.of())));
 
         // ACT
         linkService.removeLink(chatId, url);
 
         // ASSERT
-        verify(subscriptionRepositoryInMemory).delete(chatId, url);
-        verify(linkRepositoryInMemory, never()).deleteByUrl(url);
+        verify(repositoryFacade).delete(chatId, url);
+        verify(repositoryFacade, never()).deleteByUrl(url);
     }
 
     @Test
     void removeLink_shouldDoNothing_whenLinkNotFound() {
         // ARRANGE
-        when(chatRepositoryInMemory.existsById(chatId)).thenReturn(true);
-        when(linkRepositoryInMemory.findByUrl(url)).thenReturn(Optional.empty());
+        when(repositoryFacade.existsById(chatId)).thenReturn(true);
+        when(repositoryFacade.findByUrl(url)).thenReturn(Optional.empty());
 
         // ACT
         linkService.removeLink(chatId, url);
 
         // ASSERT
-        verify(subscriptionRepositoryInMemory).delete(chatId, url);
-        verify(linkRepositoryInMemory, never()).deleteByUrl(anyString());
+        verify(repositoryFacade).delete(chatId, url);
+        verify(repositoryFacade, never()).deleteByUrl(anyString());
     }
 
     @Test
@@ -210,6 +205,6 @@ class LinkServiceTest {
         linkService.getAllLinks();
 
         // ASSERT
-        verify(linkRepositoryInMemory).findAll();
+        verify(repositoryFacade).findAllLinks();
     }
 }
