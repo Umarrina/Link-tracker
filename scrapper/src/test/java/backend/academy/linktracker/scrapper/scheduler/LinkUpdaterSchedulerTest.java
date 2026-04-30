@@ -42,7 +42,7 @@ class LinkUpdaterSchedulerTest {
 
     @BeforeEach
     void setUp() {
-        // ARRANGE (scheduler creation)
+        // ARRANGE
         scheduler =
                 new LinkUpdaterScheduler(linkService, subscriptionRepositoryInMemory, botClient, linkCheckerWrapper);
     }
@@ -52,7 +52,6 @@ class LinkUpdaterSchedulerTest {
         // ARRANGE
         link.setLastUpdated(OffsetDateTime.now().minusDays(1));
         when(linkService.getAllLinks()).thenReturn(List.of(link));
-        when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
         when(linkCheckerWrapper.fetchLastUpdated(url)).thenReturn(link.getLastUpdated());
 
         // ACT
@@ -69,7 +68,6 @@ class LinkUpdaterSchedulerTest {
         link.setLastUpdated(oldDate);
         OffsetDateTime newDate = OffsetDateTime.now().minusHours(1);
         when(linkService.getAllLinks()).thenReturn(List.of(link));
-        when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
         when(linkCheckerWrapper.fetchLastUpdated(url)).thenReturn(newDate);
         List<Subscription> subs = List.of(new Subscription(1L, link, Set.of()), new Subscription(2L, link, Set.of()));
         when(subscriptionRepositoryInMemory.findByLink(link)).thenReturn(subs);
@@ -86,7 +84,6 @@ class LinkUpdaterSchedulerTest {
     void update_shouldSkipIfCheckerFails() {
         // ARRANGE
         when(linkService.getAllLinks()).thenReturn(List.of(link));
-        when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
         when(linkCheckerWrapper.fetchLastUpdated(url)).thenThrow(new RuntimeException("API error"));
 
         // ACT
@@ -100,13 +97,13 @@ class LinkUpdaterSchedulerTest {
     void update_shouldSkipIfNoCheckerSupports() {
         // ARRANGE
         when(linkService.getAllLinks()).thenReturn(List.of(link));
-        when(linkCheckerWrapper.isSupported(url)).thenReturn(false);
+        when(linkCheckerWrapper.fetchLastUpdated(url)).thenReturn(null);
 
         // ACT
         scheduler.update();
 
         // ASSERT
-        verify(linkCheckerWrapper, never()).fetchLastUpdated(anyString());
         verify(botClient, never()).sendUpdate(any());
+        verify(linkService, never()).updateLink(any());
     }
 }
