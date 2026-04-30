@@ -5,7 +5,7 @@ import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
-import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
+import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import java.time.OffsetDateTime;
 import java.util.Collection;
@@ -20,17 +20,17 @@ import org.springframework.stereotype.Component;
 public class LinkUpdaterScheduler {
     private static final Logger log = LoggerFactory.getLogger(LinkUpdaterScheduler.class);
     private final LinkService linkService;
-    private final SubscriptionRepository subscriptionRepository;
+    private final RepositoryFacade repositoryFacade;
     private final BotClient botClient;
     private final LinkCheckerWrapper linkCheckerWrapper;
 
     public LinkUpdaterScheduler(
             LinkService linkService,
-            SubscriptionRepository subscriptionRepository,
+            RepositoryFacade repositoryFacade,
             BotClient botClient,
             LinkCheckerWrapper linkCheckerWrapper) {
         this.linkService = linkService;
-        this.subscriptionRepository = subscriptionRepository;
+        this.repositoryFacade = repositoryFacade;
         this.botClient = botClient;
         this.linkCheckerWrapper = linkCheckerWrapper;
     }
@@ -59,7 +59,7 @@ public class LinkUpdaterScheduler {
     }
 
     private void notifySubscribers(Link link) {
-        List<Long> chatIds = subscriptionRepository.findByLink(link).stream()
+        List<Long> chatIds = repositoryFacade.findByLink(link).stream()
                 .map(Subscription::getChatId)
                 .collect(Collectors.toList());
 

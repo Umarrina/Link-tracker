@@ -7,38 +7,30 @@ import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException
 import backend.academy.linktracker.scrapper.exception.UnsupportedLinkException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
-import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import org.springframework.stereotype.Service;
 
 @Service
 public class LinkService {
-    private final ChatRepository chatRepository;
-    private final LinkRepository linkRepository;
-    private final SubscriptionRepository subscriptionRepository;
+    private final RepositoryFacade repositoryFacade;
     private final LinkCheckerWrapper linkCheckerWrapper;
 
     public LinkService(
-            ChatRepository chatRepository,
-            LinkRepository linkRepository,
-            SubscriptionRepository subscriptionRepository,
+            RepositoryFacade repositoryFacade,
             LinkCheckerWrapper linkCheckerWrapper) {
-        this.chatRepository = chatRepository;
-        this.linkRepository = linkRepository;
-        this.subscriptionRepository = subscriptionRepository;
+        this.repositoryFacade = repositoryFacade;
         this.linkCheckerWrapper = linkCheckerWrapper;
     }
 
     public List<LinkResponse> getLinks(Long chatId, String tag) {
-        if (!chatRepository.existsById(chatId)) {
+        if (!repositoryFacade.existsById(chatId)) {
             throw new ChatNotFoundException(chatId);
         }
-        return subscriptionRepository.findByChatId(chatId).stream()
+        return repositoryFacade.findByChatId(chatId).stream()
                 .filter(sub -> tag == null || sub.getTags().contains(tag))
                 .map(sub ->
                         new LinkResponse(sub.getLink().getId(), sub.getLink().getUrl(), sub.getTags()))
@@ -46,47 +38,47 @@ public class LinkService {
     }
 
     public Link addLink(Long chatId, String url, Set<String> tags) {
-        chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
+        repositoryFacade.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
 
         boolean supported = linkCheckerWrapper.isSupported(url);
         if (!supported) {
             throw new UnsupportedLinkException(url);
         }
 
-        boolean alreadyTracked = subscriptionRepository.findByChatId(chatId).stream()
+        boolean alreadyTracked = repositoryFacade.findByChatId(chatId).stream()
                 .anyMatch(sub -> sub.getLink().getUrl().equals(url));
         if (alreadyTracked) {
             throw new LinkAlreadyExistsException(url);
         }
 
-        Link link = linkRepository.findByUrl(url).orElseGet(() -> linkRepository.save(new Link(url)));
+        Link link = repositoryFacade.findByUrl(url).orElseGet(() -> repositoryFacade.save(new Link(url)));
 
         Subscription subscription = new Subscription(chatId, link, tags);
-        subscriptionRepository.save(subscription);
+        repositoryFacade.save(subscription);
 
         return link;
     }
 
     public void removeLink(Long chatId, String url) {
-        if (!chatRepository.existsById(chatId)) {
+        if (!repositoryFacade.existsById(chatId)) {
             throw new ChatNotFoundException(chatId);
         }
-        subscriptionRepository.delete(chatId, url);
+        repositoryFacade.delete(chatId, url);
 
-        Link link = linkRepository.findByUrl(url).orElse(null);
+        Link link = repositoryFacade.findByUrl(url).orElse(null);
         if (link != null) {
-            List<Subscription> remaining = subscriptionRepository.findByLink(link);
+            List<Subscription> remaining = repositoryFacade.findByLink(link);
             if (remaining.isEmpty()) {
-                linkRepository.deleteByUrl(url);
+                repositoryFacade.deleteByUrl(url);
             }
         }
     }
 
     public Collection<Link> getAllLinks() {
-        return linkRepository.findAll();
+        return repositoryFacade.findAllLinks();
     }
 
     public void updateLink(Link link) {
-        linkRepository.save(link);
+        repositoryFacade.save(link);
     }
 }
