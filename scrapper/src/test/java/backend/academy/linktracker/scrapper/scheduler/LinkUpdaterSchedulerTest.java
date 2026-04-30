@@ -43,8 +43,7 @@ class LinkUpdaterSchedulerTest {
     @BeforeEach
     void setUp() {
         // ARRANGE
-        scheduler =
-                new LinkUpdaterScheduler(linkService, repositoryFacade, botClient, linkCheckerWrapper);
+        scheduler = new LinkUpdaterScheduler(linkService, repositoryFacade, botClient, linkCheckerWrapper);
     }
 
     @Test

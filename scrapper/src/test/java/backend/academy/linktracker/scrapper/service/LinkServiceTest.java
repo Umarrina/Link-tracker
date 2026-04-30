@@ -14,9 +14,6 @@ import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
-import backend.academy.linktracker.scrapper.repository.inMemory.ChatRepositoryInMemory;
-import backend.academy.linktracker.scrapper.repository.inMemory.LinkRepositoryInMemory;
-import backend.academy.linktracker.scrapper.repository.inMemory.SubscriptionRepositoryInMemory;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -44,8 +41,7 @@ class LinkServiceTest {
     @BeforeEach
     void setUp() {
         // ARRANGE
-        linkService = new LinkService(
-                repositoryFacade, linkCheckerWrapper);
+        linkService = new LinkService(repositoryFacade, linkCheckerWrapper);
     }
 
     @Test
@@ -118,8 +114,7 @@ class LinkServiceTest {
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
         Link existingLink = new Link(url);
-        when(repositoryFacade.findByChatId(chatId))
-                .thenReturn(List.of(new Subscription(chatId, existingLink, tags)));
+        when(repositoryFacade.findByChatId(chatId)).thenReturn(List.of(new Subscription(chatId, existingLink, tags)));
 
         // ACT & ASSERT
         assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(LinkAlreadyExistsException.class);

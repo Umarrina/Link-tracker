@@ -7,11 +7,11 @@ import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException
 import backend.academy.linktracker.scrapper.exception.UnsupportedLinkException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -19,9 +19,7 @@ public class LinkService {
     private final RepositoryFacade repositoryFacade;
     private final LinkCheckerWrapper linkCheckerWrapper;
 
-    public LinkService(
-            RepositoryFacade repositoryFacade,
-            LinkCheckerWrapper linkCheckerWrapper) {
+    public LinkService(RepositoryFacade repositoryFacade, LinkCheckerWrapper linkCheckerWrapper) {
         this.repositoryFacade = repositoryFacade;
         this.linkCheckerWrapper = linkCheckerWrapper;
     }

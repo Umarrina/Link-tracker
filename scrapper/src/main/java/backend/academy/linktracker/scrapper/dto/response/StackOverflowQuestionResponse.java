@@ -4,10 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 public record StackOverflowQuestionResponse(
-    @JsonProperty("items") List<Item> items
-) {
-    public record Item(
-        @JsonProperty("last_activity_date") long lastActivityDate
-    ) {}
-
+        @JsonProperty("items") List<Item> items) {
+    public record Item(@JsonProperty("last_activity_date") long lastActivityDate) {}
 }

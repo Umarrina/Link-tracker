@@ -3,10 +3,10 @@ package backend.academy.linktracker.scrapper.repository;
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
-import org.springframework.stereotype.Component;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Component;
 
 @Component
 public class RepositoryFacade {
@@ -14,7 +14,10 @@ public class RepositoryFacade {
     private final LinkRepository linkRepository;
     private final SubscriptionRepository subscriptionRepository;
 
-    public RepositoryFacade(ChatRepository chatRepository, LinkRepository linkRepository, SubscriptionRepository subscriptionRepository) {
+    public RepositoryFacade(
+            ChatRepository chatRepository,
+            LinkRepository linkRepository,
+            SubscriptionRepository subscriptionRepository) {
         this.chatRepository = chatRepository;
         this.linkRepository = linkRepository;
         this.subscriptionRepository = subscriptionRepository;
@@ -80,7 +83,5 @@ public class RepositoryFacade {
         return subscriptionRepository.findByLink(link);
     }
 
-    public void deleteByChatId(Long chatId) {
-
-    }
+    public void deleteByChatId(Long chatId) {}
 }

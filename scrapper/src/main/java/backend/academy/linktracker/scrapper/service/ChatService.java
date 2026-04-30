@@ -2,8 +2,8 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.model.Chat;
-import java.util.Collection;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
+import java.util.Collection;
 import org.springframework.stereotype.Service;
 
 @Service
