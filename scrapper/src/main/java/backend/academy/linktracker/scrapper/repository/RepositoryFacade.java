@@ -83,5 +83,7 @@ public class RepositoryFacade {
         return subscriptionRepository.findByLink(link);
     }
 
-    public void deleteByChatId(Long chatId) {}
+    public void deleteByChatId(Long chatId) {
+        subscriptionRepository.deleteByChatId(chatId);
+    }
 }
