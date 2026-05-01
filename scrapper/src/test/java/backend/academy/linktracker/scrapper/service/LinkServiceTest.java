@@ -17,6 +17,8 @@ import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import backend.academy.linktracker.scrapper.service.mapper.LinkMapper;
+import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,6 +34,9 @@ class LinkServiceTest {
     @Mock
     private LinkCheckerWrapper linkCheckerWrapper;
 
+    @Mock
+    private LinkMapper linkMapper;
+
     private LinkService linkService;
 
     private final Long chatId = 1L;
@@ -41,7 +46,7 @@ class LinkServiceTest {
     @BeforeEach
     void setUp() {
         // ARRANGE
-        linkService = new LinkService(repositoryFacade, linkCheckerWrapper);
+        linkService = new LinkService(repositoryFacade, linkCheckerWrapper, linkMapper);
     }
 
     @Test
@@ -64,7 +69,7 @@ class LinkServiceTest {
         when(repositoryFacade.findByChatId(chatId)).thenReturn(subs);
 
         // ACT
-        List<LinkResponse> result = linkService.getLinks(chatId, null);
+        List<LinkServiceData> result = linkService.getLinks(chatId, null);
 
         // ASSERT
         assertThat(result).hasSize(2);
@@ -81,7 +86,7 @@ class LinkServiceTest {
         when(repositoryFacade.findByChatId(chatId)).thenReturn(subs);
 
         // ACT
-        List<LinkResponse> result = linkService.getLinks(chatId, "work");
+        List<LinkServiceData> result = linkService.getLinks(chatId, "work");
 
         // ASSERT
         assertThat(result).hasSize(1);
@@ -131,7 +136,7 @@ class LinkServiceTest {
         when(repositoryFacade.save(any(Link.class))).thenReturn(newLink);
 
         // ACT
-        Link result = linkService.addLink(chatId, url, tags);
+        LinkServiceData result = linkService.addLink(chatId, url, tags);
 
         // ASSERT
         assertThat(result).isNotNull();
