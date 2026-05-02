@@ -5,12 +5,15 @@ import backend.academy.linktracker.bot.command.model.BaseCommand;
 import backend.academy.linktracker.bot.command.model.CommandContext;
 import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
+import backend.academy.linktracker.bot.dto.LinkResponse;
 import backend.academy.linktracker.bot.dto.ListLinksResponse;
 import backend.academy.linktracker.bot.exception.ScrapperApiException;
 import backend.academy.linktracker.bot.service.LinkMessageFormatter;
 import backend.academy.linktracker.bot.util.GetMessage;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
@@ -38,15 +41,21 @@ public class ListCommand extends BaseCommand {
     public CommandResult execute(CommandContext ctx) {
         String text = ctx.text().trim();
         String tag = null;
-
         Matcher matcher = TAG_PATTERN.matcher(text);
         if (matcher.matches()) {
             tag = matcher.group(1);
         }
+        final String finalTag = tag;
 
         try {
-            ListLinksResponse response = scrapperClient.getLinks(ctx.chatId(), tag);
-            String formatted = linkMessageFormatter.formatList(response.links(), tag);
+            ListLinksResponse response = scrapperClient.getLinks(ctx.chatId());
+            List<LinkResponse> filteredLinks = response.links();
+            if (finalTag != null) {
+                filteredLinks = filteredLinks.stream()
+                    .filter(link -> link.tags() != null && link.tags().contains(finalTag))
+                    .collect(Collectors.toList());
+            }
+            String formatted = linkMessageFormatter.formatList(filteredLinks, tag);
             return new TextCommandResult(formatted);
         } catch (ScrapperApiException e) {
             log.error("Scrapper API error while getting links for chat {}", ctx.chatId(), e);

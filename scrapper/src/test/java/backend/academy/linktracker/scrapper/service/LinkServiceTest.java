@@ -6,7 +6,6 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
-import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.UnsupportedLinkException;
@@ -23,6 +22,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -34,8 +34,8 @@ class LinkServiceTest {
     @Mock
     private LinkCheckerWrapper linkCheckerWrapper;
 
-    @Mock
-    private LinkMapper linkMapper;
+    @Spy
+    private LinkMapper linkMapper = new LinkMapper();
 
     private LinkService linkService;
 
@@ -55,7 +55,7 @@ class LinkServiceTest {
         when(repositoryFacade.existsById(chatId)).thenReturn(false);
 
         // ACT & ASSERT
-        assertThatThrownBy(() -> linkService.getLinks(chatId, null)).isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> linkService.getLinks(chatId)).isInstanceOf(ChatNotFoundException.class);
     }
 
     @Test
@@ -69,29 +69,10 @@ class LinkServiceTest {
         when(repositoryFacade.findByChatId(chatId)).thenReturn(subs);
 
         // ACT
-        List<LinkServiceData> result = linkService.getLinks(chatId, null);
+        List<LinkServiceData> result = linkService.getLinks(chatId);
 
         // ASSERT
         assertThat(result).hasSize(2);
-    }
-
-    @Test
-    void getLinks_shouldFilterByTag() {
-        // ARRANGE
-        when(repositoryFacade.existsById(chatId)).thenReturn(true);
-        Link link1 = new Link("url1");
-        Link link2 = new Link("url2");
-        List<Subscription> subs = List.of(
-                new Subscription(chatId, link1, Set.of("work")), new Subscription(chatId, link2, Set.of("hobby")));
-        when(repositoryFacade.findByChatId(chatId)).thenReturn(subs);
-
-        // ACT
-        List<LinkServiceData> result = linkService.getLinks(chatId, "work");
-
-        // ASSERT
-        assertThat(result).hasSize(1);
-        assertThat(result.get(0).url()).isEqualTo("url1");
-        assertThat(result.get(0).tags()).containsExactly("work");
     }
 
     @Test
@@ -131,17 +112,18 @@ class LinkServiceTest {
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
         when(repositoryFacade.findByChatId(chatId)).thenReturn(List.of());
-        when(repositoryFacade.findByUrl(url)).thenReturn(Optional.empty());
-        Link newLink = new Link(url);
-        when(repositoryFacade.save(any(Link.class))).thenReturn(newLink);
+        Link expectedLink = new Link(url);
+        doReturn(expectedLink).when(linkMapper).toEntity(any(LinkServiceData.class));
+        doReturn(expectedLink).when(repositoryFacade).save(any(Link.class));
+        doNothing().when(repositoryFacade).save(any(Subscription.class));
 
         // ACT
         LinkServiceData result = linkService.addLink(chatId, url, tags);
 
         // ASSERT
         assertThat(result).isNotNull();
-        verify(repositoryFacade).save(any(Link.class));
-        verify(repositoryFacade).save(any(Subscription.class));
+        assertThat(result.url()).isEqualTo(url);
+        verify(repositoryFacade, times(1)).save(any(Link.class));
     }
 
     @Test

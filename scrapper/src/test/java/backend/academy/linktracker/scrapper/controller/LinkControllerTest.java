@@ -8,8 +8,11 @@ import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.response.ListLinksResponse;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.service.LinkService;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
+import backend.academy.linktracker.scrapper.service.mapper.LinkMapper;
+import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.ResponseEntity;
@@ -18,6 +21,7 @@ class LinkControllerTest {
 
     private LinkService linkService;
     private LinkController controller;
+    private LinkMapper mapper;
 
     private final Long chatId = 1L;
     private final String url = "https://github.com/owner/repo";
@@ -27,17 +31,21 @@ class LinkControllerTest {
     void setUp() {
         // ARRANGE
         linkService = mock(LinkService.class);
-        controller = new LinkController(linkService);
+        mapper = mock(LinkMapper.class);
+
+        controller = new LinkController(linkService, mapper);
     }
 
     @Test
     void getLinks_shouldReturnList() {
         // ARRANGE
-        List<LinkResponse> links = List.of(new LinkResponse(1L, url, tags));
-        when(linkService.getLinks(chatId, null)).thenReturn(links);
+        LinkServiceData data = new LinkServiceData(1L, url, OffsetDateTime.now(), tags, chatId);
+        List<LinkServiceData> serviceData = List.of(data);
+        when(linkService.getLinks(chatId)).thenReturn(serviceData);
+        when(mapper.toResponse(data)).thenReturn(new LinkResponse(1L, url, tags));
 
         // ACT
-        ResponseEntity<ListLinksResponse> response = controller.getLinks(chatId, null);
+        ResponseEntity<ListLinksResponse> response = controller.getLinks(chatId);
 
         // ASSERT
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
@@ -47,10 +55,10 @@ class LinkControllerTest {
     @Test
     void getLinks_shouldReturnEmptyList() {
         // ARRANGE
-        when(linkService.getLinks(chatId, null)).thenReturn(List.of());
+        when(linkService.getLinks(chatId)).thenReturn(List.of());
 
         // ACT
-        ResponseEntity<ListLinksResponse> response = controller.getLinks(chatId, null);
+        ResponseEntity<ListLinksResponse> response = controller.getLinks(chatId);
 
         // ASSERT
         assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
@@ -60,9 +68,10 @@ class LinkControllerTest {
     @Test
     void addLink_shouldReturnLink() {
         // ARRANGE
-        AddLinkRequest request = new AddLinkRequest(url, tags);
-        Link link = new Link(url);
-        when(linkService.addLink(chatId, url, tags)).thenReturn(link);
+        AddLinkRequest request = new AddLinkRequest(url, tags, Set.of());
+        LinkServiceData data = new LinkServiceData(1L, url, OffsetDateTime.now(), tags, chatId);
+        when(linkService.addLink(chatId, url, tags)).thenReturn(data);
+        when(mapper.toResponse(data)).thenReturn(new LinkResponse(1L, url, tags));
 
         // ACT
         ResponseEntity<LinkResponse> response = controller.addLink(chatId, request);

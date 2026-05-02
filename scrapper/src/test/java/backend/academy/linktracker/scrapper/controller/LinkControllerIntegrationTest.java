@@ -13,7 +13,10 @@ import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.service.LinkService;
+import backend.academy.linktracker.scrapper.service.mapper.LinkMapper;
+import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,13 +34,15 @@ class LinkControllerIntegrationTest {
     @Mock
     private LinkService linkService;
 
+    @Mock
+    private LinkMapper linkMapper;
+
     private MockMvc mockMvc;
     private ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     void setUp() {
-        // ARRANGE
-        LinkController controller = new LinkController(linkService);
+        LinkController controller = new LinkController(linkService, linkMapper);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
@@ -46,8 +51,10 @@ class LinkControllerIntegrationTest {
     @Test
     void getLinks_shouldReturnList() throws Exception {
         // ARRANGE
-        var links = List.of(new LinkResponse(1L, "url", Set.of("tag")));
-        when(linkService.getLinks(1L, null)).thenReturn(links);
+        LinkServiceData data = new LinkServiceData(1L, "url", OffsetDateTime.now(), Set.of("tag"), 1L);
+        List<LinkServiceData> serviceData = List.of(data);
+        when(linkService.getLinks(1L)).thenReturn(serviceData);
+        when(linkMapper.toResponse(data)).thenReturn(new LinkResponse(1L, "url", Set.of("tag")));
 
         // ACT
         mockMvc.perform(get("/links").header("Tg-Chat-Id", 1L))
@@ -57,21 +64,18 @@ class LinkControllerIntegrationTest {
 
     @Test
     void getLinks_shouldReturn404_whenChatNotFound() throws Exception {
-        // ARRANGE
-        when(linkService.getLinks(999L, null)).thenThrow(new ChatNotFoundException(999L));
-
-        // ACT
+        when(linkService.getLinks(999L)).thenThrow(new ChatNotFoundException(999L));
         mockMvc.perform(get("/links").header("Tg-Chat-Id", 999L)).andExpect(status().isNotFound());
     }
 
     @Test
     void addLink_shouldReturn200() throws Exception {
-        // ARRANGE
-        AddLinkRequest request = new AddLinkRequest("url", Set.of("work"));
-        Link link = new Link("url");
-        when(linkService.addLink(eq(1L), eq("url"), eq(Set.of("work")))).thenReturn(link);
+        AddLinkRequest request = new AddLinkRequest("url", Set.of("work"), Set.of());
 
-        // ACT
+        LinkServiceData data = new LinkServiceData(1L, "url", OffsetDateTime.now(), Set.of("work"), 1L);
+        when(linkService.addLink(eq(1L), eq("url"), eq(Set.of("work")))).thenReturn(data);
+        when(linkMapper.toResponse(data)).thenReturn(new LinkResponse(1L, "url", Set.of("work")));
+
         mockMvc.perform(post("/links")
                         .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -82,11 +86,10 @@ class LinkControllerIntegrationTest {
 
     @Test
     void addLink_shouldReturn409_whenAlreadyExists() throws Exception {
-        // ARRANGE
-        AddLinkRequest request = new AddLinkRequest("url", Set.of("work"));
-        when(linkService.addLink(eq(1L), eq("url"), anySet())).thenThrow(new LinkAlreadyExistsException("url"));
+        AddLinkRequest request = new AddLinkRequest("url", Set.of("work"), Set.of());
+        when(linkService.addLink(eq(1L), eq("url"), eq(Set.of("work"))))
+            .thenThrow(new LinkAlreadyExistsException("url"));
 
-        // ACT
         mockMvc.perform(post("/links")
                         .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -96,11 +99,9 @@ class LinkControllerIntegrationTest {
 
     @Test
     void deleteLink_shouldReturn200() throws Exception {
-        // ARRANGE
         RemoveLinkRequest request = new RemoveLinkRequest("url");
         doNothing().when(linkService).removeLink(1L, "url");
 
-        // ACT
         mockMvc.perform(delete("/links")
                         .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -111,11 +112,9 @@ class LinkControllerIntegrationTest {
 
     @Test
     void deleteLink_shouldReturn404_whenLinkNotFound() throws Exception {
-        // ARRANGE
         RemoveLinkRequest request = new RemoveLinkRequest("url");
         doThrow(new LinkNotFoundException("url")).when(linkService).removeLink(1L, "url");
 
-        // ACT
         mockMvc.perform(delete("/links")
                         .header("Tg-Chat-Id", 1L)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -125,11 +124,9 @@ class LinkControllerIntegrationTest {
 
     @Test
     void deleteLink_shouldReturn404_whenChatNotFound() throws Exception {
-        // ARRANGE
         RemoveLinkRequest request = new RemoveLinkRequest("url");
         doThrow(new ChatNotFoundException(999L)).when(linkService).removeLink(999L, "url");
 
-        // ACT
         mockMvc.perform(delete("/links")
                         .header("Tg-Chat-Id", 999L)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -139,10 +136,8 @@ class LinkControllerIntegrationTest {
 
     @Test
     void getLinks_shouldReturnErrorWithApiErrorResponseStructure() throws Exception {
-        // ARRANGE
-        when(linkService.getLinks(999L, null)).thenThrow(new ChatNotFoundException(999L));
+        when(linkService.getLinks(999L)).thenThrow(new ChatNotFoundException(999L));
 
-        // ACT
         mockMvc.perform(get("/links").header("Tg-Chat-Id", 999L))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.description").exists())

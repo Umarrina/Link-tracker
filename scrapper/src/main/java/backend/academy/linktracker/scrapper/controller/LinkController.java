@@ -28,9 +28,8 @@ public class LinkController {
 
     @GetMapping
     public ResponseEntity<ListLinksResponse> getLinks(
-        @RequestHeader("Tg-Chat-Id") Long chatId,
-        @RequestParam(required = false) String tag) {
-        List<LinkServiceData> domains = linkService.getLinks(chatId, tag);
+        @RequestHeader("Tg-Chat-Id") Long chatId) {
+        List<LinkServiceData> domains = linkService.getLinks(chatId);
         List<LinkResponse> responses = domains.stream()
             .map(mapper::toResponse)
             .collect(Collectors.toList());

@@ -31,12 +31,9 @@ public class LinkService {
         this.mapper = mapper;
     }
 
-    public List<LinkServiceData> getLinks(Long chatId, String tag) {
-        if (!repositoryFacade.existsById(chatId)) {
-            throw new ChatNotFoundException(chatId);
-        }
+    public List<LinkServiceData> getLinks(Long chatId) {
+        if (!repositoryFacade.existsById(chatId)) throw new ChatNotFoundException(chatId);
         return repositoryFacade.findByChatId(chatId).stream()
-            .filter(sub -> tag == null || sub.getTags().contains(tag))
             .map(mapper::toDomain)
             .collect(Collectors.toList());
     }

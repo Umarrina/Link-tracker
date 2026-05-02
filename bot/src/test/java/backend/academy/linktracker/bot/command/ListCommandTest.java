@@ -36,7 +36,7 @@ class ListCommandTest extends BaseBotUnitTest {
     @Test
     void shouldReturnEmptyMessageWhenNoLinks() {
         // ARRANGE
-        when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
+        when(scrapperClient.getLinks(chatId)).thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
         when(linkMessageFormatter.formatList(Collections.emptyList(), null)).thenReturn("command.list.empty");
         CommandContext ctx = new CommandContext(chatId, "/list");
         // ACT
@@ -52,7 +52,7 @@ class ListCommandTest extends BaseBotUnitTest {
         LinkResponse link1 = new LinkResponse(1L, "url1", tags);
         LinkResponse link2 = new LinkResponse(2L, "url2", Collections.emptySet());
         List<LinkResponse> links = List.of(link1, link2);
-        when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(links, 2));
+        when(scrapperClient.getLinks(chatId)).thenReturn(new ListLinksResponse(links, 2));
         when(linkMessageFormatter.formatList(links, null)).thenReturn("formatted list");
         CommandContext ctx = new CommandContext(chatId, "/list");
         // ACT
@@ -67,7 +67,7 @@ class ListCommandTest extends BaseBotUnitTest {
         Set<String> tags = Set.of("work");
         LinkResponse link = new LinkResponse(1L, "url1", tags);
         List<LinkResponse> links = List.of(link);
-        when(scrapperClient.getLinks(chatId, "work")).thenReturn(new ListLinksResponse(links, 1));
+        when(scrapperClient.getLinks(chatId)).thenReturn(new ListLinksResponse(links, 1));
         when(linkMessageFormatter.formatList(links, "work")).thenReturn("filtered list");
         CommandContext ctx = new CommandContext(chatId, "/list work");
         // ACT
@@ -79,12 +79,12 @@ class ListCommandTest extends BaseBotUnitTest {
     @Test
     void shouldTreatEmptyTagAsNull() {
         // ARRANGE
-        when(scrapperClient.getLinks(chatId, null)).thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
+        when(scrapperClient.getLinks(chatId)).thenReturn(new ListLinksResponse(Collections.emptyList(), 0));
         CommandContext ctx = new CommandContext(chatId, "/list   ");
         // ACT
         listCommand.execute(ctx);
         // ASSERT
-        verify(scrapperClient).getLinks(chatId, null);
+        verify(scrapperClient).getLinks(chatId);
     }
 
     @Test

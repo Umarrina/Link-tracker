@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import backend.academy.linktracker.scrapper.dto.request.AddLinkRequest;
+import backend.academy.linktracker.scrapper.dto.request.RemoveLinkRequest;
 import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.response.ListLinksResponse;
 import java.io.File;
@@ -27,7 +28,6 @@ public class EndToEndContainersTest {
     private static final Network NETWORK = Network.newNetwork();
     private static final String JAVA_IMAGE = "eclipse-temurin:25-jdk";
 
-    // Определяем корень проекта (поднимаемся на уровень выше, если текущая папка — scrapper)
     private static final Path PROJECT_ROOT;
 
     static {
@@ -103,7 +103,7 @@ public class EndToEndContainersTest {
                 restTemplate.exchange(scrapperUrl + "/tg-chat/{id}", HttpMethod.POST, entity, Void.class, chatId);
         assertThat(reg.getStatusCode().is2xxSuccessful()).isTrue();
 
-        AddLinkRequest request = new AddLinkRequest(url, Set.of("test"));
+        AddLinkRequest request = new AddLinkRequest(url, Set.of("test"), Set.of());
         HttpEntity<AddLinkRequest> postEntity = new HttpEntity<>(request, headers);
         ResponseEntity<LinkResponse> add =
                 restTemplate.exchange(scrapperUrl + "/links", HttpMethod.POST, postEntity, LinkResponse.class);

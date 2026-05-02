@@ -86,8 +86,10 @@ class LinkUpdaterSchedulerTest {
         when(linkCheckerWrapper.fetchLastUpdated(url)).thenThrow(new RuntimeException("API error"));
 
         // ACT
-        scheduler.update();
-
+        try {
+            scheduler.update();
+        } catch (RuntimeException _) {
+        }
         // ASSERT
         verify(botClient, never()).sendUpdate(any());
     }

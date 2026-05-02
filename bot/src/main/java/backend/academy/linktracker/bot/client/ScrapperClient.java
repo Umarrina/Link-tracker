@@ -42,16 +42,10 @@ public class ScrapperClient {
         restClient.delete().uri("/tg-chat/{id}", chatId).retrieve().toBodilessEntity();
     }
 
-    public ListLinksResponse getLinks(Long chatId, String tag) {
+    public ListLinksResponse getLinks(Long chatId) {
         return restClient
                 .get()
-                .uri(uriBuilder -> {
-                    var uri = uriBuilder.path("/links");
-                    if (tag != null && !tag.isBlank()) {
-                        uri.queryParam("tag", tag);
-                    }
-                    return uri.build();
-                })
+                .uri("/links")
                 .header("Tg-Chat-Id", String.valueOf(chatId))
                 // не знаю причину, но лично у меня idea отмечает это место ошибкой и требует
                 // поменять метод на .notify()
