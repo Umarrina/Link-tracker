@@ -5,23 +5,16 @@ import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
-import org.springframework.stereotype.Component;
-
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
+import org.springframework.stereotype.Component;
 
 @Component
 public class LinkMapper {
 
     public LinkServiceData toDomain(AddLinkRequest request, Long chatId) {
-        return new LinkServiceData(
-            null,
-            request.link(),
-            OffsetDateTime.now(),
-            request.tags(),
-            chatId
-        );
+        return new LinkServiceData(null, request.link(), OffsetDateTime.now(), request.tags(), chatId);
     }
 
     public Link toEntity(LinkServiceData data) {
@@ -35,13 +28,7 @@ public class LinkMapper {
     }
 
     public LinkServiceData toDomain(Link entity, Set<String> tags, Long chatId) {
-        return new LinkServiceData(
-            entity.getId(),
-            entity.getUrl(),
-            entity.getLastUpdated(),
-            tags,
-            chatId
-        );
+        return new LinkServiceData(entity.getId(), entity.getUrl(), entity.getLastUpdated(), tags, chatId);
     }
 
     public LinkServiceData toDomain(Subscription subscription) {

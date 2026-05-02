@@ -52,8 +52,8 @@ public class ListCommand extends BaseCommand {
             List<LinkResponse> filteredLinks = response.links();
             if (finalTag != null) {
                 filteredLinks = filteredLinks.stream()
-                    .filter(link -> link.tags() != null && link.tags().contains(finalTag))
-                    .collect(Collectors.toList());
+                        .filter(link -> link.tags() != null && link.tags().contains(finalTag))
+                        .collect(Collectors.toList());
             }
             String formatted = linkMessageFormatter.formatList(filteredLinks, tag);
             return new TextCommandResult(formatted);

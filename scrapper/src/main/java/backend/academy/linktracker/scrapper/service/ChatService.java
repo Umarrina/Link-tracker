@@ -5,10 +5,9 @@ import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.mapper.ChatMapper;
 import backend.academy.linktracker.scrapper.service.model.ChatServiceData;
-import org.springframework.stereotype.Service;
-
 import java.util.Collection;
 import java.util.stream.Collectors;
+import org.springframework.stereotype.Service;
 
 @Service
 public class ChatService {
@@ -28,15 +27,12 @@ public class ChatService {
     }
 
     public void delete(Long chatId) {
-        repositoryFacade.findById(chatId)
-            .orElseThrow(() -> new ChatNotFoundException(chatId));
+        repositoryFacade.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
         repositoryFacade.deleteById(chatId);
         repositoryFacade.deleteByChatId(chatId);
     }
 
     public Collection<ChatServiceData> getAllChats() {
-        return repositoryFacade.findAllChats().stream()
-            .map(mapper::toDomain)
-            .collect(Collectors.toList());
+        return repositoryFacade.findAllChats().stream().map(mapper::toDomain).collect(Collectors.toList());
     }
 }

@@ -11,7 +11,6 @@ import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.exception.LinkAlreadyExistsException;
 import backend.academy.linktracker.scrapper.exception.LinkNotFoundException;
-import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import backend.academy.linktracker.scrapper.service.mapper.LinkMapper;
 import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
@@ -88,7 +87,7 @@ class LinkControllerIntegrationTest {
     void addLink_shouldReturn409_whenAlreadyExists() throws Exception {
         AddLinkRequest request = new AddLinkRequest("url", Set.of("work"), Set.of());
         when(linkService.addLink(eq(1L), eq("url"), eq(Set.of("work"))))
-            .thenThrow(new LinkAlreadyExistsException("url"));
+                .thenThrow(new LinkAlreadyExistsException("url"));
 
         mockMvc.perform(post("/links")
                         .header("Tg-Chat-Id", 1L)
