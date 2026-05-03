@@ -3,6 +3,11 @@ package backend.academy.linktracker.bot.controller;
 import backend.academy.linktracker.bot.dto.LinkUpdate;
 import backend.academy.linktracker.bot.dto.LinkUpdateService;
 import backend.academy.linktracker.bot.service.UpdateService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +27,13 @@ public class UpdateController {
     }
 
     @PostMapping("/updates")
+    @Operation(summary = "Получить обновление от scrapper'а")
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "Обновление обработано успешно"),
+        @ApiResponse(responseCode = "400", description = "Некорректный запрос (невалидное тело)",
+            content = @Content(schema = @Schema(implementation = String.class))),
+        @ApiResponse(responseCode = "500", description = "Внутренняя ошибка при обработке")
+    })
     public ResponseEntity<Void> sendUpdate(@Valid @RequestBody LinkUpdate update) {
         MDC.put("updateId", String.valueOf(update.id()));
         MDC.put("url", update.url());
