@@ -65,15 +65,16 @@ class StackOverflowClientTest {
     }
 
     @Test
-    void fetchLastUpdated_shouldThrowExceptionWhen404() {
+    void fetchLastUpdated_shouldReturnNullWhen404() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-                .withQueryParam("site", equalTo("stackoverflow"))
-                .willReturn(aResponse().withStatus(404)));
+            .willReturn(aResponse().withStatus(404)));
 
-        // ACT & ASSERT
-        assertThatThrownBy(() -> stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345"))
-                .isInstanceOf(HttpClientErrorException.NotFound.class);
+        // ACT
+        OffsetDateTime result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
+
+        // ASSERT
+        assertThat(result).isNull();
     }
 
     @Test
