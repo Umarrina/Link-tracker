@@ -5,6 +5,8 @@ import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import java.time.OffsetDateTime;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -13,6 +15,7 @@ public class GitHubClient implements LinkChecker {
     private static Pattern githubPattern = Pattern.compile("https?://github\\.com/([^/]+)/([^/]+)/?");
     private final RestClient restClient;
     private GithubProperties properties;
+    private final Logger log = LoggerFactory.getLogger(GitHubClient.class);
 
     public GitHubClient(GithubProperties properties) {
         this.githubPattern = Pattern.compile(properties.getUrlPattern());
@@ -25,16 +28,25 @@ public class GitHubClient implements LinkChecker {
     public OffsetDateTime fetchLastUpdated(String url) {
         Matcher matcher = githubPattern.matcher(url);
         if (!matcher.matches()) {
+            log.warn("GitHub URL does not match pattern: {}", url);
             return null;
         }
         String owner = matcher.group(1);
         String repo = matcher.group(2);
-        GitHubRepositoryResponse response = restClient
-                .get()
+        try {
+            GitHubRepositoryResponse response = restClient.get()
                 .uri("/repos/{owner}/{repo}", owner, repo)
                 .retrieve()
                 .body(GitHubRepositoryResponse.class);
-        return response != null ? response.updatedAt() : null;
+            if (response == null || response.updatedAt() == null) {
+                log.warn("GitHub API returned empty response for {}/{}", owner, repo);
+                return null;
+            }
+            return response.updatedAt();
+        } catch (Exception e) {
+            log.error("Error fetching GitHub repository {}/{}", owner, repo, e);
+            return null;
+        }
     }
 
     public boolean supports(String url) {
