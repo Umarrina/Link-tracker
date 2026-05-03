@@ -28,12 +28,15 @@ public class UpdateController {
 
     @PostMapping("/updates")
     @Operation(summary = "Получить обновление от scrapper'а")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Обновление обработано успешно"),
-        @ApiResponse(responseCode = "400", description = "Некорректный запрос (невалидное тело)",
-            content = @Content(schema = @Schema(implementation = String.class))),
-        @ApiResponse(responseCode = "500", description = "Внутренняя ошибка при обработке")
-    })
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "Обновление обработано успешно"),
+                @ApiResponse(
+                        responseCode = "400",
+                        description = "Некорректный запрос (невалидное тело)",
+                        content = @Content(schema = @Schema(implementation = String.class))),
+                @ApiResponse(responseCode = "500", description = "Внутренняя ошибка при обработке")
+            })
     public ResponseEntity<Void> sendUpdate(@Valid @RequestBody LinkUpdate update) {
         MDC.put("updateId", String.valueOf(update.id()));
         MDC.put("url", update.url());

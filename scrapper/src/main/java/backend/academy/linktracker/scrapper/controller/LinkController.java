@@ -31,10 +31,11 @@ public class LinkController {
 
     @GetMapping
     @Operation(summary = "Получить все отслеживаемые ссылки для чата")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Ссылки успешно получены"),
-        @ApiResponse(responseCode = "404", description = "Чат не найден", content = @Content)
-    })
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "Ссылки успешно получены"),
+                @ApiResponse(responseCode = "404", description = "Чат не найден", content = @Content)
+            })
     public ResponseEntity<ListLinksResponse> getLinks(@RequestHeader("Tg-Chat-Id") Long chatId) {
         List<LinkServiceData> domains = linkService.getLinks(chatId);
         List<LinkResponse> responses = domains.stream().map(mapper::toResponse).collect(Collectors.toList());
@@ -43,12 +44,15 @@ public class LinkController {
 
     @PostMapping
     @Operation(summary = "Добавить ссылку для отслеживания")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Ссылка успешно добавлена"),
-        @ApiResponse(responseCode = "400", description = "Некорректный запрос (невалидная ссылка или неподдерживаемый ресурс)"),
-        @ApiResponse(responseCode = "404", description = "Чат не найден"),
-        @ApiResponse(responseCode = "409", description = "Ссылка уже отслеживается")
-    })
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "Ссылка успешно добавлена"),
+                @ApiResponse(
+                        responseCode = "400",
+                        description = "Некорректный запрос (невалидная ссылка или неподдерживаемый ресурс)"),
+                @ApiResponse(responseCode = "404", description = "Чат не найден"),
+                @ApiResponse(responseCode = "409", description = "Ссылка уже отслеживается")
+            })
     public ResponseEntity<LinkResponse> addLink(
             @RequestHeader("Tg-Chat-Id") Long chatId, @Valid @RequestBody AddLinkRequest request) {
         LinkServiceData domain = linkService.addLink(chatId, request.link(), request.tags());
@@ -57,11 +61,12 @@ public class LinkController {
 
     @DeleteMapping
     @Operation(summary = "Удалить ссылку из отслеживания")
-    @ApiResponses(value = {
-        @ApiResponse(responseCode = "200", description = "Ссылка успешно удалена"),
-        @ApiResponse(responseCode = "400", description = "Некорректный запрос"),
-        @ApiResponse(responseCode = "404", description = "Чат не найден или ссылка не отслеживается")
-    })
+    @ApiResponses(
+            value = {
+                @ApiResponse(responseCode = "200", description = "Ссылка успешно удалена"),
+                @ApiResponse(responseCode = "400", description = "Некорректный запрос"),
+                @ApiResponse(responseCode = "404", description = "Чат не найден или ссылка не отслеживается")
+            })
     public ResponseEntity<LinkResponse> deleteLink(
             @RequestHeader("Tg-Chat-Id") Long chatId, @Valid @RequestBody RemoveLinkRequest request) {
         linkService.removeLink(chatId, request.link());

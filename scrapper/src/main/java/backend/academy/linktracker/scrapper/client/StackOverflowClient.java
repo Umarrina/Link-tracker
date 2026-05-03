@@ -14,7 +14,7 @@ import org.springframework.web.client.RestClient;
 
 @Component
 public class StackOverflowClient implements LinkChecker {
-    private static Pattern soPattern = Pattern.compile("https?://stackoverflow\\.com/questions/(\\d+)/?");
+    private Pattern soPattern;
     private final RestClient restClient;
     private final StackoverflowProperties properties;
 
@@ -35,15 +35,15 @@ public class StackOverflowClient implements LinkChecker {
         String questionId = matcher.group(1);
         try {
             StackOverflowQuestionResponse response = restClient
-                .get()
-                .uri(uriBuilder -> uriBuilder
-                    .path("/questions/{id}")
-                    .queryParam("site", "stackoverflow")
-                    .queryParam("key", properties.getKey())
-                    .queryParam("access_token", properties.getAccessToken())
-                    .build(questionId))
-                .retrieve()
-                .body(StackOverflowQuestionResponse.class);
+                    .get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/questions/{id}")
+                            .queryParam("site", "stackoverflow")
+                            .queryParam("key", properties.getKey())
+                            .queryParam("access_token", properties.getAccessToken())
+                            .build(questionId))
+                    .retrieve()
+                    .body(StackOverflowQuestionResponse.class);
 
             if (response == null || response.items() == null || response.items().isEmpty()) {
                 log.warn("No data for StackOverflow question {}", questionId);

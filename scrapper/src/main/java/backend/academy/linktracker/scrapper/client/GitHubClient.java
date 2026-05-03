@@ -12,7 +12,7 @@ import org.springframework.web.client.RestClient;
 
 @Component
 public class GitHubClient implements LinkChecker {
-    private static Pattern githubPattern = Pattern.compile("https?://github\\.com/([^/]+)/([^/]+)/?");
+    private Pattern githubPattern;
     private final RestClient restClient;
     private GithubProperties properties;
     private final Logger log = LoggerFactory.getLogger(GitHubClient.class);
@@ -34,10 +34,11 @@ public class GitHubClient implements LinkChecker {
         String owner = matcher.group(1);
         String repo = matcher.group(2);
         try {
-            GitHubRepositoryResponse response = restClient.get()
-                .uri("/repos/{owner}/{repo}", owner, repo)
-                .retrieve()
-                .body(GitHubRepositoryResponse.class);
+            GitHubRepositoryResponse response = restClient
+                    .get()
+                    .uri("/repos/{owner}/{repo}", owner, repo)
+                    .retrieve()
+                    .body(GitHubRepositoryResponse.class);
             if (response == null || response.updatedAt() == null) {
                 log.warn("GitHub API returned empty response for {}/{}", owner, repo);
                 return null;

@@ -3,7 +3,6 @@ package backend.academy.linktracker.scrapper.client;
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
@@ -12,7 +11,6 @@ import java.time.OffsetDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 class StackOverflowClientTest {
@@ -67,8 +65,8 @@ class StackOverflowClientTest {
     @Test
     void fetchLastUpdated_shouldReturnNullWhen404() {
         // ARRANGE
-        wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-            .willReturn(aResponse().withStatus(404)));
+        wireMock.stubFor(
+                get(urlPathEqualTo("/questions/12345")).willReturn(aResponse().withStatus(404)));
 
         // ACT
         OffsetDateTime result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");

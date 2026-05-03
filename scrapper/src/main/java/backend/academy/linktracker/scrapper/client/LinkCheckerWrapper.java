@@ -21,20 +21,20 @@ public class LinkCheckerWrapper {
 
     public OffsetDateTime fetchLastUpdated(String url) {
         return linkCheckers.stream()
-            .filter(checker -> checker.supports(url))
-            .findFirst()
-            .map(checker -> {
-                try {
-                    return checker.fetchLastUpdated(url);
-                } catch (Exception e) {
-                    log.error("Failed to fetch last updated for URL: {}", url, e);
+                .filter(checker -> checker.supports(url))
+                .findFirst()
+                .map(checker -> {
+                    try {
+                        return checker.fetchLastUpdated(url);
+                    } catch (Exception e) {
+                        log.error("Failed to fetch last updated for URL: {}", url, e);
+                        return null;
+                    }
+                })
+                .orElseGet(() -> {
+                    log.warn("No LinkChecker supports URL: {}", url);
                     return null;
-                }
-            })
-            .orElseGet(() -> {
-                log.warn("No LinkChecker supports URL: {}", url);
-                return null;
-            });
+                });
     }
 
     public List<LinkChecker> getAll() {
