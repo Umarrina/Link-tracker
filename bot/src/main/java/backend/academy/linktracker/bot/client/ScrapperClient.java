@@ -55,7 +55,7 @@ public class ScrapperClient {
     }
 
     public void addLink(Long chatId, String url, Set<String> tags) {
-        AddLinkRequest request = new AddLinkRequest(url, tags);
+        AddLinkRequest request = new AddLinkRequest(url, tags, Set.of());
         restClient
                 .post()
                 .uri("/links")
