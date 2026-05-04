@@ -43,7 +43,14 @@ public class LinkUpdaterScheduler {
         for (Link link : allLinks) {
             try {
                 OffsetDateTime lastUpdated = fetchLastUpdated(link.getUrl());
-                if (lastUpdated != null && lastUpdated.isAfter(link.getLastUpdated())) {
+                log.info(
+                        "Link {}: current stored date = {}, new date from API = {}",
+                        link.getUrl(),
+                        link.getLastUpdated(),
+                        lastUpdated);
+                if (lastUpdated != null
+                        && link.getLastUpdated() != null
+                        && lastUpdated.isAfter(link.getLastUpdated())) {
                     notifySubscribers(link);
                     link.setLastUpdated(lastUpdated);
                     linkService.updateLink(link);

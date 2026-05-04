@@ -18,10 +18,29 @@ public class GitHubClient implements LinkChecker {
     private final Logger log = LoggerFactory.getLogger(GitHubClient.class);
 
     public GitHubClient(GithubProperties properties) {
+        String token = properties.getToken();
+
+        // 🔥 ДОБАВЬТЕ ЭТИ ЛОГИ:
+        if (token == null) {
+            log.error("❌ GITHUB_TOKEN is NULL");
+        } else if (token.isBlank()) {
+            log.error("❌ GITHUB_TOKEN is EMPTY/BLANK");
+        } else {
+            log.info("✅ Token loaded: length={}, starts='{}'", token.length(), token.substring(0, 6));
+            // Проверка на лишние пробелы/символы
+            if (token.contains(" ") || token.contains("\n") || token.contains("\r")) {
+                log.warn("⚠️ Token contains whitespace characters!");
+            }
+        }
+
+        if (token == null || token.isBlank()) {
+            log.error("🚫 GITHUB TOKEN IS MISSING - API calls will fail!");
+        }
+
         this.githubPattern = Pattern.compile(properties.getUrlPattern());
         this.restClient = RestClient.builder()
                 .baseUrl(properties.getBaseUrl())
-                .defaultHeader("Authorization", "token " + properties.getToken())
+                .defaultHeader("Authorization", "Bearer " + token)
                 .build();
     }
 

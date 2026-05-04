@@ -19,7 +19,9 @@ public class LinkMapper {
 
     public Link toEntity(LinkServiceData data) {
         Link link = new Link(data.url());
-        link.setLastUpdated(data.lastUpdated());
+        if (data.lastUpdated() != null) {
+            link.setLastUpdated(data.lastUpdated());
+        }
         return link;
     }
 

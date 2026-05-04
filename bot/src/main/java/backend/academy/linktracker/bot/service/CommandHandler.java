@@ -54,7 +54,7 @@ public class CommandHandler {
     private CommandResult processMessage(Long chatId, String message) {
         UserState state = userStateStorage.getState(chatId);
         if (state != UserState.NONE) {
-            if (message.startsWith("/")) {
+            if (message.startsWith("/") && !"/skip".equals(message)) {
                 if ("/cancel".equals(message)) {
                     return commandDispatcher.dispatch(message, chatId);
                 }

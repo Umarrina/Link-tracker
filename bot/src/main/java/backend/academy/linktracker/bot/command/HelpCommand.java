@@ -27,8 +27,8 @@ public class HelpCommand extends BaseCommand {
                 .filter(cmd -> !cmd.getCommand().equals("/help"))
                 .sorted(Comparator.comparing(Command::getCommand))
                 .map(cmd -> cmd.getCommand() + " - " + cmd.getDescription())
-                .collect(Collectors.joining("%n"));
-        String result = getMessage.execute("command.help.message") + "%n" + commandList + "%n" + getCommand() + " - "
+                .collect(Collectors.joining("\n"));
+        String result = getMessage.execute("command.help.message") + "\n" + commandList + "\n" + getCommand() + " - "
                 + getDescription();
         // в цикле сама команда help игнорируется даже без условия
         // условие поставлено для предотвращения теоретических проблем, которые могут возникнуть
