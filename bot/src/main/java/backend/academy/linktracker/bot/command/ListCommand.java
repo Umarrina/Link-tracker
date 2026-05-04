@@ -22,7 +22,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class ListCommand extends BaseCommand {
     private static final Logger log = LoggerFactory.getLogger(ListCommand.class);
-    private static final Pattern TAG_PATTERN = Pattern.compile("^/list\\s+(\\S+)");
 
     private final ScrapperClient scrapperClient;
     private final LinkMessageFormatter linkMessageFormatter;
@@ -41,9 +40,11 @@ public class ListCommand extends BaseCommand {
     public CommandResult execute(CommandContext ctx) {
         String text = ctx.text().trim();
         String tag = null;
-        Matcher matcher = TAG_PATTERN.matcher(text);
-        if (matcher.matches()) {
-            tag = matcher.group(1);
+        if (text.startsWith("/list ")) {
+            tag = text.substring(6).trim();
+            if (tag.isEmpty()) {
+                tag = null;
+            }
         }
         final String finalTag = tag;
 

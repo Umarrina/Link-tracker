@@ -20,21 +20,18 @@ public class GitHubClient implements LinkChecker {
     public GitHubClient(GithubProperties properties) {
         String token = properties.getToken();
 
-        // 🔥 ДОБАВЬТЕ ЭТИ ЛОГИ:
         if (token == null) {
-            log.error("❌ GITHUB_TOKEN is NULL");
+            log.error("GITHUB_TOKEN is NULL");
         } else if (token.isBlank()) {
-            log.error("❌ GITHUB_TOKEN is EMPTY/BLANK");
+            log.error("GITHUB_TOKEN is EMPTY/BLANK");
         } else {
-            log.info("✅ Token loaded: length={}, starts='{}'", token.length(), token.substring(0, 6));
-            // Проверка на лишние пробелы/символы
             if (token.contains(" ") || token.contains("\n") || token.contains("\r")) {
-                log.warn("⚠️ Token contains whitespace characters!");
+                log.warn("Token contains whitespace characters!");
             }
         }
 
         if (token == null || token.isBlank()) {
-            log.error("🚫 GITHUB TOKEN IS MISSING - API calls will fail!");
+            log.error("GITHUB TOKEN IS MISSING - API calls will fail!");
         }
 
         this.githubPattern = Pattern.compile(properties.getUrlPattern());
