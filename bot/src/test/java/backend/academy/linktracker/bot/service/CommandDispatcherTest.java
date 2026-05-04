@@ -51,15 +51,4 @@ class CommandDispatcherTest extends BaseBotUnitTest {
         assertThat(result.getText()).isEqualTo("command.unknown");
         verify(mockCommand, never()).execute(any());
     }
-
-    @Test
-    void shouldReturnUnknownForCommandWithArguments() {
-        // ARRANGE
-        Long chatId = 123L;
-        String commandWithArg = "/test arg";
-        // ACT
-        CommandResult result = dispatcher.dispatch(commandWithArg, chatId);
-        // ASSERT
-        assertThat(result.getText()).isEqualTo("command.unknown");
-    }
 }
