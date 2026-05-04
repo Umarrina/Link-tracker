@@ -11,8 +11,6 @@ import backend.academy.linktracker.bot.exception.ScrapperApiException;
 import backend.academy.linktracker.bot.service.LinkMessageFormatter;
 import backend.academy.linktracker.bot.util.GetMessage;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
