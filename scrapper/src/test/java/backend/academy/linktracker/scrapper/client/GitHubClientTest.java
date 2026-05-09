@@ -5,6 +5,8 @@ import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.dto.response.GitHubRepositoryResponse;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,8 +43,7 @@ class GitHubClientTest {
     @Test
     void fetchLastUpdated_shouldReturnDateWhen200() {
         // ARRANGE
-        OffsetDateTime expected = OffsetDateTime.parse("2025-03-14T12:00:00Z");
-        GitHubRepositoryResponse response = mock(GitHubRepositoryResponse.class);
+        Timestamp expected = Timestamp.from(Instant.parse("2025-03-14T12:00:00Z"));        GitHubRepositoryResponse response = mock(GitHubRepositoryResponse.class);
         when(response.updatedAt()).thenReturn(expected);
         when(restClient.get()).thenReturn(requestUriSpec);
         when(requestUriSpec.uri("/repos/{owner}/{repo}", "owner", "repo")).thenReturn(requestUriSpec);
@@ -50,7 +51,7 @@ class GitHubClientTest {
         when(responseSpec.body(GitHubRepositoryResponse.class)).thenReturn(response);
 
         // ACT
-        OffsetDateTime result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
+        Timestamp result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
 
         // ASSERT
         assertThat(result).isEqualTo(expected);
@@ -65,7 +66,7 @@ class GitHubClientTest {
         when(responseSpec.body(GitHubRepositoryResponse.class)).thenReturn(null);
 
         // ACT
-        OffsetDateTime result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
+        Timestamp result = gitHubClient.fetchLastUpdated("https://github.com/owner/repo");
 
         // ASSERT
         assertThat(result).isNull();
@@ -74,7 +75,7 @@ class GitHubClientTest {
     @Test
     void fetchLastUpdated_shouldReturnNullWhenInvalidUrl() {
         // ACT
-        OffsetDateTime result = gitHubClient.fetchLastUpdated("https://invalid.com/owner/repo");
+        Timestamp result = gitHubClient.fetchLastUpdated("https://invalid.com/owner/repo");
 
         // ASSERT
         assertThat(result).isNull();

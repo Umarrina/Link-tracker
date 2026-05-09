@@ -7,6 +7,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import java.lang.reflect.Field;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,10 +58,10 @@ class StackOverflowClientTest {
                                 """)));
 
         // ACT
-        OffsetDateTime result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
+        Timestamp result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
 
         // ASSERT
-        assertThat(result).isEqualTo(OffsetDateTime.parse("2025-03-14T12:00:00Z"));
+        assertThat(result).isEqualTo(Timestamp.from(Instant.parse("2025-03-14T12:00:00Z")));
     }
 
     @Test
@@ -69,7 +71,7 @@ class StackOverflowClientTest {
                 get(urlPathEqualTo("/questions/12345")).willReturn(aResponse().withStatus(404)));
 
         // ACT
-        OffsetDateTime result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
+        Timestamp result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
 
         // ASSERT
         assertThat(result).isNull();
@@ -86,7 +88,7 @@ class StackOverflowClientTest {
                         .withBody("{\"items\": []}")));
 
         // ACT
-        OffsetDateTime result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
+        Timestamp result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
 
         // ASSERT
         assertThat(result).isNull();

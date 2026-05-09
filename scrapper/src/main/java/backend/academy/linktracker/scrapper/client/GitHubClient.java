@@ -2,7 +2,7 @@ package backend.academy.linktracker.scrapper.client;
 
 import backend.academy.linktracker.scrapper.dto.response.GitHubRepositoryResponse;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
-import java.time.OffsetDateTime;
+import java.sql.Timestamp;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
@@ -41,7 +41,7 @@ public class GitHubClient implements LinkChecker {
                 .build();
     }
 
-    public OffsetDateTime fetchLastUpdated(String url) {
+    public Timestamp fetchLastUpdated(String url) {
         Matcher matcher = githubPattern.matcher(url);
         if (!matcher.matches()) {
             log.warn("GitHub URL does not match pattern: {}", url);

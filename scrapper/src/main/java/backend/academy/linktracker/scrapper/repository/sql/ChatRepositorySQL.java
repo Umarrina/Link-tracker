@@ -32,7 +32,7 @@ public class ChatRepositorySQL implements ChatRepository {
 
     @Override
     public Chat save(Chat chat) {
-        jdbcTemplate.update("insert into chats (id)  values (?) on conflict do nothing", chat.getId());
+        jdbcTemplate.update("insert into chats (id)  values (?) on conflict do nothing", chat.id());
         return chat;
     }
 

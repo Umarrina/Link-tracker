@@ -23,7 +23,7 @@ public class ChatRepositoryJPAAdapter implements ChatRepository {
 
     @Override
     public Chat save(Chat chat) {
-        ChatEntity chatEntity = new ChatEntity(chat.getId());
+        ChatEntity chatEntity = new ChatEntity(chat.id());
         chatRepository.save(chatEntity);
         return chat;
     }

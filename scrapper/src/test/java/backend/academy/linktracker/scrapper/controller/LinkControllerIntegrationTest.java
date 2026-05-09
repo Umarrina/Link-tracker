@@ -15,6 +15,8 @@ import backend.academy.linktracker.scrapper.service.LinkService;
 import backend.academy.linktracker.scrapper.service.mapper.LinkMapper;
 import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
@@ -49,8 +51,8 @@ class LinkControllerIntegrationTest {
 
     @Test
     void getLinks_shouldReturnList() throws Exception {
-        // ARRANGE
-        LinkServiceData data = new LinkServiceData(1L, "url", OffsetDateTime.now(), Set.of("tag"), 1L);
+        // ARRANGEin
+        LinkServiceData data = new LinkServiceData(1L, "url", Timestamp.from(Instant.now()), Set.of("tag"), 1L);
         List<LinkServiceData> serviceData = List.of(data);
         when(linkService.getLinks(1L)).thenReturn(serviceData);
         when(linkMapper.toResponse(data)).thenReturn(new LinkResponse(1L, "url", Set.of("tag")));
@@ -71,7 +73,7 @@ class LinkControllerIntegrationTest {
     void addLink_shouldReturn200() throws Exception {
         AddLinkRequest request = new AddLinkRequest("url", Set.of("work"), Set.of());
 
-        LinkServiceData data = new LinkServiceData(1L, "url", OffsetDateTime.now(), Set.of("work"), 1L);
+        LinkServiceData data = new LinkServiceData(1L, "url", Timestamp.from(Instant.now()), Set.of("work"), 1L);
         when(linkService.addLink(eq(1L), eq("url"), eq(Set.of("work")))).thenReturn(data);
         when(linkMapper.toResponse(data)).thenReturn(new LinkResponse(1L, "url", Set.of("work")));
 

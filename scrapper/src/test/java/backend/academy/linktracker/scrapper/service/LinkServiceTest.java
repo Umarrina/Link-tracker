@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Pageable;
 
 @ExtendWith(MockitoExtension.class)
 class LinkServiceTest {
@@ -33,6 +34,9 @@ class LinkServiceTest {
 
     @Mock
     private LinkCheckerWrapper linkCheckerWrapper;
+
+    @Mock
+    private Pageable pageable;
 
     @Spy
     private LinkMapper linkMapper = new LinkMapper();
@@ -184,9 +188,9 @@ class LinkServiceTest {
     @Test
     void getAllLinks_shouldReturnAllLinks() {
         // ACT
-        linkService.getAllLinks();
+        linkService.getAllLinks(pageable);
 
         // ASSERT
-        verify(repositoryFacade).findAllLinks();
+        verify(repositoryFacade).findAllLinks(pageable);
     }
 }

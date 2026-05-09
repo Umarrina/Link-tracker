@@ -9,6 +9,8 @@ import backend.academy.linktracker.scrapper.dto.response.ListLinksResponse;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import backend.academy.linktracker.scrapper.service.mapper.LinkMapper;
 import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
@@ -38,7 +40,7 @@ class LinkControllerTest {
     @Test
     void getLinks_shouldReturnList() {
         // ARRANGE
-        LinkServiceData data = new LinkServiceData(1L, url, OffsetDateTime.now(), tags, chatId);
+        LinkServiceData data = new LinkServiceData(1L, url, Timestamp.from(Instant.now()), tags, chatId);
         List<LinkServiceData> serviceData = List.of(data);
         when(linkService.getLinks(chatId)).thenReturn(serviceData);
         when(mapper.toResponse(data)).thenReturn(new LinkResponse(1L, url, tags));
@@ -68,7 +70,7 @@ class LinkControllerTest {
     void addLink_shouldReturnLink() {
         // ARRANGE
         AddLinkRequest request = new AddLinkRequest(url, tags, Set.of());
-        LinkServiceData data = new LinkServiceData(1L, url, OffsetDateTime.now(), tags, chatId);
+        LinkServiceData data = new LinkServiceData(1L, url, Timestamp.from(Instant.now()), tags, chatId);
         when(linkService.addLink(chatId, url, tags)).thenReturn(data);
         when(mapper.toResponse(data)).thenReturn(new LinkResponse(1L, url, tags));
 

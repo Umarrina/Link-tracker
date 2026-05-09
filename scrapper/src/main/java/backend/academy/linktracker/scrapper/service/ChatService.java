@@ -8,6 +8,7 @@ import backend.academy.linktracker.scrapper.service.model.ChatServiceData;
 import java.util.Collection;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ChatService {
@@ -20,12 +21,14 @@ public class ChatService {
         this.mapper = mapper;
     }
 
+    @Transactional
     public void register(Long chatId) {
         if (!repositoryFacade.existsById(chatId)) {
             repositoryFacade.save(new Chat(chatId));
         }
     }
 
+    @Transactional
     public void delete(Long chatId) {
         repositoryFacade.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
         repositoryFacade.deleteById(chatId);

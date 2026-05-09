@@ -14,6 +14,7 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
+import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.TestConfiguration;
@@ -57,7 +58,7 @@ class LinkServiceIntegrationJPATest extends IntegrationTestBase {
     void addLinkAndGet() {
         chatRepository.save(new Chat(100L));
         linkService.addLink(100L, "https://github.com/test/repo", Set.of("test"));
-        List<LinkResponse> links = linkService.getLinks(100L, null);
+        List<LinkServiceData> links = linkService.getLinks(100L);
         assertThat(links).hasSize(1);
         assertThat(links.get(0).url()).isEqualTo("https://github.com/test/repo");
     }
@@ -75,21 +76,11 @@ class LinkServiceIntegrationJPATest extends IntegrationTestBase {
         chatRepository.save(new Chat(102L));
         linkService.addLink(102L, "https://github.com/todelete", Set.of());
         linkService.removeLink(102L, "https://github.com/todelete");
-        assertThat(linkService.getLinks(102L, null)).isEmpty();
-    }
-
-    @Test
-    void filterByTag() {
-        chatRepository.save(new Chat(103L));
-        linkService.addLink(103L, "https://github.com/work", Set.of("work"));
-        linkService.addLink(103L, "https://github.com/personal", Set.of("home"));
-        List<LinkResponse> workLinks = linkService.getLinks(103L, "work");
-        assertThat(workLinks).hasSize(1);
-        assertThat(workLinks.get(0).url()).contains("work");
+        assertThat(linkService.getLinks(102L)).isEmpty();
     }
 
     @Test
     void getLinksForNonExistentChatThrows() {
-        assertThatThrownBy(() -> linkService.getLinks(999L, null)).isInstanceOf(ChatNotFoundException.class);
+        assertThatThrownBy(() -> linkService.getLinks(999L)).isInstanceOf(ChatNotFoundException.class);
     }
 }

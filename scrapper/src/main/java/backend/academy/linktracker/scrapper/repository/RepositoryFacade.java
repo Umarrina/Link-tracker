@@ -6,6 +6,7 @@ import backend.academy.linktracker.scrapper.model.Subscription;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -51,8 +52,8 @@ public class RepositoryFacade {
         return linkRepository.findByUrl(url);
     }
 
-    public Collection<Link> findAllLinks() {
-        return linkRepository.findAll();
+    public Collection<Link> findAllLinks(Pageable pageable) {
+        return linkRepository.findAll(pageable);
     }
 
     public boolean existsByUrl(String url) {

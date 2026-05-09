@@ -1,18 +1,23 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
 import backend.academy.linktracker.scrapper.client.BotClient;
+import backend.academy.linktracker.scrapper.client.LinkChecker;
 import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
+import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -37,32 +42,45 @@ public class LinkUpdaterScheduler {
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
     public void update() {
+        int pageSize = 100;
+        int pageNumber = 0;
+        boolean hasNext = true;
         log.info("Starting link update check");
-        Collection<Link> allLinks = linkService.getAllLinks();
 
-        for (Link link : allLinks) {
-            try {
-                OffsetDateTime lastUpdated = fetchLastUpdated(link.getUrl());
-                log.info(
-                        "Link {}: current stored date = {}, new date from API = {}",
-                        link.getUrl(),
-                        link.getLastUpdated(),
-                        lastUpdated);
-                if (lastUpdated != null
-                        && link.getLastUpdated() != null
-                        && lastUpdated.isAfter(link.getLastUpdated())) {
-                    notifySubscribers(link);
-                    link.setLastUpdated(lastUpdated);
-                    linkService.updateLink(link);
-                }
-            } catch (Exception e) {
-                log.error("Failed to check link: {}", link.getUrl(), e);
+
+        while (hasNext) {
+            Pageable pageable =
+                PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
+            Collection<Link> linksPage = linkService.getAllLinks(pageable);
+            if (linksPage.isEmpty()) {
+                break;
             }
+            for (Link link : linksPage) {
+                try {
+                    Timestamp lastUpdated = fetchLastUpdated(link.getUrl());
+                    if (lastUpdated != null && lastUpdated.after(link.getLastUpdated())) {
+                        notifySubscribers(link);
+                        link.setLastUpdated(lastUpdated);
+                        linkService.updateLastUpdated(link);
+                    }
+                } catch (Exception e) {
+                    log.error("Failed to check link: {}", link.getUrl(), e);
+                }
+            }
+            pageNumber++;
+            hasNext = linksPage.size() == pageSize;
         }
+
     }
 
-    private OffsetDateTime fetchLastUpdated(String url) {
-        return linkCheckerWrapper.fetchLastUpdated(url);
+    private Timestamp fetchLastUpdated(String url) {
+        for (LinkChecker checker : linkCheckerWrapper.getAll()) {
+            if (checker.supports(url)) {
+                return checker.fetchLastUpdated(url);
+            }
+        }
+        return null;
+
     }
 
     private void notifySubscribers(Link link) {

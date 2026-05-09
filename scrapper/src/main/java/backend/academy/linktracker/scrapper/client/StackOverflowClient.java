@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.client;
 
 import backend.academy.linktracker.scrapper.dto.response.StackOverflowQuestionResponse;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -26,7 +27,7 @@ public class StackOverflowClient implements LinkChecker {
         this.restClient = RestClient.builder().baseUrl(properties.getBaseUrl()).build();
     }
 
-    public OffsetDateTime fetchLastUpdated(String url) {
+    public Timestamp fetchLastUpdated(String url) {
         Matcher matcher = soPattern.matcher(url);
         if (!matcher.matches()) {
             log.warn("StackOverflow URL does not match pattern: {}", url);
@@ -50,7 +51,7 @@ public class StackOverflowClient implements LinkChecker {
                 return null;
             }
             long timestamp = response.items().get(0).lastActivityDate();
-            return OffsetDateTime.ofInstant(Instant.ofEpochSecond(timestamp), ZoneOffset.UTC);
+            return Timestamp.from(Instant.ofEpochSecond(timestamp));
         } catch (Exception e) {
             log.error("Error fetching StackOverflow question {}", questionId, e);
             return null;

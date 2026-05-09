@@ -13,7 +13,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LinkService {
@@ -35,6 +37,7 @@ public class LinkService {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
     public LinkServiceData addLink(Long chatId, String url, Set<String> tags) {
         repositoryFacade.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
 
@@ -57,6 +60,7 @@ public class LinkService {
         return new LinkServiceData(savedLink.getId(), savedLink.getUrl(), savedLink.getLastUpdated(), tags, chatId);
     }
 
+    @Transactional
     public void removeLink(Long chatId, String url) {
         if (!repositoryFacade.existsById(chatId)) {
             throw new ChatNotFoundException(chatId);
@@ -69,8 +73,8 @@ public class LinkService {
         });
     }
 
-    public Collection<Link> getAllLinks() {
-        return repositoryFacade.findAllLinks();
+    public Collection<Link> getAllLinks(Pageable pageable) {
+        return repositoryFacade.findAllLinks(pageable);
     }
 
     public void updateLink(Link link) {
@@ -79,6 +83,6 @@ public class LinkService {
 
     @Transactional
     public void updateLastUpdated(Link link) {
-        linkRepository.save(link);
+        repositoryFacade.save(link);
     }
 }
