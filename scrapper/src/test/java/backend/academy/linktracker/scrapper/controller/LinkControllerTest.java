@@ -11,7 +11,6 @@ import backend.academy.linktracker.scrapper.service.mapper.LinkMapper;
 import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;

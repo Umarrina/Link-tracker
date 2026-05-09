@@ -7,7 +7,6 @@ import backend.academy.linktracker.scrapper.dto.response.GitHubRepositoryRespons
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.time.OffsetDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,7 +42,8 @@ class GitHubClientTest {
     @Test
     void fetchLastUpdated_shouldReturnDateWhen200() {
         // ARRANGE
-        Timestamp expected = Timestamp.from(Instant.parse("2025-03-14T12:00:00Z"));        GitHubRepositoryResponse response = mock(GitHubRepositoryResponse.class);
+        Timestamp expected = Timestamp.from(Instant.parse("2025-03-14T12:00:00Z"));
+        GitHubRepositoryResponse response = mock(GitHubRepositoryResponse.class);
         when(response.updatedAt()).thenReturn(expected);
         when(restClient.get()).thenReturn(requestUriSpec);
         when(requestUriSpec.uri("/repos/{owner}/{repo}", "owner", "repo")).thenReturn(requestUriSpec);

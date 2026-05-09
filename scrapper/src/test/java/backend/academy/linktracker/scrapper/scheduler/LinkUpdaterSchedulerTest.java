@@ -85,10 +85,7 @@ class LinkUpdaterSchedulerTest {
         when(linkChecker.supports(url)).thenReturn(true);
         when(linkChecker.fetchLastUpdated(url)).thenReturn(newDate);
 
-        List<Subscription> subs = List.of(
-            new Subscription(1L, link, Set.of()),
-            new Subscription(2L, link, Set.of())
-        );
+        List<Subscription> subs = List.of(new Subscription(1L, link, Set.of()), new Subscription(2L, link, Set.of()));
         when(repositoryFacade.findByLink(link)).thenReturn(subs);
 
         scheduler.update();

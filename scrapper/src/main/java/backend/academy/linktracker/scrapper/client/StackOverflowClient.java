@@ -4,8 +4,6 @@ import backend.academy.linktracker.scrapper.dto.response.StackOverflowQuestionRe
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;

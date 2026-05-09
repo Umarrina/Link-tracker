@@ -9,7 +9,6 @@ import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import java.sql.Timestamp;
-import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -47,10 +46,9 @@ public class LinkUpdaterScheduler {
         boolean hasNext = true;
         log.info("Starting link update check");
 
-
         while (hasNext) {
             Pageable pageable =
-                PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
+                    PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
             Collection<Link> linksPage = linkService.getAllLinks(pageable);
             if (linksPage.isEmpty()) {
                 break;
@@ -70,7 +68,6 @@ public class LinkUpdaterScheduler {
             pageNumber++;
             hasNext = linksPage.size() == pageSize;
         }
-
     }
 
     private Timestamp fetchLastUpdated(String url) {
@@ -80,7 +77,6 @@ public class LinkUpdaterScheduler {
             }
         }
         return null;
-
     }
 
     private void notifySubscribers(Link link) {

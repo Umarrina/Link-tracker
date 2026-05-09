@@ -41,28 +41,26 @@ class LinkControllerE2ETest extends IntegrationTestBase {
 
         AddLinkRequest add = new AddLinkRequest("https://github.com/e2e/repo", Set.of("e2e"), Set.of());
         mockMvc.perform(post("/links")
-                .header("Tg-Chat-Id", "200")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(add)))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.url").value("https://github.com/e2e/repo"));
+                        .header("Tg-Chat-Id", "200")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(add)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.url").value("https://github.com/e2e/repo"));
 
-        mockMvc.perform(get("/links")
-                .header("Tg-Chat-Id", "200"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.links[0].url").value("https://github.com/e2e/repo"))
-            .andExpect(jsonPath("$.links[0].tags[0]").value("e2e"));
+        mockMvc.perform(get("/links").header("Tg-Chat-Id", "200"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.links[0].url").value("https://github.com/e2e/repo"))
+                .andExpect(jsonPath("$.links[0].tags[0]").value("e2e"));
 
         RemoveLinkRequest del = new RemoveLinkRequest("https://github.com/e2e/repo");
         mockMvc.perform(delete("/links")
-                .header("Tg-Chat-Id", "200")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(del)))
-            .andExpect(status().isOk());
+                        .header("Tg-Chat-Id", "200")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(del)))
+                .andExpect(status().isOk());
 
-        mockMvc.perform(get("/links")
-                .header("Tg-Chat-Id", "200"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.links").isEmpty());
+        mockMvc.perform(get("/links").header("Tg-Chat-Id", "200"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.links").isEmpty());
     }
 }
