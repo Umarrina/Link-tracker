@@ -12,10 +12,10 @@ import java.util.Map;
 import java.util.Set;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-public class SubscriptionRepositorySQL implements SubscriptionRepository {
+public class SubscriptionRepositorySql implements SubscriptionRepository {
     private final JdbcTemplate jdbcTemplate;
 
-    public SubscriptionRepositorySQL(JdbcTemplate jdbcTemplate) {
+    public SubscriptionRepositorySql(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 

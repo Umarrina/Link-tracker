@@ -3,16 +3,16 @@ package backend.academy.linktracker.scrapper.config;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
-import backend.academy.linktracker.scrapper.repository.adapters.ChatRepositoryJPAAdapter;
-import backend.academy.linktracker.scrapper.repository.adapters.LinkRepositoryJPAAdapter;
-import backend.academy.linktracker.scrapper.repository.adapters.SubscriptionRepositoryJPAAdapter;
-import backend.academy.linktracker.scrapper.repository.jpa.ChatRepositoryJPA;
-import backend.academy.linktracker.scrapper.repository.jpa.LinkRepositoryJPA;
-import backend.academy.linktracker.scrapper.repository.jpa.LinkTagRepositoryJPA;
-import backend.academy.linktracker.scrapper.repository.jpa.SubscriptionRepositoryJPA;
-import backend.academy.linktracker.scrapper.repository.sql.ChatRepositorySQL;
-import backend.academy.linktracker.scrapper.repository.sql.LinkRepositorySQL;
-import backend.academy.linktracker.scrapper.repository.sql.SubscriptionRepositorySQL;
+import backend.academy.linktracker.scrapper.repository.adapters.ChatRepositoryJpaAdapter;
+import backend.academy.linktracker.scrapper.repository.adapters.LinkRepositoryJpaAdapter;
+import backend.academy.linktracker.scrapper.repository.adapters.SubscriptionRepositoryJpaAdapter;
+import backend.academy.linktracker.scrapper.repository.jpa.ChatRepositoryJpa;
+import backend.academy.linktracker.scrapper.repository.jpa.LinkRepositoryJpa;
+import backend.academy.linktracker.scrapper.repository.jpa.LinkTagRepositoryJpa;
+import backend.academy.linktracker.scrapper.repository.jpa.SubscriptionRepositoryJpa;
+import backend.academy.linktracker.scrapper.repository.sql.ChatRepositorySql;
+import backend.academy.linktracker.scrapper.repository.sql.LinkRepositorySql;
+import backend.academy.linktracker.scrapper.repository.sql.SubscriptionRepositorySql;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,42 +23,42 @@ public class DatabaseConfig {
 
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM", matchIfMissing = true)
-    public ChatRepository chatRepositoryORM(ChatRepositoryJPA chatRepository) {
-        return new ChatRepositoryJPAAdapter(chatRepository);
+    public ChatRepository chatRepositoryORM(ChatRepositoryJpa chatRepository) {
+        return new ChatRepositoryJpaAdapter(chatRepository);
     }
 
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM", matchIfMissing = true)
-    public LinkRepository linkRepositoryORM(LinkRepositoryJPA linkRepository) {
-        return new LinkRepositoryJPAAdapter(linkRepository);
+    public LinkRepository linkRepositoryORM(LinkRepositoryJpa linkRepository) {
+        return new LinkRepositoryJpaAdapter(linkRepository);
     }
 
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "ORM", matchIfMissing = true)
     public SubscriptionRepository subscriptionRepositoryORM(
-            SubscriptionRepositoryJPA subscriptionRepository,
-            ChatRepositoryJPA chatRepository,
-            LinkRepositoryJPA linkRepository,
-            LinkTagRepositoryJPA linkTagRepository) {
-        return new SubscriptionRepositoryJPAAdapter(
+            SubscriptionRepositoryJpa subscriptionRepository,
+            ChatRepositoryJpa chatRepository,
+            LinkRepositoryJpa linkRepository,
+            LinkTagRepositoryJpa linkTagRepository) {
+        return new SubscriptionRepositoryJpaAdapter(
                 subscriptionRepository, chatRepository, linkRepository, linkTagRepository);
     }
 
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
     public ChatRepository chatRepositorySQL(JdbcTemplate jdbcTemplate) {
-        return new ChatRepositorySQL(jdbcTemplate);
+        return new ChatRepositorySql(jdbcTemplate);
     }
 
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
     public LinkRepository linkRepositorySQL(JdbcTemplate jdbcTemplate) {
-        return new LinkRepositorySQL(jdbcTemplate);
+        return new LinkRepositorySql(jdbcTemplate);
     }
 
     @Bean
     @ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
     public SubscriptionRepository subscriptionRepositorySQL(JdbcTemplate jdbcTemplate) {
-        return new SubscriptionRepositorySQL(jdbcTemplate);
+        return new SubscriptionRepositorySql(jdbcTemplate);
     }
 }

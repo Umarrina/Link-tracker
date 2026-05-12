@@ -3,16 +3,16 @@ package backend.academy.linktracker.scrapper.repository.adapters;
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.orm.entity.ChatEntity;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.jpa.ChatRepositoryJPA;
+import backend.academy.linktracker.scrapper.repository.jpa.ChatRepositoryJpa;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-public class ChatRepositoryJPAAdapter implements ChatRepository {
+public class ChatRepositoryJpaAdapter implements ChatRepository {
 
-    private final ChatRepositoryJPA chatRepository;
+    private final ChatRepositoryJpa chatRepository;
 
-    public ChatRepositoryJPAAdapter(ChatRepositoryJPA chatRepository) {
+    public ChatRepositoryJpaAdapter(ChatRepositoryJpa chatRepository) {
         this.chatRepository = chatRepository;
     }
 

@@ -8,26 +8,26 @@ import backend.academy.linktracker.scrapper.orm.entity.LinkTag;
 import backend.academy.linktracker.scrapper.orm.entity.SubscriptionEntity;
 import backend.academy.linktracker.scrapper.orm.entity.SubscriptionId;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
-import backend.academy.linktracker.scrapper.repository.jpa.ChatRepositoryJPA;
-import backend.academy.linktracker.scrapper.repository.jpa.LinkRepositoryJPA;
-import backend.academy.linktracker.scrapper.repository.jpa.LinkTagRepositoryJPA;
-import backend.academy.linktracker.scrapper.repository.jpa.SubscriptionRepositoryJPA;
+import backend.academy.linktracker.scrapper.repository.jpa.ChatRepositoryJpa;
+import backend.academy.linktracker.scrapper.repository.jpa.LinkRepositoryJpa;
+import backend.academy.linktracker.scrapper.repository.jpa.LinkTagRepositoryJpa;
+import backend.academy.linktracker.scrapper.repository.jpa.SubscriptionRepositoryJpa;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 
-public class SubscriptionRepositoryJPAAdapter implements SubscriptionRepository {
+public class SubscriptionRepositoryJpaAdapter implements SubscriptionRepository {
 
-    private final SubscriptionRepositoryJPA subscriptionRepository;
-    private final ChatRepositoryJPA chatRepository;
-    private final LinkRepositoryJPA linkRepository;
-    private final LinkTagRepositoryJPA linkTagRepository;
+    private final SubscriptionRepositoryJpa subscriptionRepository;
+    private final ChatRepositoryJpa chatRepository;
+    private final LinkRepositoryJpa linkRepository;
+    private final LinkTagRepositoryJpa linkTagRepository;
 
-    public SubscriptionRepositoryJPAAdapter(
-            SubscriptionRepositoryJPA subscriptionRepository,
-            ChatRepositoryJPA chatRepository,
-            LinkRepositoryJPA linkRepository,
-            LinkTagRepositoryJPA linkTagRepository) {
+    public SubscriptionRepositoryJpaAdapter(
+            SubscriptionRepositoryJpa subscriptionRepository,
+            ChatRepositoryJpa chatRepository,
+            LinkRepositoryJpa linkRepository,
+            LinkTagRepositoryJpa linkTagRepository) {
         this.subscriptionRepository = subscriptionRepository;
         this.chatRepository = chatRepository;
         this.linkRepository = linkRepository;

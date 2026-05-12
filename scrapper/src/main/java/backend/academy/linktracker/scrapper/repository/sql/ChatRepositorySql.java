@@ -9,11 +9,11 @@ import java.util.Optional;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-public class ChatRepositorySQL implements ChatRepository {
+public class ChatRepositorySql implements ChatRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public ChatRepositorySQL(JdbcTemplate jdbcTemplate) {
+    public ChatRepositorySql(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 

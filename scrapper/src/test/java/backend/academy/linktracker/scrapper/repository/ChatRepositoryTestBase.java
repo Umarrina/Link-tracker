@@ -42,7 +42,7 @@ public class ChatRepositoryTestBase extends IntegrationTestBase {
 }
 
 @TestPropertySource(properties = "app.access-type=SQL")
-class ChatRepositorySQLTest extends ChatRepositoryTestBase {}
+class ChatRepositorySqlTest extends ChatRepositoryTestBase {}
 
 @TestPropertySource(properties = "app.access-type=ORM")
-class ChatRepositoryJPATest extends ChatRepositoryTestBase {}
+class ChatRepositoryJpaTest extends ChatRepositoryTestBase {}

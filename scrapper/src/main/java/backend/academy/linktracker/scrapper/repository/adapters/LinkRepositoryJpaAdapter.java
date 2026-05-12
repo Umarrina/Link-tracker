@@ -3,18 +3,18 @@ package backend.academy.linktracker.scrapper.repository.adapters;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.orm.entity.LinkEntity;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
-import backend.academy.linktracker.scrapper.repository.jpa.LinkRepositoryJPA;
+import backend.academy.linktracker.scrapper.repository.jpa.LinkRepositoryJpa;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
 
-public class LinkRepositoryJPAAdapter implements LinkRepository {
+public class LinkRepositoryJpaAdapter implements LinkRepository {
 
-    private final LinkRepositoryJPA linkRepository;
+    private final LinkRepositoryJpa linkRepository;
 
-    public LinkRepositoryJPAAdapter(LinkRepositoryJPA linkRepository) {
+    public LinkRepositoryJpaAdapter(LinkRepositoryJpa linkRepository) {
         this.linkRepository = linkRepository;
     }
 

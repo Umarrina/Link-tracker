@@ -13,11 +13,11 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.data.domain.Pageable;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-public class LinkRepositorySQL implements LinkRepository {
+public class LinkRepositorySql implements LinkRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
-    public LinkRepositorySQL(JdbcTemplate jdbcTemplate) {
+    public LinkRepositorySql(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
