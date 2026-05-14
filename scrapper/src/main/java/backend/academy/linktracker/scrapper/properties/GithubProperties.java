@@ -1,5 +1,6 @@
 package backend.academy.linktracker.scrapper.properties;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -18,4 +19,10 @@ public class GithubProperties {
 
     @NotEmpty
     private String token;
+
+    @NotBlank
+    private String baseUrl = "https://api.github.com";
+
+    @NotBlank
+    private String urlPattern = "https?://github\\.com/([^/]+)/([^/]+)/?";
 }

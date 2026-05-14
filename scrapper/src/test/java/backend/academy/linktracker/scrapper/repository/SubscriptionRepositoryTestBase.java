@@ -75,7 +75,7 @@ public abstract class SubscriptionRepositoryTestBase extends IntegrationTestBase
 }
 
 @TestPropertySource(properties = "app.access-type=SQL")
-class SubscriptionRepositorySQLTest extends SubscriptionRepositoryTestBase {}
+class SubscriptionRepositorySqlTest extends SubscriptionRepositoryTestBase {}
 
 @TestPropertySource(properties = "app.access-type=ORM")
-class SubscriptionRepositoryJPATest extends SubscriptionRepositoryTestBase {}
+class SubscriptionRepositoryJpaTest extends SubscriptionRepositoryTestBase {}

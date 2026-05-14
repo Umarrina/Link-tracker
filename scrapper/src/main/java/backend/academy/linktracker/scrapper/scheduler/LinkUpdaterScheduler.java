@@ -1,27 +1,24 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
-import backend.academy.linktracker.scrapper.SchedulerProperties;
 import backend.academy.linktracker.scrapper.client.BotClient;
-import backend.academy.linktracker.scrapper.client.LinkUpdateFetcher;
+import backend.academy.linktracker.scrapper.client.LinkChecker;
+import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
-import backend.academy.linktracker.scrapper.model.UpdateEvent;
-import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
+import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import java.sql.Timestamp;
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -29,22 +26,19 @@ import org.springframework.stereotype.Component;
 public class LinkUpdaterScheduler {
     private static final Logger log = LoggerFactory.getLogger(LinkUpdaterScheduler.class);
     private final LinkService linkService;
-    private final SubscriptionRepository subscriptionRepository;
+    private final RepositoryFacade repositoryFacade;
     private final BotClient botClient;
-    private final List<LinkUpdateFetcher> fetchers;
-    private final SchedulerProperties schedulerProperties;
+    private final LinkCheckerWrapper linkCheckerWrapper;
 
     public LinkUpdaterScheduler(
             LinkService linkService,
-            SubscriptionRepository subscriptionRepository,
+            RepositoryFacade repositoryFacade,
             BotClient botClient,
-            List<LinkUpdateFetcher> fetchers,
-            SchedulerProperties schedulerProperties) {
+            LinkCheckerWrapper linkCheckerWrapper) {
         this.linkService = linkService;
-        this.subscriptionRepository = subscriptionRepository;
+        this.repositoryFacade = repositoryFacade;
         this.botClient = botClient;
-        this.fetchers = fetchers;
-        this.schedulerProperties = schedulerProperties;
+        this.linkCheckerWrapper = linkCheckerWrapper;
     }
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
@@ -55,97 +49,50 @@ public class LinkUpdaterScheduler {
         log.info("Starting link update check");
 
         while (hasNext) {
-            Pageable pageable = PageRequest.of(pageNumber, pageSize);
-            Collection<Link> links = linkService.getAllLinks(pageable);
-            if (links.isEmpty()) {
+            Pageable pageable =
+                    PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
+            Collection<Link> linksPage = linkService.getAllLinks(pageable);
+            if (linksPage.isEmpty()) {
                 break;
             }
-            List<Link> linkList = new ArrayList<>(links);
-            int threads = schedulerProperties.getThreads();
-            ExecutorService executor = Executors.newFixedThreadPool(threads);
-            List<Future<?>> futures = new ArrayList<>();
 
-            int chunkSize = (linkList.size() + threads - 1) / threads;
-            for (int i = 0; i < threads; i++) {
-                int start = i * chunkSize;
-                int end = Math.min(start + chunkSize, linkList.size());
-                if (start >= linkList.size()) break;
-                List<Link> sublist = linkList.subList(start, end);
-                futures.add(executor.submit(() -> processBatch(sublist)));
-            }
-            executor.shutdown();
-            for (Future<?> future : futures) {
+            List<Long> linkIds = linksPage.stream().map(Link::getId).collect(Collectors.toList());
+            Map<Long, List<Subscription>> subscriptionsMap = repositoryFacade.findSubscriptionsByLinkIds(linkIds);
+
+            for (Link link : linksPage) {
                 try {
-                    future.get(5, TimeUnit.MINUTES);
+                    Timestamp lastUpdated = fetchLastUpdated(link.getUrl());
+                    if (lastUpdated != null && lastUpdated.after(link.getLastUpdated())) {
+                        List<Subscription> subs = subscriptionsMap.getOrDefault(link.getId(), Collections.emptyList());
+                        notifySubscribers(link, subs);
+                        link.setLastUpdated(lastUpdated);
+                        linkService.updateLastUpdated(link);
+                    }
                 } catch (Exception e) {
-                    log.error("Error in batch processing", e);
+                    log.error("Failed to check link: {}", link.getUrl(), e);
                 }
             }
-
             pageNumber++;
-            hasNext = links.size() == pageSize;
+            hasNext = linksPage.size() == pageSize;
         }
-        log.info("Finished batch link update check");
     }
 
-    private void processBatch(List<Link> links) {
-        for (Link link : links) {
-            try {
-                processLink(link);
-            } catch (Exception e) {
-                log.error("Failed to process link: {}", link.getUrl(), e);
+    private Timestamp fetchLastUpdated(String url) {
+        for (LinkChecker checker : linkCheckerWrapper.getAll()) {
+            if (checker.supports(url)) {
+                return checker.fetchLastUpdated(url);
             }
         }
+        return null;
     }
 
-    private void processLink(Link link) {
-        LinkUpdateFetcher fetcher = fetchers.stream()
-                .filter(f -> f.supports(link.getUrl()))
-                .findFirst()
-                .orElse(null);
-        if (fetcher == null) {
-            log.debug("No fetcher for link: {}", link.getUrl());
-            return;
+    private void notifySubscribers(Link link, List<Subscription> subscriptions) {
+        List<Long> chatIds = subscriptions.stream().map(Subscription::getChatId).collect(Collectors.toList());
+
+        if (!chatIds.isEmpty()) {
+            LinkUpdateRequest update =
+                    new LinkUpdateRequest(link.getId(), link.getUrl(), "Обнаружено обновление", chatIds);
+            botClient.sendUpdate(update);
         }
-
-        Timestamp lastChecked = link.getLastUpdated();
-        List<UpdateEvent> events = fetcher.fetchUpdates(link.getUrl(), lastChecked);
-        if (events.isEmpty()) {
-            return;
-        }
-
-        Timestamp maxDate = events.stream()
-                .map(UpdateEvent::getCreatedAt)
-                .max(Timestamp::compareTo)
-                .orElse(lastChecked);
-        link.setLastUpdated(maxDate);
-        linkService.updateLastUpdated(link);
-
-        List<Long> chatIds = subscriptionRepository.findByLink(link).stream()
-                .map(Subscription::getChatId)
-                .collect(Collectors.toList());
-        if (chatIds.isEmpty()) {
-            return;
-        }
-
-        for (UpdateEvent event : events) {
-            String description = formatDescription(event);
-            LinkUpdateRequest update = new LinkUpdateRequest(link.getId(), link.getUrl(), description, chatIds);
-            try {
-                botClient.sendUpdate(update);
-            } catch (Exception e) {
-                log.error("Failed to send update for link {} event {}", link.getUrl(), event.getTitle(), e);
-            }
-        }
-    }
-
-    private String formatDescription(UpdateEvent event) {
-        return String.format(
-                "[%s] %s%nАвтор: %s%nВремя: %s%nПревью: %s",
-                event.getType().toUpperCase(),
-                event.getTitle(),
-                event.getAuthor(),
-                event.getCreatedAt(),
-                event.getPreview());
     }
 }

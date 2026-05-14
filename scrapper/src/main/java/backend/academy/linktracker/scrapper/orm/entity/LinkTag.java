@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.orm.entity;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.JoinColumn;
@@ -17,6 +16,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class LinkTag {
+
     @EmbeddedId
     private LinkTagId id;
 
@@ -30,13 +30,13 @@ public class LinkTag {
     @JoinColumn(name = "subscription_link_id")
     private LinkEntity linkEntity;
 
-    @Column(name = "tag", insertable = false, updatable = false)
-    private String tag;
-
     public LinkTag(ChatEntity chatEntity, LinkEntity linkEntity, String tag) {
         this.chatEntity = chatEntity;
         this.linkEntity = linkEntity;
-        this.tag = tag;
         this.id = new LinkTagId(chatEntity.getId(), linkEntity.getId(), tag);
+    }
+
+    public String getTag() {
+        return id != null ? id.getTag() : null;
     }
 }

@@ -3,6 +3,9 @@ package backend.academy.linktracker.bot.client;
 import backend.academy.linktracker.bot.dto.AddLinkRequest;
 import backend.academy.linktracker.bot.dto.ListLinksResponse;
 import backend.academy.linktracker.bot.dto.RemoveLinkRequest;
+import backend.academy.linktracker.bot.exception.LinkAlreadyTrackedException;
+import backend.academy.linktracker.bot.exception.ScrapperClientException;
+import backend.academy.linktracker.bot.exception.ScrapperServerException;
 import java.util.Set;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,7 +25,11 @@ public class ScrapperClient {
                 .baseUrl(baseUrl)
                 .defaultStatusHandler(HttpStatusCode::isError, (req, res) -> {
                     log.error("Scrapper error: {} {}", res.getStatusCode(), res.getStatusText());
-                    throw new RuntimeException("Scrapper service error: " + res.getStatusCode());
+                    if (res.getStatusCode().is5xxServerError()) {
+                        throw new ScrapperServerException("Scrapper service error: " + res.getStatusCode());
+                    } else {
+                        throw new ScrapperClientException("Scrapper client error: " + res.getStatusCode());
+                    }
                 })
                 .build();
     }
@@ -35,33 +42,31 @@ public class ScrapperClient {
         restClient.delete().uri("/tg-chat/{id}", chatId).retrieve().toBodilessEntity();
     }
 
-    public ListLinksResponse getLinks(Long chatId, String tag) {
+    public ListLinksResponse getLinks(Long chatId) {
         return restClient
                 .get()
-                .uri(uriBuilder -> {
-                    var uri = uriBuilder.path("/links").queryParam("chatId", chatId);
-                    if (tag != null && !tag.isBlank()) {
-                        uri.queryParam("tag", tag);
-                    }
-                    return uri.build();
-                })
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
+                // не знаю причину, но лично у меня idea отмечает это место ошибкой и требует
+                // поменять метод на .notify()
+                // при этом запускается все без проблем, и бот работает
                 .retrieve()
                 .body(ListLinksResponse.class);
     }
 
     public void addLink(Long chatId, String url, Set<String> tags) {
-        AddLinkRequest request = new AddLinkRequest(url, tags);
+        AddLinkRequest request = new AddLinkRequest(url, tags, Set.of());
         restClient
                 .post()
-                .uri(uriBuilder ->
-                        uriBuilder.path("/links").queryParam("chatId", chatId).build())
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
                 .body(request)
                 .retrieve()
                 .onStatus(HttpStatusCode::is4xxClientError, (req, res) -> {
                     if (res.getStatusCode() == HttpStatus.CONFLICT) {
-                        throw new RuntimeException("already_tracked");
+                        throw new LinkAlreadyTrackedException("already_tracked");
                     }
-                    throw new RuntimeException("Scrapper client error: " + res.getStatusCode());
+                    throw new ScrapperClientException("Scrapper client error: " + res.getStatusCode());
                 })
                 .toBodilessEntity();
     }
@@ -70,8 +75,8 @@ public class ScrapperClient {
         RemoveLinkRequest request = new RemoveLinkRequest(url);
         restClient
                 .method(HttpMethod.DELETE)
-                .uri(uriBuilder ->
-                        uriBuilder.path("/links").queryParam("chatId", chatId).build())
+                .uri("/links")
+                .header("Tg-Chat-Id", String.valueOf(chatId))
                 .body(request)
                 .retrieve()
                 .toBodilessEntity();

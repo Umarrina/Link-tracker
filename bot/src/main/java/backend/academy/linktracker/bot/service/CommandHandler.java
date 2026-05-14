@@ -1,8 +1,10 @@
 package backend.academy.linktracker.bot.service;
 
 import backend.academy.linktracker.bot.command.model.CommandResult;
+import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
+import backend.academy.linktracker.bot.util.GetMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -16,18 +18,21 @@ public class CommandHandler {
     private final DialogProcessor dialogProcessor;
     private final MessageSender messageSender;
     private final UserStateStorage userStateStorage;
+    private final GetMessage getMessage;
 
     public CommandHandler(
             ChatRegistrationService registrationService,
             CommandDispatcher commandDispatcher,
             DialogProcessor dialogProcessor,
             MessageSender messageSender,
-            UserStateStorage userStateStorage) {
+            UserStateStorage userStateStorage,
+            GetMessage getMessage) {
         this.registrationService = registrationService;
         this.commandDispatcher = commandDispatcher;
         this.dialogProcessor = dialogProcessor;
         this.messageSender = messageSender;
         this.userStateStorage = userStateStorage;
+        this.getMessage = getMessage;
     }
 
     public void handle(Long chatId, String message) {
@@ -47,16 +52,13 @@ public class CommandHandler {
     }
 
     private CommandResult processMessage(Long chatId, String message) {
-        if ("/cancel".equals(message)) {
-            userStateStorage.setState(chatId, UserState.NONE);
-            return commandDispatcher.dispatch(message, chatId);
-        }
-
         UserState state = userStateStorage.getState(chatId);
         if (state != UserState.NONE) {
             if (message.startsWith("/") && !"/skip".equals(message)) {
-                userStateStorage.setState(chatId, UserState.NONE);
-                return commandDispatcher.dispatch(message, chatId);
+                if ("/cancel".equals(message)) {
+                    return commandDispatcher.dispatch(message, chatId);
+                }
+                return new TextCommandResult(getMessage.execute("command.dialog.in_progress"));
             }
             CommandResult result = dialogProcessor.process(chatId, message);
             if (result != null) {
@@ -64,8 +66,7 @@ public class CommandHandler {
             }
             userStateStorage.setState(chatId, UserState.NONE);
             return commandDispatcher.dispatch(message, chatId);
-        } else {
-            return commandDispatcher.dispatch(message, chatId);
         }
+        return commandDispatcher.dispatch(message, chatId);
     }
 }

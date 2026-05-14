@@ -34,4 +34,8 @@ public class SubscriptionEntity {
         this.linkEntity = linkEntity;
         this.id = new SubscriptionId(chatEntity.getId(), linkEntity.getId());
     }
+
+    public LinkEntity getLink() {
+        return linkEntity;
+    }
 }

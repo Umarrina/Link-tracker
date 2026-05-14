@@ -7,49 +7,62 @@ import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.dto.LinkResponse;
 import backend.academy.linktracker.bot.dto.ListLinksResponse;
+import backend.academy.linktracker.bot.exception.ScrapperApiException;
+import backend.academy.linktracker.bot.service.LinkMessageFormatter;
+import backend.academy.linktracker.bot.util.GetMessage;
+import java.util.List;
+import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
 @Component
 public class ListCommand extends BaseCommand {
-    private final ScrapperClient scrapperClient;
+    private static final Logger log = LoggerFactory.getLogger(ListCommand.class);
 
-    public ListCommand(MessageSource messageSource, ScrapperClient scrapperClient) {
-        super(messageSource);
+    private final ScrapperClient scrapperClient;
+    private final LinkMessageFormatter linkMessageFormatter;
+
+    public ListCommand(
+            MessageSource messageSource,
+            GetMessage getMessage,
+            ScrapperClient scrapperClient,
+            LinkMessageFormatter linkMessageFormatter) {
+        super(messageSource, getMessage);
         this.scrapperClient = scrapperClient;
+        this.linkMessageFormatter = linkMessageFormatter;
     }
 
     @Override
     public CommandResult execute(CommandContext ctx) {
         String text = ctx.text().trim();
         String tag = null;
-        if (text.length() > "/list".length()) {
-            tag = text.substring("/list".length()).trim();
-            if (tag.isEmpty()) tag = null;
-        }
-
-        ListLinksResponse response = scrapperClient.getLinks(ctx.chatId(), tag);
-        if (response.links() == null || response.links().isEmpty()) {
-            return new TextCommandResult(getMessage("command.list.empty"));
-        }
-
-        StringBuilder sb = new StringBuilder();
-        if (tag != null) {
-            sb.append(getMessage("command.list.filtered_header", tag)).append("\n");
-        } else {
-            sb.append(getMessage("command.list.header")).append("\n");
-        }
-
-        for (LinkResponse link : response.links()) {
-            if (link.tags() != null && !link.tags().isEmpty()) {
-                String tagsStr = String.join(", ", link.tags());
-                sb.append(getMessage("command.list.item_with_tags", link.url(), tagsStr))
-                        .append("\n");
-            } else {
-                sb.append(getMessage("command.list.item", link.url())).append("\n");
+        if (text.startsWith("/list ")) {
+            tag = text.substring(6).trim();
+            if (tag.isEmpty()) {
+                tag = null;
             }
         }
-        return new TextCommandResult(sb.toString());
+        final String finalTag = tag;
+
+        try {
+            ListLinksResponse response = scrapperClient.getLinks(ctx.chatId());
+            List<LinkResponse> filteredLinks = response.links();
+            if (finalTag != null) {
+                filteredLinks = filteredLinks.stream()
+                        .filter(link -> link.tags() != null && link.tags().contains(finalTag))
+                        .collect(Collectors.toList());
+            }
+            String formatted = linkMessageFormatter.formatList(filteredLinks, tag);
+            return new TextCommandResult(formatted);
+        } catch (ScrapperApiException e) {
+            log.error("Scrapper API error while getting links for chat {}", ctx.chatId(), e);
+            return new TextCommandResult(getMessage.execute("command.list.error.scrapper_unavailable"));
+        } catch (Exception e) {
+            log.error("Unexpected error while getting links for chat {}", ctx.chatId(), e);
+            return new TextCommandResult(getMessage.execute("command.list.error.generic"));
+        }
     }
 
     @Override
@@ -59,6 +72,6 @@ public class ListCommand extends BaseCommand {
 
     @Override
     public String getDescription() {
-        return getMessage("command.list.description");
+        return getMessage.execute("command.list.description");
     }
 }

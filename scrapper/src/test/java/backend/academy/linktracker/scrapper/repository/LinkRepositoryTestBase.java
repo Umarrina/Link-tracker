@@ -49,7 +49,7 @@ public class LinkRepositoryTestBase extends IntegrationTestBase {
 }
 
 @TestPropertySource(properties = "app.access-type=SQL")
-class LinkRepositorySQLTest extends LinkRepositoryTestBase {}
+class LinkRepositorySqlTest extends LinkRepositoryTestBase {}
 
 @TestPropertySource(properties = "app.access-type=ORM")
-class LinkRepositoryJPATest extends LinkRepositoryTestBase {}
+class LinkRepositoryJpaTest extends LinkRepositoryTestBase {}

@@ -54,3 +54,4 @@ build/
 
 bot/.env
 .env
+scrapper/.env

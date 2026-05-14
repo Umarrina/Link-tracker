@@ -3,7 +3,7 @@ package backend.academy.linktracker.scrapper;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.sql.ChatRepositorySQL;
+import backend.academy.linktracker.scrapper.repository.sql.ChatRepositorySql;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,6 +16,6 @@ public class AccessTypeSQLLiveTest extends IntegrationTestBase {
 
     @Test
     void shouldUseSqlAdapter() {
-        assertThat(chatRepository).isInstanceOf(ChatRepositorySQL.class);
+        assertThat(chatRepository).isInstanceOf(ChatRepositorySql.class);
     }
 }

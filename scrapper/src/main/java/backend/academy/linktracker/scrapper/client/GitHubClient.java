@@ -5,39 +5,68 @@ import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import java.sql.Timestamp;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 @Component
 public class GitHubClient implements LinkChecker {
-    private static final Pattern GITHUB_PATTERN = Pattern.compile("https?://github\\.com/([^/]+)/([^/]+)/?");
+    private Pattern githubPattern;
     private final RestClient restClient;
-    private final GithubProperties properties;
+    private GithubProperties properties;
+    private final Logger log = LoggerFactory.getLogger(GitHubClient.class);
 
     public GitHubClient(GithubProperties properties) {
-        this.properties = properties;
+        String token = properties.getToken();
+
+        if (token == null) {
+            log.error("GITHUB_TOKEN is NULL");
+        } else if (token.isBlank()) {
+            log.error("GITHUB_TOKEN is EMPTY/BLANK");
+        } else {
+            if (token.contains(" ") || token.contains("\n") || token.contains("\r")) {
+                log.warn("Token contains whitespace characters!");
+            }
+        }
+
+        if (token == null || token.isBlank()) {
+            log.error("GITHUB TOKEN IS MISSING - API calls will fail!");
+        }
+
+        this.githubPattern = Pattern.compile(properties.getUrlPattern());
         this.restClient = RestClient.builder()
-                .baseUrl("https://api.github.com")
-                .defaultHeader("Authorization", "token " + properties.getToken())
+                .baseUrl(properties.getBaseUrl())
+                .defaultHeader("Authorization", "Bearer " + token)
                 .build();
     }
 
     public Timestamp fetchLastUpdated(String url) {
-        Matcher matcher = GITHUB_PATTERN.matcher(url);
+        Matcher matcher = githubPattern.matcher(url);
         if (!matcher.matches()) {
+            log.warn("GitHub URL does not match pattern: {}", url);
             return null;
         }
         String owner = matcher.group(1);
         String repo = matcher.group(2);
-        GitHubRepositoryResponse response = restClient
-                .get()
-                .uri("/repos/{owner}/{repo}", owner, repo)
-                .retrieve()
-                .body(GitHubRepositoryResponse.class);
-        return response != null ? response.updatedAt() : null;
+        try {
+            GitHubRepositoryResponse response = restClient
+                    .get()
+                    .uri("/repos/{owner}/{repo}", owner, repo)
+                    .retrieve()
+                    .body(GitHubRepositoryResponse.class);
+            if (response == null || response.updatedAt() == null) {
+                log.warn("GitHub API returned empty response for {}/{}", owner, repo);
+                return null;
+            }
+            return response.updatedAt();
+        } catch (Exception e) {
+            log.error("Error fetching GitHub repository {}/{}", owner, repo, e);
+            return null;
+        }
     }
 
     public boolean supports(String url) {
-        return GITHUB_PATTERN.matcher(url).matches();
+        return githubPattern.matcher(url).matches();
     }
 }

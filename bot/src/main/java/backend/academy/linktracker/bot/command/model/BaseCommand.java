@@ -1,20 +1,14 @@
 package backend.academy.linktracker.bot.command.model;
 
-import java.util.Locale;
+import backend.academy.linktracker.bot.util.GetMessage;
 import org.springframework.context.MessageSource;
 
 public abstract class BaseCommand implements Command {
     protected final MessageSource messageSource;
+    protected GetMessage getMessage;
 
-    protected BaseCommand(MessageSource messageSource) {
+    protected BaseCommand(MessageSource messageSource, GetMessage getMessage) {
         this.messageSource = messageSource;
-    }
-
-    protected String getMessage(String code) {
-        return messageSource.getMessage(code, null, Locale.getDefault());
-    }
-
-    protected String getMessage(String code, Object... args) {
-        return messageSource.getMessage(code, args, Locale.getDefault());
+        this.getMessage = getMessage;
     }
 }

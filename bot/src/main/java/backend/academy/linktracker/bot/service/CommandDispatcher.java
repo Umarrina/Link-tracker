@@ -6,7 +6,6 @@ import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,19 +27,25 @@ public class CommandDispatcher {
     }
 
     public CommandResult dispatch(String commandText, Long chatId) {
-        Command command = commands.get(commandText);
-        if (command != null) {
-            MDC.put("status", "found");
-            log.info("Dispatching command: {}", commandText);
-            return command.execute(new CommandContext(chatId, commandText));
+        try {
+            String baseCommand = commandText.trim().split("\\s+")[0];
+            Command command = commands.get(baseCommand);
+            if (command != null) {
+                MDC.put("status", "found");
+                log.info("Dispatching command");
+                CommandContext ctx = new CommandContext(chatId, commandText);
+                return command.execute(ctx);
+            } else {
+                MDC.put("status", "not_found");
+                log.warn("Unknown command received");
+                String unknownMessage =
+                        messageSource.getMessage("command.unknown", null, java.util.Locale.getDefault());
+                return new TextCommandResult(unknownMessage);
+            }
+        } finally {
+            MDC.remove("status");
+            MDC.remove("command");
         }
-        MDC.put("status", "not_found");
-        log.warn("Unknown command: {}", commandText);
-        return new TextCommandResult(getMessage("command.unknown"));
-    }
-
-    private String getMessage(String code) {
-        return messageSource.getMessage(code, null, Locale.getDefault());
     }
 
     public Map<String, Command> getAllCommands() {

@@ -6,6 +6,7 @@ import backend.academy.linktracker.bot.command.model.CommandResult;
 import backend.academy.linktracker.bot.command.model.TextCommandResult;
 import backend.academy.linktracker.bot.state.UserState;
 import backend.academy.linktracker.bot.state.UserStateStorage;
+import backend.academy.linktracker.bot.util.GetMessage;
 import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Component;
 
@@ -13,15 +14,15 @@ import org.springframework.stereotype.Component;
 public class UntrackCommand extends BaseCommand {
     private final UserStateStorage userStateStorage;
 
-    public UntrackCommand(MessageSource messageSource, UserStateStorage userStateStorage) {
-        super(messageSource);
+    public UntrackCommand(MessageSource messageSource, GetMessage getMessage, UserStateStorage userStateStorage) {
+        super(messageSource, getMessage);
         this.userStateStorage = userStateStorage;
     }
 
     @Override
     public CommandResult execute(CommandContext commandContext) {
         userStateStorage.setState(commandContext.chatId(), UserState.WAITING_UNTRACK_LINK);
-        return new TextCommandResult(getMessage("command.untrack.prompt.link"));
+        return new TextCommandResult(getMessage.execute("command.untrack.prompt.link"));
     }
 
     @Override
@@ -31,6 +32,6 @@ public class UntrackCommand extends BaseCommand {
 
     @Override
     public String getDescription() {
-        return getMessage("command.untrack.description");
+        return getMessage.execute("command.untrack.description");
     }
 }

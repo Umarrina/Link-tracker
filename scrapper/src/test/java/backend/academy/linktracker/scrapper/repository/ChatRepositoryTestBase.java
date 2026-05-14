@@ -16,11 +16,11 @@ public class ChatRepositoryTestBase extends IntegrationTestBase {
     void saveAndFind() {
         Long id = 1l;
         Chat chat = chatRepository.save(new Chat(id));
-        assertThat(chat.getId()).isEqualTo(id);
+        assertThat(chat.id()).isEqualTo(id);
 
         var found = chatRepository.findById(id);
         assertThat(found).isPresent();
-        assertThat(found.get().getId()).isEqualTo(id);
+        assertThat(found.get().id()).isEqualTo(id);
     }
 
     @Test
@@ -42,7 +42,7 @@ public class ChatRepositoryTestBase extends IntegrationTestBase {
 }
 
 @TestPropertySource(properties = "app.access-type=SQL")
-class ChatRepositorySQLTest extends ChatRepositoryTestBase {}
+class ChatRepositorySqlTest extends ChatRepositoryTestBase {}
 
 @TestPropertySource(properties = "app.access-type=ORM")
-class ChatRepositoryJPATest extends ChatRepositoryTestBase {}
+class ChatRepositoryJpaTest extends ChatRepositoryTestBase {}

@@ -2,37 +2,40 @@ package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.exception.ChatNotFoundException;
 import backend.academy.linktracker.scrapper.model.Chat;
-import backend.academy.linktracker.scrapper.repository.ChatRepository;
-import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
-import jakarta.transaction.Transactional;
+import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
+import backend.academy.linktracker.scrapper.service.mapper.ChatMapper;
+import backend.academy.linktracker.scrapper.service.model.ChatServiceData;
 import java.util.Collection;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class ChatService {
-    private final ChatRepository chatRepository;
-    private final SubscriptionRepository subscriptionRepository;
 
-    public ChatService(ChatRepository chatRepository, SubscriptionRepository subscriptionRepository) {
-        this.chatRepository = chatRepository;
-        this.subscriptionRepository = subscriptionRepository;
+    private final RepositoryFacade repositoryFacade;
+    private final ChatMapper mapper;
+
+    public ChatService(RepositoryFacade repositoryFacade, ChatMapper mapper) {
+        this.repositoryFacade = repositoryFacade;
+        this.mapper = mapper;
     }
 
     @Transactional
     public void register(Long chatId) {
-        if (!chatRepository.existsById(chatId)) {
-            chatRepository.save(new Chat(chatId));
+        if (!repositoryFacade.existsById(chatId)) {
+            repositoryFacade.save(new Chat(chatId));
         }
     }
 
     @Transactional
     public void delete(Long chatId) {
-        chatRepository.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
-        chatRepository.deleteById(chatId);
-        subscriptionRepository.deleteByChatId(chatId);
+        repositoryFacade.findById(chatId).orElseThrow(() -> new ChatNotFoundException(chatId));
+        repositoryFacade.deleteById(chatId);
+        repositoryFacade.deleteByChatId(chatId);
     }
 
-    public Collection<Chat> getAllChats() {
-        return chatRepository.findAll();
+    public Collection<ChatServiceData> getAllChats() {
+        return repositoryFacade.findAllChats().stream().map(mapper::toDomain).collect(Collectors.toList());
     }
 }

@@ -53,17 +53,49 @@ class TelegramBotIntegrationTest implements WithAssertions {
     @BeforeEach
     void setUp() {
         telegramBot.removeGetUpdatesListener();
-        try {
-            Thread.sleep(100);
-        } catch (InterruptedException ignored) {
-            Thread.currentThread().interrupt();
-        }
         com.github.tomakehurst.wiremock.client.WireMock.reset();
     }
 
     @AfterEach
     void clearUpdatesListener() {
         telegramBot.removeGetUpdatesListener();
+    }
+
+    private static String initialUpdateBody() {
+        return """
+                {
+                  "ok": true,
+                  "result": [
+                    {
+                      "update_id": REMOVED,
+                      "message": {
+                        "message_id": 1,
+                        "from": {
+                          "id": 987654321,
+                          "is_bot": false,
+                          "first_name": "Test",
+                          "username": "testuser"
+                        },
+                        "chat": {
+                          "id": 987654321,
+                          "type": "private"
+                        },
+                        "date": REMOVED7890,
+                        "text": "Hello Bot"
+                      }
+                    }
+                  ]
+                }
+                """;
+    }
+
+    private static String emptyUpdateBody() {
+        return """
+                {
+                  "ok": true,
+                  "result": []
+                }
+                """;
     }
 
     @Test
@@ -93,31 +125,7 @@ class TelegramBotIntegrationTest implements WithAssertions {
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                        .withBody("""
-                    {
-                      "ok": true,
-                      "result": [
-                        {
-                          "update_id": REMOVED,
-                          "message": {
-                            "message_id": 1,
-                            "from": {
-                              "id": 987654321,
-                              "is_bot": false,
-                              "first_name": "Test",
-                              "username": "testuser"
-                            },
-                            "chatEntity": {
-                              "id": 987654321,
-                              "type": "private"
-                            },
-                            "date": REMOVED7890,
-                            "text": "Hello Bot"
-                          }
-                        }
-                      ]
-                    }
-                    """))
+                        .withBody(initialUpdateBody()))
                 .willSetStateTo("Updates Received"));
 
         stubFor(post(urlMatching("/bot[^/]+/getUpdates"))
@@ -126,12 +134,7 @@ class TelegramBotIntegrationTest implements WithAssertions {
                 .willReturn(aResponse()
                         .withStatus(200)
                         .withHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                        .withBody("""
-                    {
-                      "ok": true,
-                      "result": []
-                    }
-                    """)));
+                        .withBody(emptyUpdateBody())));
 
         List<Update> receivedUpdates = new CopyOnWriteArrayList<>();
         CountDownLatch latch = new CountDownLatch(1);
@@ -143,7 +146,6 @@ class TelegramBotIntegrationTest implements WithAssertions {
         });
 
         boolean received = latch.await(10, TimeUnit.SECONDS);
-
         assertTrue(received);
         assertThat(receivedUpdates)
                 .hasSize(1)
