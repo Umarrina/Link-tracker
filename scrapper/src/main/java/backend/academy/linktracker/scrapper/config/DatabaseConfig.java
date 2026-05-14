@@ -2,6 +2,7 @@ package backend.academy.linktracker.scrapper.config;
 
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.LinkRepository;
+import backend.academy.linktracker.scrapper.repository.LinkTagRepository;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.repository.adapters.ChatRepositoryJpaAdapter;
 import backend.academy.linktracker.scrapper.repository.adapters.LinkRepositoryJpaAdapter;
@@ -12,6 +13,7 @@ import backend.academy.linktracker.scrapper.repository.jpa.LinkTagRepositoryJpa;
 import backend.academy.linktracker.scrapper.repository.jpa.SubscriptionRepositoryJpa;
 import backend.academy.linktracker.scrapper.repository.sql.ChatRepositorySql;
 import backend.academy.linktracker.scrapper.repository.sql.LinkRepositorySql;
+import backend.academy.linktracker.scrapper.repository.sql.LinkTagRepositorySql;
 import backend.academy.linktracker.scrapper.repository.sql.SubscriptionRepositorySql;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
@@ -60,5 +62,11 @@ public class DatabaseConfig {
     @ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
     public SubscriptionRepository subscriptionRepositorySQL(JdbcTemplate jdbcTemplate) {
         return new SubscriptionRepositorySql(jdbcTemplate);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "app.access-type", havingValue = "SQL")
+    public LinkTagRepository linkTagRepositorySQL(JdbcTemplate jdbcTemplate) {
+        return new LinkTagRepositorySql(jdbcTemplate);
     }
 }

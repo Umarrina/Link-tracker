@@ -10,7 +10,9 @@ import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import java.sql.Timestamp;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,11 +55,16 @@ public class LinkUpdaterScheduler {
             if (linksPage.isEmpty()) {
                 break;
             }
+
+            List<Long> linkIds = linksPage.stream().map(Link::getId).collect(Collectors.toList());
+            Map<Long, List<Subscription>> subscriptionsMap = repositoryFacade.findSubscriptionsByLinkIds(linkIds);
+
             for (Link link : linksPage) {
                 try {
                     Timestamp lastUpdated = fetchLastUpdated(link.getUrl());
                     if (lastUpdated != null && lastUpdated.after(link.getLastUpdated())) {
-                        notifySubscribers(link);
+                        List<Subscription> subs = subscriptionsMap.getOrDefault(link.getId(), Collections.emptyList());
+                        notifySubscribers(link, subs);
                         link.setLastUpdated(lastUpdated);
                         linkService.updateLastUpdated(link);
                     }
@@ -79,10 +86,8 @@ public class LinkUpdaterScheduler {
         return null;
     }
 
-    private void notifySubscribers(Link link) {
-        List<Long> chatIds = repositoryFacade.findByLink(link).stream()
-                .map(Subscription::getChatId)
-                .collect(Collectors.toList());
+    private void notifySubscribers(Link link, List<Subscription> subscriptions) {
+        List<Long> chatIds = subscriptions.stream().map(Subscription::getChatId).collect(Collectors.toList());
 
         if (!chatIds.isEmpty()) {
             LinkUpdateRequest update =

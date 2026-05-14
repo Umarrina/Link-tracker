@@ -4,10 +4,11 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 public interface SubscriptionRepository {
 
-    void save(Subscription subscription);
+    Subscription save(Subscription subscription);
 
     void delete(Long chatId, String url);
 
@@ -18,4 +19,6 @@ public interface SubscriptionRepository {
     List<Subscription> findByLink(Link link);
 
     void deleteByChatId(Long chatId);
+
+    Map<Long, List<Subscription>> findSubscriptionsByLinkIds(List<Long> linkIds);
 }

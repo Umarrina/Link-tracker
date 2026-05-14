@@ -5,6 +5,7 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
@@ -86,5 +87,9 @@ public class RepositoryFacade {
 
     public void deleteByChatId(Long chatId) {
         subscriptionRepository.deleteByChatId(chatId);
+    }
+
+    public Map<Long, List<Subscription>> findSubscriptionsByLinkIds(List<Long> linkIds) {
+        return subscriptionRepository.findSubscriptionsByLinkIds(linkIds);
     }
 }

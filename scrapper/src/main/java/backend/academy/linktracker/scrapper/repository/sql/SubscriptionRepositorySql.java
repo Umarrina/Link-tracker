@@ -4,113 +4,135 @@ import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
+import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.transaction.annotation.Transactional;
 
 public class SubscriptionRepositorySql implements SubscriptionRepository {
+
     private final JdbcTemplate jdbcTemplate;
 
     public SubscriptionRepositorySql(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    @Override
-    public void save(Subscription subscription) {
-        Long chatId = subscription.getChatId();
-        Long linkId = subscription.getLink().getId();
-        jdbcTemplate.update(
-                "insert into subscriptions (chat_id, link_id) values (?, ?) on conflict do nothing", chatId, linkId);
-        jdbcTemplate.update(
-                "delete from link_tags where subscription_chat_id = ? and subscription_link_id = ?", chatId, linkId);
-        if (subscription.getTags() != null) {
-            for (String tag : subscription.getTags()) {
-                jdbcTemplate.update(
-                        "insert into link_tags (subscription_chat_id, subscription_link_id, tag) values (?, ?, ?)",
-                        chatId,
-                        linkId,
-                        tag);
-            }
-        }
+    private void saveTag(Long chatId, Long linkId, String tag) {
+        String sql = "INSERT INTO link_tags (subscription_chat_id, subscription_link_id, tag) VALUES (?, ?, ?) "
+                + "ON CONFLICT DO NOTHING";
+        jdbcTemplate.update(sql, chatId, linkId, tag);
     }
 
+    private Set<String> findTags(Long chatId, Long linkId) {
+        String sql = "SELECT tag FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?";
+        return new HashSet<>(jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("tag"), chatId, linkId));
+    }
+
+    private void deleteTagsByChatAndLink(Long chatId, Long linkId) {
+        String sql = "DELETE FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?";
+        jdbcTemplate.update(sql, chatId, linkId);
+    }
+
+    private void deleteTagsByChat(Long chatId) {
+        String sql = "DELETE FROM link_tags WHERE subscription_chat_id = ?";
+        jdbcTemplate.update(sql, chatId);
+    }
+
+    private final RowMapper<Subscription> subscriptionRowMapper = (rs, rowNum) -> {
+        Long chatId = rs.getLong("chat_id");
+        Long linkId = rs.getLong("link_id");
+        String url = rs.getString("url");
+        Timestamp lastUpdated = rs.getTimestamp("last_updated");
+        Link link = new Link(url);
+        link.setId(linkId);
+        link.setLastUpdated(lastUpdated);
+        Set<String> tags = findTags(chatId, linkId);
+        return new Subscription(chatId, link, tags);
+    };
+
     @Override
-    public void delete(Long chatId, String url) {
-        Long linkId = jdbcTemplate.queryForObject("SELECT id FROM links WHERE url = ?", Long.class, url);
-        jdbcTemplate.update("DELETE FROM subscriptions WHERE chat_id = ? AND link_id = ?", chatId, linkId);
-        jdbcTemplate.update(
-                "DELETE FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?", chatId, linkId);
+    @Transactional
+    public Subscription save(Subscription subscription) {
+        Long chatId = subscription.getChatId();
+        Link link = subscription.getLink();
+
+        String linkSql = "INSERT INTO links (id, url, last_updated) VALUES (?, ?, ?) "
+                + "ON CONFLICT (url) DO UPDATE SET last_updated = EXCLUDED.last_updated RETURNING id";
+        Long linkId =
+                jdbcTemplate.queryForObject(linkSql, Long.class, link.getId(), link.getUrl(), link.getLastUpdated());
+        if (linkId == null) {
+            linkId = jdbcTemplate.queryForObject("SELECT id FROM links WHERE url = ?", Long.class, link.getUrl());
+        }
+
+        String subSql = "INSERT INTO subscriptions (chat_id, link_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
+        jdbcTemplate.update(subSql, chatId, linkId);
+
+        deleteTagsByChatAndLink(chatId, linkId);
+        if (subscription.getTags() != null) {
+            for (String tag : subscription.getTags()) {
+                saveTag(chatId, linkId, tag);
+            }
+        }
+        return subscription;
     }
 
     @Override
     public List<Subscription> findByChatId(Long chatId) {
-        List<Subscription> subscriptions = new ArrayList<>();
-        List<Long> linkIds =
-                jdbcTemplate.queryForList("SELECT link_id FROM subscriptions WHERE chat_id = ?", Long.class, chatId);
-        for (Long linkId : linkIds) {
-            subscriptions.add(buildSubscription(chatId, linkId));
-        }
-        return subscriptions;
+        String sql = "SELECT s.chat_id, s.link_id, l.url, l.last_updated "
+                + "FROM subscriptions s JOIN links l ON s.link_id = l.id WHERE s.chat_id = ?";
+        return jdbcTemplate.query(sql, subscriptionRowMapper, chatId);
     }
 
     @Override
-    public Collection<Subscription> findAll() {
-        List<Subscription> subscriptions = new ArrayList<>();
-        List<Map<String, Object>> rows = jdbcTemplate.queryForList("SELECT chat_id, link_id FROM subscriptions");
-        for (Map<String, Object> row : rows) {
-            Long chatId = (Long) row.get("chat_id");
-            Long linkId = (Long) row.get("link_id");
-            subscriptions.add(buildSubscription(chatId, linkId));
+    @Transactional
+    public void delete(Long chatId, String url) {
+        Long linkId = jdbcTemplate.queryForObject("SELECT id FROM links WHERE url = ?", Long.class, url);
+        if (linkId != null) {
+            deleteTagsByChatAndLink(chatId, linkId);
+            jdbcTemplate.update("DELETE FROM subscriptions WHERE chat_id = ? AND link_id = ?", chatId, linkId);
+            Integer count = jdbcTemplate.queryForObject(
+                    "SELECT COUNT(*) FROM subscriptions WHERE link_id = ?", Integer.class, linkId);
+            if (count == 0) {
+                jdbcTemplate.update("DELETE FROM links WHERE id = ?", linkId);
+            }
         }
-        return subscriptions;
     }
 
     @Override
     public List<Subscription> findByLink(Link link) {
-        List<Subscription> subscriptions = new ArrayList<>();
-        List<Long> chatIds = jdbcTemplate.queryForList(
-                "SELECT chat_id FROM subscriptions WHERE link_id = ?", Long.class, link.getId());
-        for (Long chatId : chatIds) {
-            Set<String> tags = new HashSet<>();
-            List<Map<String, Object>> tagRows = jdbcTemplate.queryForList(
-                    "SELECT tag FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?",
-                    chatId,
-                    link.getId());
-            for (Map<String, Object> tagRow : tagRows) {
-                tags.add((String) tagRow.get("tag"));
-            }
-            subscriptions.add(new Subscription(chatId, link, tags));
-        }
-        return subscriptions;
+        String sql = "SELECT s.chat_id, s.link_id, l.url, l.last_updated "
+                + "FROM subscriptions s JOIN links l ON s.link_id = l.id WHERE l.id = ?";
+        return jdbcTemplate.query(sql, subscriptionRowMapper, link.getId());
     }
 
     @Override
+    @Transactional
     public void deleteByChatId(Long chatId) {
-        jdbcTemplate.update("DELETE FROM link_tags WHERE subscription_chat_id = ?", chatId);
+        deleteTagsByChat(chatId);
         jdbcTemplate.update("DELETE FROM subscriptions WHERE chat_id = ?", chatId);
     }
 
-    private Subscription buildSubscription(Long chatId, Long linkId) {
-        Map<String, Object> linkRow =
-                jdbcTemplate.queryForMap("SELECT id, url, last_updated FROM links WHERE id = ?", linkId);
-        String url = (String) linkRow.get("url");
-        Timestamp lastUpdated = (Timestamp) linkRow.get("last_updated");
-        Link link = new Link(url);
-        link.setId(linkId);
-        link.setLastUpdated(lastUpdated);
-
-        Set<String> tags = new HashSet<>();
-        List<Map<String, Object>> tagRows = jdbcTemplate.queryForList(
-                "SELECT tag FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?",
-                chatId,
-                linkId);
-        for (Map<String, Object> row : tagRows) {
-            tags.add((String) row.get("tag"));
+    @Override
+    @SuppressFBWarnings("SQL_INJECTION_SPRING_JDBC")
+    public Map<Long, List<Subscription>> findSubscriptionsByLinkIds(List<Long> linkIds) {
+        if (linkIds == null || linkIds.isEmpty()) {
+            return Collections.emptyMap();
         }
-        return new Subscription(chatId, link, tags);
+        String placeholders = String.join(",", Collections.nCopies(linkIds.size(), "?"));
+        String sql =
+                "SELECT s.chat_id, s.link_id, l.url, l.last_updated FROM subscriptions s JOIN links l ON s.link_id = l.id WHERE s.link_id IN ("
+                        + placeholders + ")";
+        List<Subscription> subscriptions = jdbcTemplate.query(sql, linkIds.toArray(), subscriptionRowMapper);
+        return subscriptions.stream()
+                .collect(Collectors.groupingBy(s -> s.getLink().getId()));
+    }
+
+    @Override
+    public List<Subscription> findAll() {
+        String sql = "SELECT s.chat_id, s.link_id, l.url, l.last_updated "
+                + "FROM subscriptions s JOIN links l ON s.link_id = l.id";
+        return jdbcTemplate.query(sql, subscriptionRowMapper);
     }
 }

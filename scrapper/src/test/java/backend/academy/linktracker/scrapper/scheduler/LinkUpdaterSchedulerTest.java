@@ -14,8 +14,8 @@ import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import java.sql.Timestamp;
 import java.time.OffsetDateTime;
-import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -54,7 +54,7 @@ class LinkUpdaterSchedulerTest {
 
     @Test
     void update_shouldCallGetAllLinks() {
-        when(linkService.getAllLinks(any(Pageable.class))).thenReturn(Collections.emptyList());
+        when(linkService.getAllLinks(any(Pageable.class))).thenReturn(List.of());
 
         scheduler.update();
 
@@ -86,7 +86,7 @@ class LinkUpdaterSchedulerTest {
         when(linkChecker.fetchLastUpdated(url)).thenReturn(newDate);
 
         List<Subscription> subs = List.of(new Subscription(1L, link, Set.of()), new Subscription(2L, link, Set.of()));
-        when(repositoryFacade.findByLink(link)).thenReturn(subs);
+        when(repositoryFacade.findSubscriptionsByLinkIds(List.of(link.getId()))).thenReturn(Map.of(link.getId(), subs));
 
         scheduler.update();
 
@@ -110,7 +110,7 @@ class LinkUpdaterSchedulerTest {
     void update_shouldSkipIfNoCheckerSupports() {
         when(linkService.getAllLinks(any(Pageable.class))).thenReturn(List.of(link));
         when(linkCheckerWrapper.getAll()).thenReturn(List.of(linkChecker));
-        when(linkChecker.supports(url)).thenReturn(false); // ни один проверяльщик не поддерживает
+        when(linkChecker.supports(url)).thenReturn(false);
 
         scheduler.update();
 
