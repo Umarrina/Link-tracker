@@ -1,92 +1,96 @@
 package backend.academy.linktracker.scrapper.service;
 
 import backend.academy.linktracker.scrapper.client.BotClient;
-import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.UpdateEvent;
-import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
-import java.sql.Timestamp;
-import java.util.List;
-import java.util.stream.Collectors;
+import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
+import backend.academy.linktracker.scrapper.scheduler.SchedulerProperties;
 import backend.academy.linktracker.scrapper.updater.LinkUpdateFetcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.sql.Timestamp;
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 public class LinkUpdateService {
-
     private static final Logger log = LoggerFactory.getLogger(LinkUpdateService.class);
-
-    private final LinkCheckerWrapper linkCheckerWrapper;
-    private final List<LinkUpdateFetcher> updateFetchers;
+    private final LinkService linkService;
+    private final SubscriptionRepository subscriptionRepository;
     private final BotClient botClient;
-    private final RepositoryFacade repositoryFacade;
+    private final List<LinkUpdateFetcher> fetchers;
+    private final SchedulerProperties schedulerProperties;
 
-    public LinkUpdateService(LinkCheckerWrapper linkCheckerWrapper,
-                             List<LinkUpdateFetcher> updateFetchers,
+    public LinkUpdateService(LinkService linkService,
+                             SubscriptionRepository subscriptionRepository,
                              BotClient botClient,
-                             RepositoryFacade repositoryFacade) {
-        this.linkCheckerWrapper = linkCheckerWrapper;
-        this.updateFetchers = updateFetchers;
+                             List<LinkUpdateFetcher> fetchers,
+                             SchedulerProperties schedulerProperties) {
+        this.linkService = linkService;
+        this.subscriptionRepository = subscriptionRepository;
         this.botClient = botClient;
-        this.repositoryFacade = repositoryFacade;
+        this.fetchers = fetchers;
+        this.schedulerProperties = schedulerProperties;
     }
 
-    public void processLink(Link link, List<Subscription> subscriptions) {
-        if (subscriptions.isEmpty()) {
-            log.debug("No subscribers for link: {}", link.getUrl());
-            return;
+    public boolean processLink(Link link) {
+        LinkUpdateFetcher fetcher = fetchers.stream()
+            .filter(f -> f.supports(link.getUrl()))
+            .findFirst()
+            .orElse(null);
+        if (fetcher == null) {
+            log.debug("No fetcher for link: {}", link.getUrl());
+            return false;
         }
 
-        Timestamp lastUpdated = linkCheckerWrapper.fetchLastUpdated(link.getUrl());
-        if (lastUpdated != null && lastUpdated.after(link.getLastUpdated())) {
-            List<UpdateEvent> events = fetchDetailedUpdates(link.getUrl(), link.getLastUpdated());
-            if (!events.isEmpty()) {
-                notifySubscribers(link, subscriptions, events);
-                link.setLastUpdated(lastUpdated);
-                repositoryFacade.save(link);
-            } else {
-                log.info("Date changed but no detailed events for {}", link.getUrl());
-                link.setLastUpdated(lastUpdated);
-                repositoryFacade.save(link);
-            }
+        Timestamp lastChecked = link.getLastUpdated();
+        List<UpdateEvent> events = fetcher.fetchUpdates(link.getUrl(), lastChecked);
+        if (events.isEmpty()) {
+            return false;
         }
-    }
 
-    private List<UpdateEvent> fetchDetailedUpdates(String url, Timestamp since) {
-        for (LinkUpdateFetcher fetcher : updateFetchers) {
-            if (fetcher.supports(url)) {
-                try {
-                    return fetcher.fetchUpdates(url, since);
-                } catch (Exception e) {
-                    log.error("Error fetching detailed updates for {}", url, e);
-                    return List.of();
-                }
-            }
-        }
-        log.debug("No LinkUpdateFetcher supports URL: {}", url);
-        return List.of();
-    }
+        Timestamp maxDate = events.stream()
+            .map(UpdateEvent::createdAt)
+            .max(Timestamp::compareTo)
+            .orElse(lastChecked);
+        link.setLastUpdated(maxDate);
+        linkService.updateLastUpdated(link);
 
-    private void notifySubscribers(Link link, List<Subscription> subscriptions, List<UpdateEvent> events) {
-        List<Long> chatIds = subscriptions.stream()
+        List<Long> chatIds = subscriptionRepository.findByLink(link).stream()
             .map(Subscription::getChatId)
             .collect(Collectors.toList());
+        if (chatIds.isEmpty()) {
+            return false;
+        }
 
         for (UpdateEvent event : events) {
-            String message = formatUpdateMessage(event);
-            LinkUpdateRequest update = new LinkUpdateRequest(link.getId(), link.getUrl(), message, chatIds);
-            botClient.sendUpdate(update);
-            log.info("Sent update for link {} to {} chats: {}", link.getUrl(), chatIds.size(), event.type());
+            String description = formatDescription(event);
+            LinkUpdateRequest update = new LinkUpdateRequest(link.getId(), link.getUrl(), description, chatIds);
+            try {
+                botClient.sendUpdate(update);
+            } catch (Exception e) {
+                log.error("Failed to send update for link {} event {}", link.getUrl(), event.title(), e);
+            }
         }
+        return true;
     }
 
-    private String formatUpdateMessage(UpdateEvent event) {
+    private String formatDescription(UpdateEvent event) {
+        String preview = event.preview();
+        int maxLen = schedulerProperties.getPreviewMaxLength();
+        if (preview != null && preview.length() > maxLen) {
+            preview = preview.substring(0, maxLen);
+        }
         return String.format(
-            "Новое обновление!%nТип: %s%nНазвание: %s%nАвтор: %s%nВремя: %s%nПревью: %s",
-            event.type(), event.title(), event.author(), event.createdAt(), event.preview());
+            "[%s] %s%nАвтор: %s%nВремя: %s%nПревью: %s",
+            event.type().toUpperCase(),
+            event.title(),
+            event.author(),
+            event.createdAt(),
+            preview);
     }
 }

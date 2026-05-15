@@ -11,10 +11,10 @@ import org.testcontainers.containers.PostgreSQLContainer;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class IntegrationTestBase {
 
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:15")
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
+    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17")
+        .withDatabaseName("testdb")
+        .withUsername("test")
+        .withPassword("test");
 
     static {
         POSTGRES.start();
@@ -38,6 +38,7 @@ public abstract class IntegrationTestBase {
         registry.add("app.scheduler.interval", () -> "60000");
         registry.add("app.scheduler.batch-size", () -> "100");
         registry.add("app.scheduler.threads", () -> "1");
+        registry.add("app.scheduler.preview-max-length", () -> "200");
     }
 
     @BeforeEach

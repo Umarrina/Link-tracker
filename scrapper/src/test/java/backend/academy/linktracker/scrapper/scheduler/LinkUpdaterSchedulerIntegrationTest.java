@@ -26,7 +26,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.client.RestClient;
 
@@ -58,41 +57,36 @@ public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
     private LinkUpdaterScheduler scheduler;
 
     @Autowired
+    private LinkUpdateService linkUpdateService;   // <-- добавляем
+
+    @Autowired
     private List<LinkUpdateFetcher> fetchers;
 
     @Autowired
     private GitHubClient gitHubClient;
-
-    @Autowired
-    private ApplicationContext applicationContext;
 
     private BotClient botClientMock;
 
     @BeforeEach
     void setUp() throws Exception {
         botClientMock = mock(BotClient.class);
-        // Подменяем botClient в LinkUpdateService (теперь здесь)
-        LinkUpdateService linkUpdateService = applicationContext.getBean(LinkUpdateService.class);
+
         Field botClientField = LinkUpdateService.class.getDeclaredField("botClient");
         botClientField.setAccessible(true);
         botClientField.set(linkUpdateService, botClientMock);
 
-        // Подменяем RestClient в GitHubUpdateFetcher
         for (LinkUpdateFetcher fetcher : fetchers) {
             if (fetcher instanceof GitHubUpdateFetcher) {
                 Field restClientField = GitHubUpdateFetcher.class.getDeclaredField("restClient");
                 restClientField.setAccessible(true);
-                RestClient wireMockRestClient =
-                    RestClient.builder().baseUrl(wireMock.baseUrl()).build();
+                RestClient wireMockRestClient = RestClient.builder().baseUrl(wireMock.baseUrl()).build();
                 restClientField.set(fetcher, wireMockRestClient);
             }
         }
 
-        // Подменяем RestClient в GitHubClient
         Field gitHubClientRestClientField = GitHubClient.class.getDeclaredField("restClient");
         gitHubClientRestClientField.setAccessible(true);
-        RestClient wireMockRestClient =
-            RestClient.builder().baseUrl(wireMock.baseUrl()).build();
+        RestClient wireMockRestClient = RestClient.builder().baseUrl(wireMock.baseUrl()).build();
         gitHubClientRestClientField.set(gitHubClient, wireMockRestClient);
     }
 

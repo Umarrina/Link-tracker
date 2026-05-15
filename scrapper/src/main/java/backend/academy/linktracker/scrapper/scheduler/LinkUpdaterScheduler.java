@@ -1,112 +1,89 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
 import backend.academy.linktracker.scrapper.model.Link;
-import backend.academy.linktracker.scrapper.model.Subscription;
-import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import backend.academy.linktracker.scrapper.service.LinkUpdateService;
-import jakarta.annotation.PreDestroy;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-import java.util.stream.Collectors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
 @Component
 public class LinkUpdaterScheduler {
-
     private static final Logger log = LoggerFactory.getLogger(LinkUpdaterScheduler.class);
-
     private final LinkService linkService;
-    private final RepositoryFacade repositoryFacade;
     private final LinkUpdateService linkUpdateService;
     private final SchedulerProperties schedulerProperties;
-    private final ExecutorService executor;
+    private final ExecutorService executorService;
 
     public LinkUpdaterScheduler(LinkService linkService,
-                                RepositoryFacade repositoryFacade,
                                 LinkUpdateService linkUpdateService,
-                                SchedulerProperties schedulerProperties) {
+                                SchedulerProperties schedulerProperties,
+                                ExecutorService executorService) {
         this.linkService = linkService;
-        this.repositoryFacade = repositoryFacade;
         this.linkUpdateService = linkUpdateService;
         this.schedulerProperties = schedulerProperties;
-        this.executor = Executors.newFixedThreadPool(schedulerProperties.getThreads());
-    }
-
-    @PreDestroy
-    public void shutdown() {
-        executor.shutdown();
-        try {
-            if (!executor.awaitTermination(30, TimeUnit.SECONDS)) {
-                executor.shutdownNow();
-            }
-        } catch (InterruptedException e) {
-            executor.shutdownNow();
-            Thread.currentThread().interrupt();
-        }
+        this.executorService = executorService;
     }
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
     public void update() {
-        int batchSize = schedulerProperties.getBatchSize();
+        int pageSize = schedulerProperties.getBatchSize();
         int pageNumber = 0;
         boolean hasNext = true;
-
-        log.info("Starting link update check, batchSize={}, threads={}", batchSize, schedulerProperties.getThreads());
+        log.info("Starting link update check");
 
         while (hasNext) {
-            Pageable pageable = PageRequest.of(pageNumber, batchSize, Sort.by("id").ascending());
-            Collection<Link> linksPage = linkService.getAllLinks(pageable);
-            if (linksPage.isEmpty()) {
+            Pageable pageable = PageRequest.of(pageNumber, pageSize);
+            Collection<Link> links = linkService.getAllLinks(pageable);
+            if (links.isEmpty()) {
                 break;
             }
-
-            List<Long> linkIds = linksPage.stream().map(Link::getId).collect(Collectors.toList());
-            Map<Long, List<Subscription>> subscriptionsMap = repositoryFacade.findSubscriptionsByLinkIds(linkIds);
-
-            List<Future<?>> futures = new ArrayList<>();
-            List<String> failedUrls = new ArrayList<>();
-
-            for (Link link : linksPage) {
-                final List<Subscription> subs = subscriptionsMap.getOrDefault(link.getId(), List.of());
-                futures.add(executor.submit(() -> {
-                    try {
-                        linkUpdateService.processLink(link, subs);
-                    } catch (Exception e) {
-                        log.error("Failed to process link: {}", link.getUrl(), e);
-                        synchronized (failedUrls) {
-                            failedUrls.add(link.getUrl());
-                        }
-                    }
-                }));
-            }
-
-            for (Future<?> future : futures) {
-                try {
-                    future.get();
-                } catch (Exception e) {
-                    log.error("Unexpected error during parallel processing", e);
-                }
-            }
-
-            if (!failedUrls.isEmpty()) {
-                log.warn("Failed to process {} links: {}", failedUrls.size(), failedUrls);
-            }
+            List<Link> linkList = new ArrayList<>(links);
+            processBatch(linkList);
 
             pageNumber++;
-            hasNext = linksPage.size() == batchSize;
+            hasNext = links.size() == pageSize;
+        }
+        log.info("Finished batch link update check");
+    }
+
+    private void processBatch(List<Link> links) {
+        int threads = schedulerProperties.getThreads();
+        int chunkSize = (links.size() + threads - 1) / threads;
+        List<Future<?>> futures = new ArrayList<>();
+
+        for (int i = 0; i < threads; i++) {
+            int start = i * chunkSize;
+            int end = Math.min(start + chunkSize, links.size());
+            if (start >= links.size()) break;
+            List<Link> sublist = links.subList(start, end);
+            futures.add(executorService.submit(() -> {
+                for (Link link : sublist) {
+                    try {
+                        linkUpdateService.processLink(link);
+                    } catch (Exception e) {
+                        log.error("Failed to process link: {}", link.getUrl(), e);
+                    }
+                }
+            }));
+        }
+
+        for (Future<?> future : futures) {
+            try {
+                future.get(5, TimeUnit.MINUTES);
+            } catch (Exception e) {
+                log.error("Error in batch processing", e);
+            }
         }
     }
 }
