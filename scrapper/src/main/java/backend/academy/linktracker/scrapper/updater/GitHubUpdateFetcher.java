@@ -70,6 +70,7 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
         String url = String.format("/repos/%s/%s/issues?state=all&since=%s&type=issue", owner, repo, since);
         return fetchAndMap(url, "issue");
     }
+
     private List<UpdateEvent> fetchPullRequests(String owner, String repo, Timestamp since) {
         String url = String.format("/repos/%s/%s/pulls?state=all&since=%s", owner, repo, since);
         return fetchAndMap(url, "pr");

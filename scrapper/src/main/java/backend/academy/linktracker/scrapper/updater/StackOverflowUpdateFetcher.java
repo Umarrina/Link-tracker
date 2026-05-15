@@ -81,7 +81,8 @@ public class StackOverflowUpdateFetcher implements LinkUpdateFetcher {
         String url = String.format("/questions/%s/comments?site=stackoverflow&order=desc&sort=creation", questionId);
         url += "&key=" + properties.getKey() + "&access_token=" + properties.getAccessToken();
         try {
-            JsonNode root = objectMapper.readTree(restClient.get().uri(url).retrieve().body(String.class));
+            JsonNode root =
+                    objectMapper.readTree(restClient.get().uri(url).retrieve().body(String.class));
             List<UpdateEvent> events = new ArrayList<>();
             for (JsonNode item : root.get("items")) {
                 Timestamp createdAt = StackOverflowEventMapper.getTimestamp(item);

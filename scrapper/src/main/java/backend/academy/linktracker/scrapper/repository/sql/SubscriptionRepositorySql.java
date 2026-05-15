@@ -64,9 +64,9 @@ public class SubscriptionRepositorySql implements SubscriptionRepository {
         deleteTagsByChatAndLink(chatId, linkId);
         if (tags != null && !tags.isEmpty()) {
             String tagSql = "INSERT INTO link_tags (subscription_chat_id, subscription_link_id, tag) VALUES (?, ?, ?)";
-            jdbcTemplate.batchUpdate(tagSql, tags.stream()
-                .map(tag -> new Object[]{chatId, linkId, tag})
-                .collect(Collectors.toList()));
+            jdbcTemplate.batchUpdate(
+                    tagSql,
+                    tags.stream().map(tag -> new Object[] {chatId, linkId, tag}).collect(Collectors.toList()));
         }
         return subscription;
     }
