@@ -6,6 +6,7 @@ import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import backend.academy.linktracker.scrapper.updater.GitHubUpdateFetcher;
 import backend.academy.linktracker.scrapper.updater.LinkUpdateFetcher;
 import backend.academy.linktracker.scrapper.updater.StackOverflowUpdateFetcher;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -16,8 +17,13 @@ import org.springframework.context.annotation.Configuration;
 public class ScrapperConfig {
 
     @Bean
+    public ObjectMapper objectMapper() {
+        return new ObjectMapper();
+    }
+
+    @Bean
     public List<LinkUpdateFetcher> linkUpdateFetchers(
-            GithubProperties githubProps, StackoverflowProperties stackProps) {
-        return List.of(new GitHubUpdateFetcher(githubProps), new StackOverflowUpdateFetcher(stackProps));
+            GithubProperties githubProps, StackoverflowProperties stackProps, ObjectMapper objectMapper) {
+        return List.of(new GitHubUpdateFetcher(githubProps, objectMapper), new StackOverflowUpdateFetcher(stackProps));
     }
 }

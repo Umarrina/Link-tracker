@@ -2,9 +2,9 @@ package backend.academy.linktracker.scrapper.client;
 
 import backend.academy.linktracker.scrapper.dto.response.GitHubRepositoryResponse;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.sql.Timestamp;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -12,43 +12,45 @@ import org.springframework.web.client.RestClient;
 
 @Component
 public class GitHubClient implements LinkChecker {
-    private Pattern githubPattern;
+
     private final RestClient restClient;
-    private GithubProperties properties;
     private final Logger log = LoggerFactory.getLogger(GitHubClient.class);
 
     public GitHubClient(GithubProperties properties) {
         String token = properties.getToken();
-
-        if (token == null) {
-            log.error("GITHUB_TOKEN is NULL");
-        } else if (token.isBlank()) {
-            log.error("GITHUB_TOKEN is EMPTY/BLANK");
-        } else {
-            if (token.contains(" ") || token.contains("\n") || token.contains("\r")) {
-                log.warn("Token contains whitespace characters!");
-            }
-        }
-
         if (token == null || token.isBlank()) {
             log.error("GITHUB TOKEN IS MISSING - API calls will fail!");
+        } else if (token.contains(" ") || token.contains("\n") || token.contains("\r")) {
+            log.warn("Token contains whitespace characters!");
         }
-
-        this.githubPattern = Pattern.compile(properties.getUrlPattern());
         this.restClient = RestClient.builder()
                 .baseUrl(properties.getBaseUrl())
                 .defaultHeader("Authorization", "Bearer " + token)
                 .build();
     }
 
+    @Override
     public Timestamp fetchLastUpdated(String url) {
-        Matcher matcher = githubPattern.matcher(url);
-        if (!matcher.matches()) {
-            log.warn("GitHub URL does not match pattern: {}", url);
+        String owner;
+        String repo;
+        try {
+            URI uri = new URI(url);
+            if (!"github.com".equals(uri.getHost())) {
+                log.warn("Not a GitHub URL: {}", url);
+                return null;
+            }
+            String path = uri.getPath();
+            String[] parts = path.split("/");
+            if (parts.length < 3) {
+                log.warn("Invalid GitHub URL path: {}", url);
+                return null;
+            }
+            owner = parts[1];
+            repo = parts[2];
+        } catch (URISyntaxException e) {
+            log.warn("Invalid URL: {}", url, e);
             return null;
         }
-        String owner = matcher.group(1);
-        String repo = matcher.group(2);
         try {
             GitHubRepositoryResponse response = restClient
                     .get()
@@ -66,7 +68,13 @@ public class GitHubClient implements LinkChecker {
         }
     }
 
+    @Override
     public boolean supports(String url) {
-        return githubPattern.matcher(url).matches();
+        try {
+            URI uri = new URI(url);
+            return "github.com".equals(uri.getHost());
+        } catch (URISyntaxException e) {
+            return false;
+        }
     }
 }

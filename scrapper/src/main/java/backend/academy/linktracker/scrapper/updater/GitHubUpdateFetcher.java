@@ -4,42 +4,58 @@ import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClient;
 
 public class GitHubUpdateFetcher implements LinkUpdateFetcher {
-    private final Pattern githubPattern;
-    private final RestClient restClient;
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     private static final Logger log = LoggerFactory.getLogger(GitHubUpdateFetcher.class);
+    private static final int PREVIEW_MAX_LENGTH = 200;
 
-    public GitHubUpdateFetcher(GithubProperties properties) {
+    private final RestClient restClient;
+    private final ObjectMapper objectMapper;
+
+    public GitHubUpdateFetcher(GithubProperties properties, ObjectMapper objectMapper) {
         this.restClient = RestClient.builder()
-                .baseUrl("https://api.github.com")
+                .baseUrl(properties.getBaseUrl())
                 .defaultHeader("Authorization", "token " + properties.getToken())
                 .build();
-        this.githubPattern = Pattern.compile(properties.getUrlPattern());
+        this.objectMapper = objectMapper;
     }
 
     @Override
     public boolean supports(String url) {
-        return githubPattern.matcher(url).matches();
+        try {
+            URI uri = new URI(url);
+            return "github.com".equals(uri.getHost());
+        } catch (URISyntaxException e) {
+            return false;
+        }
     }
 
     @Override
     public List<UpdateEvent> fetchUpdates(String url, Timestamp since) {
-        Matcher matcher = githubPattern.matcher(url);
-        if (!matcher.matches()) return List.of();
-        String owner = matcher.group(1);
-        String repo = matcher.group(2);
+        String owner;
+        String repo;
+        try {
+            URI uri = new URI(url);
+            String path = uri.getPath();
+            String[] parts = path.split("/");
+            if (parts.length < 3) {
+                return List.of();
+            }
+            owner = parts[1];
+            repo = parts[2];
+        } catch (URISyntaxException e) {
+            return List.of();
+        }
 
         List<UpdateEvent> events = new ArrayList<>();
         events.addAll(fetchIssues(owner, repo, since));
@@ -48,12 +64,12 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
     }
 
     private List<UpdateEvent> fetchIssues(String owner, String repo, Timestamp since) {
-        String url = String.format("/repos/%s/%s/issues?state=all&since=%s", owner, repo, since.toString());
+        String url = String.format("/repos/%s/%s/issues?state=all&since=%s", owner, repo, since);
         return fetchAndMap(url, "issue");
     }
 
     private List<UpdateEvent> fetchPullRequests(String owner, String repo, Timestamp since) {
-        String url = String.format("/repos/%s/%s/pulls?state=all&since=%s", owner, repo, since.toString());
+        String url = String.format("/repos/%s/%s/pulls?state=all&since=%s", owner, repo, since);
         return fetchAndMap(url, "pr");
     }
 
@@ -73,7 +89,7 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
                 String body = item.has("body") && !item.get("body").isNull()
                         ? item.get("body").asText()
                         : "";
-                String preview = body.length() > 200 ? body.substring(0, 200) : body;
+                String preview = body.length() > PREVIEW_MAX_LENGTH ? body.substring(0, PREVIEW_MAX_LENGTH) : body;
                 events.add(new UpdateEvent(title, author, createdAt, preview, type));
             }
             return events;
