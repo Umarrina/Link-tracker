@@ -1,7 +1,6 @@
 package backend.academy.linktracker.scrapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 import backend.academy.linktracker.scrapper.dto.request.AddLinkRequest;
 import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
@@ -42,9 +41,9 @@ public class EndToEndContainersTest {
     }
 
     private static final String SCRAPPER_JAR =
-        PROJECT_ROOT.resolve("scrapper/target/scrapper-0.0.1.jar").toString();
+            PROJECT_ROOT.resolve("scrapper/target/scrapper-0.0.1.jar").toString();
     private static final String BOT_JAR =
-        PROJECT_ROOT.resolve("bot/target/bot-0.0.1.jar").toString();
+            PROJECT_ROOT.resolve("bot/target/bot-0.0.1.jar").toString();
 
     static {
         System.out.println("Scrapper JAR path: " + SCRAPPER_JAR + " exists = " + new File(SCRAPPER_JAR).exists());
@@ -59,44 +58,44 @@ public class EndToEndContainersTest {
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15")
-        .withNetwork(NETWORK)
-        .withNetworkAliases("postgres")
-        .withDatabaseName("scrapperdb")
-        .withUsername("scrapper")
-        .withPassword("scrapper");
+            .withNetwork(NETWORK)
+            .withNetworkAliases("postgres")
+            .withDatabaseName("scrapperdb")
+            .withUsername("scrapper")
+            .withPassword("scrapper");
 
     @Container
     static GenericContainer<?> scrapper = new GenericContainer<>(JAVA_IMAGE)
-        .withNetwork(NETWORK)
-        .withNetworkAliases("scrapper")
-        .withExposedPorts(8081)
-        .withCopyFileToContainer(MountableFile.forHostPath(SCRAPPER_JAR), "/app.jar")
-        .withCommand("java", "-jar", "/app.jar")
-        .withEnv("SPRING_PROFILES_ACTIVE", "test")
-        .withEnv("SPRING_DATASOURCE_URL", "jdbc:postgresql://postgres:5432/scrapperdb")
-        .withEnv("SPRING_DATASOURCE_USERNAME", "scrapper")
-        .withEnv("SPRING_DATASOURCE_PASSWORD", "scrapper")
-        .withEnv("SPRING_LIQUIBASE_ENABLED", "true")
-        .withEnv("APP_SCHEDULER_INTERVAL", "60000")
-        .withEnv("APP_SCHEDULER_BATCH_SIZE", "100")
-        .withEnv("APP_SCHEDULER_THREADS", "1")
-        .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
-        .withStartupTimeout(Duration.ofSeconds(60))        // уменьшено с 120 → 60
-        .dependsOn(postgres);
+            .withNetwork(NETWORK)
+            .withNetworkAliases("scrapper")
+            .withExposedPorts(8081)
+            .withCopyFileToContainer(MountableFile.forHostPath(SCRAPPER_JAR), "/app.jar")
+            .withCommand("java", "-jar", "/app.jar")
+            .withEnv("SPRING_PROFILES_ACTIVE", "test")
+            .withEnv("SPRING_DATASOURCE_URL", "jdbc:postgresql://postgres:5432/scrapperdb")
+            .withEnv("SPRING_DATASOURCE_USERNAME", "scrapper")
+            .withEnv("SPRING_DATASOURCE_PASSWORD", "scrapper")
+            .withEnv("SPRING_LIQUIBASE_ENABLED", "true")
+            .withEnv("APP_SCHEDULER_INTERVAL", "60000")
+            .withEnv("APP_SCHEDULER_BATCH_SIZE", "100")
+            .withEnv("APP_SCHEDULER_THREADS", "1")
+            .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
+            .withStartupTimeout(Duration.ofSeconds(120))
+            .dependsOn(postgres);
 
     @Container
     static GenericContainer<?> bot = new GenericContainer<>(JAVA_IMAGE)
-        .withNetwork(NETWORK)
-        .withNetworkAliases("bot")
-        .withExposedPorts(8080)
-        .withCopyFileToContainer(MountableFile.forHostPath(BOT_JAR), "/app.jar")
-        .withCommand("java", "-jar", "/app.jar")
-        .withEnv("SCRAPPER_BASE_URL", "http://scrapper:8081")
-        .withEnv("TELEGRAM_TOKEN", "dummy_token_for_test")
-        .withEnv("SPRING_PROFILES_ACTIVE", "test")
-        .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
-        .withStartupTimeout(Duration.ofSeconds(60))
-        .dependsOn(scrapper);
+            .withNetwork(NETWORK)
+            .withNetworkAliases("bot")
+            .withExposedPorts(8080)
+            .withCopyFileToContainer(MountableFile.forHostPath(BOT_JAR), "/app.jar")
+            .withCommand("java", "-jar", "/app.jar")
+            .withEnv("SCRAPPER_BASE_URL", "http://scrapper:8081")
+            .withEnv("TELEGRAM_TOKEN", "dummy_token_for_test")
+            .withEnv("SPRING_PROFILES_ACTIVE", "test")
+            .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
+            .withStartupTimeout(Duration.ofSeconds(120))
+            .dependsOn(scrapper);
 
     private RestTemplate restTemplate = new RestTemplate();
     private String scrapperUrl;
@@ -110,9 +109,6 @@ public class EndToEndContainersTest {
 
     @Test
     void testEndToEnd() {
-        assumeFalse("true".equals(System.getenv("CI")),
-            "End-to-end test is skipped in CI environment due to timeout limits.");
-
         Long chatId = 4242L;
         String url = "https://github.com/test/test";
 
@@ -121,18 +117,18 @@ public class EndToEndContainersTest {
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
         ResponseEntity<Void> reg =
-            restTemplate.exchange(scrapperUrl + "/tg-chat/{id}", HttpMethod.POST, entity, Void.class, chatId);
+                restTemplate.exchange(scrapperUrl + "/tg-chat/{id}", HttpMethod.POST, entity, Void.class, chatId);
         assertThat(reg.getStatusCode().is2xxSuccessful()).isTrue();
 
         AddLinkRequest request = new AddLinkRequest(url, Set.of("test"), Set.of());
         HttpEntity<AddLinkRequest> postEntity = new HttpEntity<>(request, headers);
         ResponseEntity<LinkResponse> add =
-            restTemplate.exchange(scrapperUrl + "/links", HttpMethod.POST, postEntity, LinkResponse.class);
+                restTemplate.exchange(scrapperUrl + "/links", HttpMethod.POST, postEntity, LinkResponse.class);
         assertThat(add.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(add.getBody().url()).isEqualTo(url);
 
         ResponseEntity<ListLinksResponse> list =
-            restTemplate.exchange(scrapperUrl + "/links", HttpMethod.GET, entity, ListLinksResponse.class);
+                restTemplate.exchange(scrapperUrl + "/links", HttpMethod.GET, entity, ListLinksResponse.class);
         assertThat(list.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(list.getBody().links()).hasSize(1);
     }
