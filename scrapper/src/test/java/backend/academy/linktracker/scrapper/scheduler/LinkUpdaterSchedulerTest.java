@@ -3,15 +3,11 @@ package backend.academy.linktracker.scrapper.scheduler;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import backend.academy.linktracker.scrapper.client.BotClient;
-import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
-import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
-import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
-import backend.academy.linktracker.scrapper.updater.LinkUpdateFetcher;
+import backend.academy.linktracker.scrapper.service.LinkUpdateService;
 import java.sql.Timestamp;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -37,10 +33,7 @@ class LinkUpdaterSchedulerTest {
     private RepositoryFacade repositoryFacade;
 
     @Mock
-    private BotClient botClient;
-
-    @Mock
-    private LinkCheckerWrapper linkCheckerWrapper;
+    private LinkUpdateService linkUpdateService;
 
     @Mock
     private SchedulerProperties schedulerProperties;
@@ -51,10 +44,10 @@ class LinkUpdaterSchedulerTest {
 
     @BeforeEach
     void setUp() {
-        when(schedulerProperties.getBatchSize()).thenReturn(100);
+        when(schedulerProperties.getBatchSize()).thenReturn(1);   // <-- важно!
         when(schedulerProperties.getThreads()).thenReturn(1);
-        scheduler = new LinkUpdaterScheduler(
-                linkService, repositoryFacade, botClient, linkCheckerWrapper, List.of(), schedulerProperties);
+        link.setId(1L);
+        scheduler = new LinkUpdaterScheduler(linkService, repositoryFacade, linkUpdateService, schedulerProperties);
     }
 
     @Test
@@ -65,65 +58,55 @@ class LinkUpdaterSchedulerTest {
     }
 
     @Test
-    void update_shouldNotNotifyIfNoUpdate() {
-        link.setLastUpdated(Timestamp.from(OffsetDateTime.now().minusDays(1).toInstant()));
-        when(linkService.getAllLinks(any(Pageable.class))).thenReturn(List.of(link));
-        when(linkCheckerWrapper.fetchLastUpdated(url)).thenReturn(link.getLastUpdated());
-
-        scheduler.update();
-
-        verify(botClient, never()).sendUpdate(any());
-    }
-
-    @Test
-    void update_shouldNotifyAndUpdateIfUpdated() {
-        Timestamp oldDate = Timestamp.from(OffsetDateTime.now().minusDays(2).toInstant());
+    void update_shouldProcessLinksWhenExist() {
+        Timestamp oldDate = Timestamp.from(OffsetDateTime.now().minusDays(1).toInstant());
         link.setLastUpdated(oldDate);
-        Timestamp newDate = Timestamp.from(OffsetDateTime.now().minusHours(1).toInstant());
-
         when(linkService.getAllLinks(any(Pageable.class))).thenReturn(List.of(link));
-        when(linkCheckerWrapper.fetchLastUpdated(url)).thenReturn(newDate);
-
         List<Subscription> subs = List.of(new Subscription(1L, link, Set.of()));
-        when(repositoryFacade.findSubscriptionsByLinkIds(List.of(link.getId()))).thenReturn(Map.of(link.getId(), subs));
-
-        LinkUpdateFetcher fakeFetcher = mock(LinkUpdateFetcher.class);
-        when(fakeFetcher.supports(url)).thenReturn(true);
-        UpdateEvent event = new UpdateEvent("title", "author", newDate, "preview", "issue");
-        when(fakeFetcher.fetchUpdates(eq(url), any(Timestamp.class))).thenReturn(List.of(event));
-
-        scheduler = new LinkUpdaterScheduler(
-                linkService,
-                repositoryFacade,
-                botClient,
-                linkCheckerWrapper,
-                List.of(fakeFetcher),
-                schedulerProperties);
+        when(repositoryFacade.findSubscriptionsByLinkIds(List.of(link.getId())))
+            .thenReturn(Map.of(link.getId(), subs));
 
         scheduler.update();
 
-        verify(botClient).sendUpdate(any(LinkUpdateRequest.class));
-        verify(linkService).updateLastUpdated(link);
+        verify(linkUpdateService).processLink(eq(link), eq(subs));
     }
 
     @Test
-    void update_shouldSkipIfCheckerFails() {
+    void update_shouldHandleEmptySubscriptions() {
         when(linkService.getAllLinks(any(Pageable.class))).thenReturn(List.of(link));
-        when(linkCheckerWrapper.fetchLastUpdated(url)).thenThrow(new RuntimeException("API error"));
+        when(repositoryFacade.findSubscriptionsByLinkIds(List.of(link.getId())))
+            .thenReturn(Map.of());
 
         scheduler.update();
 
-        verify(botClient, never()).sendUpdate(any());
+        verify(linkUpdateService).processLink(eq(link), eq(List.of()));
     }
 
     @Test
-    void update_shouldSkipIfNoCheckerSupports() {
+    void update_shouldContinueOnProcessLinkException() {
         when(linkService.getAllLinks(any(Pageable.class))).thenReturn(List.of(link));
-        when(linkCheckerWrapper.fetchLastUpdated(url)).thenReturn(null);
+        when(repositoryFacade.findSubscriptionsByLinkIds(List.of(link.getId())))
+            .thenReturn(Map.of());
+        doThrow(new RuntimeException("Test exception")).when(linkUpdateService).processLink(any(), any());
 
         scheduler.update();
 
-        verify(botClient, never()).sendUpdate(any());
-        verify(linkService, never()).updateLastUpdated(any());
+        verify(linkUpdateService).processLink(any(), any());
+    }
+
+    @Test
+    void update_shouldProcessMultiplePages() {
+        Link link2 = new Link("https://github.com/owner/repo2");
+        link2.setId(2L);
+        when(linkService.getAllLinks(any(Pageable.class)))
+            .thenReturn(List.of(link))       // page 0
+            .thenReturn(List.of(link2))      // page 1
+            .thenReturn(List.of());          // page 2
+        when(repositoryFacade.findSubscriptionsByLinkIds(anyList()))
+            .thenReturn(Map.of());
+
+        scheduler.update();
+
+        verify(linkUpdateService, times(2)).processLink(any(), any());
     }
 }
