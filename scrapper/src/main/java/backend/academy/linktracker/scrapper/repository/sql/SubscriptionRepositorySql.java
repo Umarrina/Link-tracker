@@ -19,12 +19,6 @@ public class SubscriptionRepositorySql implements SubscriptionRepository {
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    private void saveTag(Long chatId, Long linkId, String tag) {
-        String sql = "INSERT INTO link_tags (subscription_chat_id, subscription_link_id, tag) VALUES (?, ?, ?) "
-                + "ON CONFLICT DO NOTHING";
-        jdbcTemplate.update(sql, chatId, linkId, tag);
-    }
-
     private Set<String> findTags(Long chatId, Long linkId) {
         String sql = "SELECT tag FROM link_tags WHERE subscription_chat_id = ? AND subscription_link_id = ?";
         return new HashSet<>(jdbcTemplate.query(sql, (rs, rowNum) -> rs.getString("tag"), chatId, linkId));
@@ -57,23 +51,22 @@ public class SubscriptionRepositorySql implements SubscriptionRepository {
     public Subscription save(Subscription subscription) {
         Long chatId = subscription.getChatId();
         Link link = subscription.getLink();
+        Set<String> tags = subscription.getTags();
 
         String linkSql = "INSERT INTO links (id, url, last_updated) VALUES (?, ?, ?) "
                 + "ON CONFLICT (url) DO UPDATE SET last_updated = EXCLUDED.last_updated RETURNING id";
         Long linkId =
                 jdbcTemplate.queryForObject(linkSql, Long.class, link.getId(), link.getUrl(), link.getLastUpdated());
-        if (linkId == null) {
-            linkId = jdbcTemplate.queryForObject("SELECT id FROM links WHERE url = ?", Long.class, link.getUrl());
-        }
 
         String subSql = "INSERT INTO subscriptions (chat_id, link_id) VALUES (?, ?) ON CONFLICT DO NOTHING";
         jdbcTemplate.update(subSql, chatId, linkId);
 
         deleteTagsByChatAndLink(chatId, linkId);
-        if (subscription.getTags() != null) {
-            for (String tag : subscription.getTags()) {
-                saveTag(chatId, linkId, tag);
-            }
+        if (tags != null && !tags.isEmpty()) {
+            String tagSql = "INSERT INTO link_tags (subscription_chat_id, subscription_link_id, tag) VALUES (?, ?, ?)";
+            jdbcTemplate.batchUpdate(tagSql, tags.stream()
+                .map(tag -> new Object[]{chatId, linkId, tag})
+                .collect(Collectors.toList()));
         }
         return subscription;
     }
