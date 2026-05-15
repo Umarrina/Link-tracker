@@ -4,6 +4,7 @@ import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import backend.academy.linktracker.scrapper.scheduler.SchedulerProperties;
 import backend.academy.linktracker.scrapper.updater.mapper.StackOverflowEventMapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.Timestamp;
@@ -80,9 +81,10 @@ public class StackOverflowUpdateFetcher implements LinkUpdateFetcher {
     private List<UpdateEvent> fetchComments(String questionId, Timestamp since) {
         String url = String.format("/questions/%s/comments?site=stackoverflow&order=desc&sort=creation", questionId);
         url += "&key=" + properties.getKey() + "&access_token=" + properties.getAccessToken();
+
+        JsonNode root = null;
         try {
-            JsonNode root =
-                    objectMapper.readTree(restClient.get().uri(url).retrieve().body(String.class));
+            root = objectMapper.readTree(restClient.get().uri(url).retrieve().body(String.class));
             List<UpdateEvent> events = new ArrayList<>();
             for (JsonNode item : root.get("items")) {
                 Timestamp createdAt = StackOverflowEventMapper.getTimestamp(item);
@@ -91,8 +93,8 @@ public class StackOverflowUpdateFetcher implements LinkUpdateFetcher {
                 }
             }
             return events;
-        } catch (Exception e) {
-            return List.of();
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
         }
     }
 }
