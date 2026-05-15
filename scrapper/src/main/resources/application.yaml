@@ -35,16 +35,15 @@ app:
     url-pattern: https?://github\.com/([^/]+)/([^/]+)/?
   bot:
     base-url: ${BOT_BASE_URL:http://localhost:8080}
-  app:
-    scheduler:
-      interval: 60000
-      batch-size: 100
-      threads: 4
+  scheduler:
+    interval: 60000
+    batch-size: 100
+    threads: 4
+    preview-max-length: 200
   access:
-    access-type: ORM
+    access-type: ORM # или SQL – выбор реализации
 
   logging:
     pattern:
       console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
 
-  access-type: ORM   # или SQL – выбор реализации

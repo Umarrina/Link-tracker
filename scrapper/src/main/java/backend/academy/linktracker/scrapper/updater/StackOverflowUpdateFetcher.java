@@ -1,9 +1,8 @@
 package backend.academy.linktracker.scrapper.updater;
 
+import backend.academy.linktracker.scrapper.scheduler.SchedulerProperties;
 import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.Timestamp;
@@ -16,27 +15,33 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 public class StackOverflowUpdateFetcher implements LinkUpdateFetcher {
-    private final Pattern so_pattern;
+
+    private final Pattern soPattern;
     private final RestClient restClient;
     private final StackoverflowProperties properties;
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final ObjectMapper objectMapper;
+    private final int previewMaxLength;
 
-    public StackOverflowUpdateFetcher(StackoverflowProperties properties) {
-        this.so_pattern = Pattern.compile(properties.getUrlPattern());
+    public StackOverflowUpdateFetcher(StackoverflowProperties properties,
+                                      ObjectMapper objectMapper,
+                                      SchedulerProperties schedulerProperties) {
+        this.soPattern = Pattern.compile(properties.getUrlPattern());
         this.properties = properties;
         this.restClient = RestClient.builder()
-                .baseUrl("https://api.stackexchange.com/2.3")
-                .build();
+            .baseUrl(properties.getBaseUrl())
+            .build();
+        this.objectMapper = objectMapper;
+        this.previewMaxLength = schedulerProperties.getPreviewMaxLength();
     }
 
     @Override
     public boolean supports(String url) {
-        return so_pattern.matcher(url).matches();
+        return soPattern.matcher(url).matches();
     }
 
     @Override
     public List<UpdateEvent> fetchUpdates(String url, Timestamp since) {
-        Matcher matcher = so_pattern.matcher(url);
+        Matcher matcher = soPattern.matcher(url);
         if (!matcher.matches()) return List.of();
         String questionId = matcher.group(1);
         List<UpdateEvent> events = new ArrayList<>();
@@ -47,34 +52,32 @@ public class StackOverflowUpdateFetcher implements LinkUpdateFetcher {
 
     private List<UpdateEvent> fetchAnswers(String questionId, Timestamp since) {
         String url = String.format(
-                "/questions/%s/answers?site=stackoverflow&order=desc&sort=creation&filter=withbody", questionId);
+            "/questions/%s/answers?site=stackoverflow&order=desc&sort=creation&filter=withbody", questionId);
         url += "&key=" + properties.getKey() + "&access_token=" + properties.getAccessToken();
         try {
             String json = restClient.get().uri(url).retrieve().body(String.class);
             JsonNode root = objectMapper.readTree(json);
             JsonNode items = root.get("items");
             List<UpdateEvent> events = new ArrayList<>();
-            for (JsonNode item : items.get("items")) {
+            for (JsonNode item : items) {
                 long creationDate = item.get("creation_date").asLong();
                 Timestamp createdAt = Timestamp.from(Instant.ofEpochSecond(creationDate));
                 if (createdAt.after(since)) {
                     String body = item.has("body") ? item.get("body").asText() : "";
-                    String preview = body.length() > 200 ? body.substring(0, 200) : body;
+                    String preview = body.length() > previewMaxLength
+                        ? body.substring(0, previewMaxLength)
+                        : body;
                     events.add(new UpdateEvent(
-                            "Answer to question " + questionId,
-                            item.get("owner").get("display_name").asText(),
-                            createdAt,
-                            preview,
-                            "answer"));
+                        "Answer to question " + questionId,
+                        item.get("owner").get("display_name").asText(),
+                        createdAt,
+                        preview,
+                        "answer"));
                 }
             }
             return events;
-        } catch (RestClientResponseException e) {
+        } catch (RestClientResponseException | java.io.IOException e) {
             return List.of();
-        } catch (JsonMappingException e) {
-            throw new RuntimeException(e);
-        } catch (JsonProcessingException e) {
-            throw new RuntimeException(e);
         }
     }
 
@@ -89,13 +92,15 @@ public class StackOverflowUpdateFetcher implements LinkUpdateFetcher {
                 Timestamp createdAt = Timestamp.from(Instant.ofEpochSecond(creationDate));
                 if (createdAt.after(since)) {
                     String body = item.has("body") ? item.get("body").asText() : "";
-                    String preview = body.length() > 200 ? body.substring(0, 200) : body;
+                    String preview = body.length() > previewMaxLength
+                        ? body.substring(0, previewMaxLength)
+                        : body;
                     events.add(new UpdateEvent(
-                            "Comment on question " + questionId,
-                            item.get("owner").get("display_name").asText(),
-                            createdAt,
-                            preview,
-                            "comment"));
+                        "Comment on question " + questionId,
+                        item.get("owner").get("display_name").asText(),
+                        createdAt,
+                        preview,
+                        "comment"));
                 }
             }
             return events;

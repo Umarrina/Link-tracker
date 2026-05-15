@@ -1,6 +1,6 @@
 package backend.academy.linktracker.scrapper.config;
 
-import backend.academy.linktracker.scrapper.SchedulerProperties;
+import backend.academy.linktracker.scrapper.scheduler.SchedulerProperties;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import backend.academy.linktracker.scrapper.updater.GitHubUpdateFetcher;
@@ -23,7 +23,13 @@ public class ScrapperConfig {
 
     @Bean
     public List<LinkUpdateFetcher> linkUpdateFetchers(
-            GithubProperties githubProps, StackoverflowProperties stackProps, ObjectMapper objectMapper) {
-        return List.of(new GitHubUpdateFetcher(githubProps, objectMapper), new StackOverflowUpdateFetcher(stackProps));
+        GithubProperties githubProps,
+        StackoverflowProperties stackProps,
+        ObjectMapper objectMapper,
+        SchedulerProperties schedulerProperties) {
+        return List.of(
+            new GitHubUpdateFetcher(githubProps, objectMapper, schedulerProperties),
+            new StackOverflowUpdateFetcher(stackProps, objectMapper, schedulerProperties)
+        );
     }
 }

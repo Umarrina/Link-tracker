@@ -3,7 +3,6 @@ package backend.academy.linktracker.scrapper.scheduler;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import backend.academy.linktracker.scrapper.SchedulerProperties;
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;

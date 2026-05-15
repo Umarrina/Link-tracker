@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
-import backend.academy.linktracker.scrapper.SchedulerProperties;
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
@@ -55,16 +54,16 @@ public class LinkUpdaterScheduler {
 
     @Scheduled(fixedDelayString = "${app.scheduler.interval}")
     public void update() {
-        int pageSize = schedulerProperties.getBatchSize();
+        int batchSize = schedulerProperties.getBatchSize();
         int threads = schedulerProperties.getThreads();
         int pageNumber = 0;
         boolean hasNext = true;
 
-        log.info("Starting link update check, batchSize={}, threads={}", pageSize, threads);
+        log.info("Starting link update check, batchSize={}, threads={}", batchSize, threads);
 
         while (hasNext) {
             Pageable pageable =
-                    PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
+                    PageRequest.of(pageNumber, batchSize, Sort.by("id").ascending());
             Collection<Link> linksPage = linkService.getAllLinks(pageable);
             if (linksPage.isEmpty()) {
                 break;
@@ -104,7 +103,7 @@ public class LinkUpdaterScheduler {
             }
 
             pageNumber++;
-            hasNext = linksPage.size() == pageSize;
+            hasNext = linksPage.size() == batchSize;
         }
     }
 
