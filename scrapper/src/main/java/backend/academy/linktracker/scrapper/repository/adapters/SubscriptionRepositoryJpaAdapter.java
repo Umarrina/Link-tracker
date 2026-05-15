@@ -130,7 +130,7 @@ public class SubscriptionRepositoryJpaAdapter implements SubscriptionRepository 
         link.setId(linkEntity.getId());
         link.setLastUpdated(linkEntity.getLastUpdated());
 
-        Set<String> tags = linkTagRepositoryJpa.findByChatEntity_IdAndLinkEntity_Id(chatId, linkEntity.getId()).stream()
+        Set<String> tags = linkTagRepositoryJpa.findByChatEntityIdAndLinkEntityId(chatId, linkEntity.getId()).stream()
                 .map(lt -> lt.getId().getTag())
                 .collect(Collectors.toSet());
 

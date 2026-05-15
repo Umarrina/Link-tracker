@@ -34,7 +34,7 @@ class ChatServiceTest {
     private final Long chatId = 1L;
 
     @Test
-    void register_shouldSaveNewChat_whenChatDoesNotExist() {
+    void registerShouldSaveNewChatWhenChatDoesNotExist() {
         // ARRANGE
         when(repositoryFacade.existsById(chatId)).thenReturn(false);
 
@@ -46,7 +46,7 @@ class ChatServiceTest {
     }
 
     @Test
-    void register_shouldNotSave_whenChatAlreadyExists() {
+    void registerShouldNotSaveWhenChatAlreadyExists() {
         // ARRANGE
         when(repositoryFacade.existsById(chatId)).thenReturn(true);
 
@@ -58,7 +58,7 @@ class ChatServiceTest {
     }
 
     @Test
-    void delete_shouldThrowChatNotFoundException_whenChatNotFound() {
+    void deleteShouldThrowChatNotFoundExceptionWhenChatNotFound() {
         // ARRANGE
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.empty());
 
@@ -67,7 +67,7 @@ class ChatServiceTest {
     }
 
     @Test
-    void delete_shouldRemoveChatAndSubscriptions() {
+    void deleteShouldRemoveChatAndSubscriptions() {
         // ARRANGE
         Chat chat = new Chat(chatId);
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(chat));
@@ -81,7 +81,7 @@ class ChatServiceTest {
     }
 
     @Test
-    void getAllChats_shouldReturnAllChats() {
+    void getAllChatsShouldReturnAllChats() {
         // ARRANGE
         Chat chat = new Chat(chatId);
         ChatServiceData chatData = new ChatServiceData(chatId);

@@ -12,9 +12,9 @@ import org.testcontainers.containers.PostgreSQLContainer;
 public abstract class IntegrationTestBase {
 
     private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17")
-        .withDatabaseName("testdb")
-        .withUsername("test")
-        .withPassword("test");
+            .withDatabaseName("testdb")
+            .withUsername("test")
+            .withPassword("test");
 
     static {
         POSTGRES.start();

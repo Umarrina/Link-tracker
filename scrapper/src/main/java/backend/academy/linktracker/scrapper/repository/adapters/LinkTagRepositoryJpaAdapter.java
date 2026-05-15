@@ -25,7 +25,7 @@ public class LinkTagRepositoryJpaAdapter implements LinkTagRepository {
 
     @Override
     public Set<String> findTagsByChatIdAndLinkId(Long chatId, Long linkId) {
-        return linkTagRepository.findByChatEntity_IdAndLinkEntity_Id(chatId, linkId).stream()
+        return linkTagRepository.findByChatEntityIdAndLinkEntityId(chatId, linkId).stream()
                 .map(lt -> lt.getId().getTag())
                 .collect(Collectors.toSet());
     }

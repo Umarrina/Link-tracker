@@ -32,7 +32,7 @@ class ChatControllerIntegrationTest {
     }
 
     @Test
-    void registerChat_shouldReturn200() throws Exception {
+    void registerChatShouldReturn200() throws Exception {
         // ARRANGE
         doNothing().when(chatService).register(123L);
 
@@ -44,7 +44,7 @@ class ChatControllerIntegrationTest {
     }
 
     @Test
-    void deleteChat_shouldReturn200() throws Exception {
+    void deleteChatShouldReturn200() throws Exception {
         // ARRANGE
         doNothing().when(chatService).delete(123L);
 
@@ -56,7 +56,7 @@ class ChatControllerIntegrationTest {
     }
 
     @Test
-    void deleteChat_shouldReturn404_whenChatNotFound() throws Exception {
+    void deleteChatShouldReturn404WhenChatNotFound() throws Exception {
         // ARRANGE
         doThrow(new ChatNotFoundException(999L)).when(chatService).delete(999L);
 

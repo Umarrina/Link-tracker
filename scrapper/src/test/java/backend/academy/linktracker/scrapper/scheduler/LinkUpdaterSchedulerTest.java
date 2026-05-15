@@ -1,11 +1,19 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import backend.academy.linktracker.scrapper.service.LinkUpdateService;
 import backend.academy.linktracker.scrapper.updater.LinkUpdateFetcher;
+import java.sql.Timestamp;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -15,29 +23,25 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.data.domain.Pageable;
 
-import java.sql.Timestamp;
-import java.time.OffsetDateTime;
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
 class LinkUpdaterSchedulerTest {
 
     @Mock
     private LinkService linkService;
+
     @Mock
     private SubscriptionRepository subscriptionRepository;
+
     @Mock
     private BotClient botClient;
+
     @Mock
     private SchedulerProperties schedulerProperties;
+
     @Mock
     private LinkUpdateFetcher fetcher;
+
     @Mock
     private LinkUpdateService linkUpdateService;
 
@@ -58,7 +62,7 @@ class LinkUpdaterSchedulerTest {
     }
 
     @Test
-    void update_shouldNotNotifyIfNoUpdate() {
+    void updateShouldNotNotifyIfNoUpdate() {
         when(linkService.getAllLinks(any(Pageable.class))).thenReturn(List.of(link));
         when(linkUpdateService.processLink(any(Link.class))).thenReturn(false);
 
@@ -69,7 +73,7 @@ class LinkUpdaterSchedulerTest {
     }
 
     @Test
-    void update_shouldNotifyAndUpdateIfUpdated() {
+    void updateShouldNotifyAndUpdateIfUpdated() {
         Timestamp old = Timestamp.from(OffsetDateTime.now().minusDays(2).toInstant());
         link.setLastUpdated(old);
         Timestamp newDate = Timestamp.from(OffsetDateTime.now().minusHours(1).toInstant());
@@ -83,7 +87,7 @@ class LinkUpdaterSchedulerTest {
     }
 
     @Test
-    void update_shouldTruncatePreviewIfLongerThanMaxLength() {
+    void updateShouldTruncatePreviewIfLongerThanMaxLength() {
         String longPreview = "a".repeat(300);
         String expectedPreview = "a".repeat(200);
         Timestamp newDate = Timestamp.from(OffsetDateTime.now().minusHours(1).toInstant());
@@ -97,7 +101,7 @@ class LinkUpdaterSchedulerTest {
     }
 
     @Test
-    void update_shouldContinueOnSingleLinkFailure() {
+    void updateShouldContinueOnSingleLinkFailure() {
         Link brokenLink = new Link("https://github.com/broken/repo");
         brokenLink.setId(2L);
         when(linkService.getAllLinks(any(Pageable.class))).thenReturn(List.of(brokenLink, link));

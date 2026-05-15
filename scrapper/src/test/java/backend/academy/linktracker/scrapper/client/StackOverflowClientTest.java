@@ -37,7 +37,7 @@ class StackOverflowClientTest {
     }
 
     @Test
-    void fetchLastUpdated_shouldReturnDateWhen200() {
+    void fetchLastUpdatedShouldReturnDateWhen200() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
                 .withQueryParam("site", equalTo("stackoverflow"))
@@ -64,7 +64,7 @@ class StackOverflowClientTest {
     }
 
     @Test
-    void fetchLastUpdated_shouldReturnNullWhen404() {
+    void fetchLastUpdatedShouldReturnNullWhen404() {
         // ARRANGE
         wireMock.stubFor(
                 get(urlPathEqualTo("/questions/12345")).willReturn(aResponse().withStatus(404)));
@@ -77,7 +77,7 @@ class StackOverflowClientTest {
     }
 
     @Test
-    void fetchLastUpdated_shouldReturnNullWhenEmptyItems() {
+    void fetchLastUpdatedShouldReturnNullWhenEmptyItems() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
                 .withQueryParam("site", equalTo("stackoverflow"))
@@ -94,7 +94,7 @@ class StackOverflowClientTest {
     }
 
     @Test
-    void supports_shouldReturnTrueForValidStackOverflowUrl() {
+    void supportsShouldReturnTrueForValidStackOverflowUrl() {
         // ARRANGE
         String validUrl1 = "https://stackoverflow.com/questions/12345";
         String validUrl2 = "https://stackoverflow.com/questions/12345/";

@@ -3,19 +3,18 @@ package backend.academy.linktracker.scrapper.scheduler;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.service.LinkService;
 import backend.academy.linktracker.scrapper.service.LinkUpdateService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 @Component
 public class LinkUpdaterScheduler {
@@ -25,10 +24,11 @@ public class LinkUpdaterScheduler {
     private final SchedulerProperties schedulerProperties;
     private final ExecutorService executorService;
 
-    public LinkUpdaterScheduler(LinkService linkService,
-                                LinkUpdateService linkUpdateService,
-                                SchedulerProperties schedulerProperties,
-                                ExecutorService executorService) {
+    public LinkUpdaterScheduler(
+            LinkService linkService,
+            LinkUpdateService linkUpdateService,
+            SchedulerProperties schedulerProperties,
+            ExecutorService executorService) {
         this.linkService = linkService;
         this.linkUpdateService = linkUpdateService;
         this.schedulerProperties = schedulerProperties;

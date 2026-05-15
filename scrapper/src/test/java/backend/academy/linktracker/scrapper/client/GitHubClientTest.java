@@ -40,7 +40,7 @@ class GitHubClientTest {
     }
 
     @Test
-    void fetchLastUpdated_shouldReturnDateWhen200() {
+    void fetchLastUpdatedShouldReturnDateWhen200() {
         // ARRANGE
         Timestamp expected = Timestamp.from(Instant.parse("2025-03-14T12:00:00Z"));
         GitHubRepositoryResponse response = mock(GitHubRepositoryResponse.class);
@@ -58,7 +58,7 @@ class GitHubClientTest {
     }
 
     @Test
-    void fetchLastUpdated_shouldReturnNullWhen404() {
+    void fetchLastUpdatedShouldReturnNullWhen404() {
         // ARRANGE
         when(restClient.get()).thenReturn(requestUriSpec);
         when(requestUriSpec.uri("/repos/{owner}/{repo}", "owner", "repo")).thenReturn(requestUriSpec);
@@ -73,7 +73,7 @@ class GitHubClientTest {
     }
 
     @Test
-    void fetchLastUpdated_shouldReturnNullWhenInvalidUrl() {
+    void fetchLastUpdatedShouldReturnNullWhenInvalidUrl() {
         // ACT
         Timestamp result = gitHubClient.fetchLastUpdated("https://invalid.com/owner/repo");
 
@@ -82,7 +82,7 @@ class GitHubClientTest {
     }
 
     @Test
-    void supports_shouldReturnTrueForValidGitHubUrl() {
+    void supportsShouldReturnTrueForValidGitHubUrl() {
         // ARRANGE
         String validUrl1 = "https://github.com/owner/repo";
         String validUrl2 = "https://github.com/owner/repo/";

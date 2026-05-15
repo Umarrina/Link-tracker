@@ -1,8 +1,8 @@
 package backend.academy.linktracker.scrapper.updater;
 
-import backend.academy.linktracker.scrapper.scheduler.SchedulerProperties;
 import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
+import backend.academy.linktracker.scrapper.scheduler.SchedulerProperties;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.net.URI;
@@ -23,11 +23,12 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
     private final ObjectMapper objectMapper;
     private final int previewMaxLength;
 
-    public GitHubUpdateFetcher(GithubProperties properties, ObjectMapper objectMapper, SchedulerProperties schedulerProperties) {
+    public GitHubUpdateFetcher(
+            GithubProperties properties, ObjectMapper objectMapper, SchedulerProperties schedulerProperties) {
         this.restClient = RestClient.builder()
-            .baseUrl(properties.getBaseUrl())
-            .defaultHeader("Authorization", "token " + properties.getToken())
-            .build();
+                .baseUrl(properties.getBaseUrl())
+                .defaultHeader("Authorization", "token " + properties.getToken())
+                .build();
         this.objectMapper = objectMapper;
         this.previewMaxLength = schedulerProperties.getPreviewMaxLength();
     }
@@ -89,11 +90,9 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
                 String createdAtStr = item.get("created_at").asText();
                 Timestamp createdAt = Timestamp.from(Instant.parse(createdAtStr));
                 String body = item.has("body") && !item.get("body").isNull()
-                    ? item.get("body").asText()
-                    : "";
-                String preview = body.length() > previewMaxLength
-                    ? body.substring(0, previewMaxLength)
-                    : body;
+                        ? item.get("body").asText()
+                        : "";
+                String preview = body.length() > previewMaxLength ? body.substring(0, previewMaxLength) : body;
                 events.add(new UpdateEvent(title, author, createdAt, preview, type));
             }
             return events;

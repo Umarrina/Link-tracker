@@ -22,7 +22,7 @@ class ChatControllerTest {
     }
 
     @Test
-    void registerChat_shouldReturnOk() {
+    void registerChatShouldReturnOk() {
         // ACT
         ResponseEntity<Void> response = controller.registerChat(123L);
 
@@ -32,7 +32,7 @@ class ChatControllerTest {
     }
 
     @Test
-    void deleteChat_shouldReturnOk_whenChatExists() {
+    void deleteChatShouldReturnOkWhenChatExists() {
         // ARRANGE
         doNothing().when(chatService).delete(123L);
 
@@ -45,7 +45,7 @@ class ChatControllerTest {
     }
 
     @Test
-    void deleteChat_shouldPropagateException() {
+    void deleteChatShouldPropagateException() {
         // ARRANGE
         doThrow(new ChatNotFoundException(999L)).when(chatService).delete(999L);
 

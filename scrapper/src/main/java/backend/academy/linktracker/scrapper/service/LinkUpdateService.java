@@ -8,13 +8,12 @@ import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.scheduler.SchedulerProperties;
 import backend.academy.linktracker.scrapper.updater.LinkUpdateFetcher;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Service;
-
 import java.sql.Timestamp;
 import java.util.List;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 @Service
 public class LinkUpdateService {
@@ -25,11 +24,12 @@ public class LinkUpdateService {
     private final List<LinkUpdateFetcher> fetchers;
     private final SchedulerProperties schedulerProperties;
 
-    public LinkUpdateService(LinkService linkService,
-                             SubscriptionRepository subscriptionRepository,
-                             BotClient botClient,
-                             List<LinkUpdateFetcher> fetchers,
-                             SchedulerProperties schedulerProperties) {
+    public LinkUpdateService(
+            LinkService linkService,
+            SubscriptionRepository subscriptionRepository,
+            BotClient botClient,
+            List<LinkUpdateFetcher> fetchers,
+            SchedulerProperties schedulerProperties) {
         this.linkService = linkService;
         this.subscriptionRepository = subscriptionRepository;
         this.botClient = botClient;
@@ -39,9 +39,9 @@ public class LinkUpdateService {
 
     public boolean processLink(Link link) {
         LinkUpdateFetcher fetcher = fetchers.stream()
-            .filter(f -> f.supports(link.getUrl()))
-            .findFirst()
-            .orElse(null);
+                .filter(f -> f.supports(link.getUrl()))
+                .findFirst()
+                .orElse(null);
         if (fetcher == null) {
             log.debug("No fetcher for link: {}", link.getUrl());
             return false;
@@ -54,15 +54,15 @@ public class LinkUpdateService {
         }
 
         Timestamp maxDate = events.stream()
-            .map(UpdateEvent::createdAt)
-            .max(Timestamp::compareTo)
-            .orElse(lastChecked);
+                .map(UpdateEvent::createdAt)
+                .max(Timestamp::compareTo)
+                .orElse(lastChecked);
         link.setLastUpdated(maxDate);
         linkService.updateLastUpdated(link);
 
         List<Long> chatIds = subscriptionRepository.findByLink(link).stream()
-            .map(Subscription::getChatId)
-            .collect(Collectors.toList());
+                .map(Subscription::getChatId)
+                .collect(Collectors.toList());
         if (chatIds.isEmpty()) {
             return false;
         }
@@ -86,11 +86,7 @@ public class LinkUpdateService {
             preview = preview.substring(0, maxLen);
         }
         return String.format(
-            "[%s] %s%nАвтор: %s%nВремя: %s%nПревью: %s",
-            event.type().toUpperCase(),
-            event.title(),
-            event.author(),
-            event.createdAt(),
-            preview);
+                "[%s] %s%nАвтор: %s%nВремя: %s%nПревью: %s",
+                event.type().toUpperCase(), event.title(), event.author(), event.createdAt(), preview);
     }
 }

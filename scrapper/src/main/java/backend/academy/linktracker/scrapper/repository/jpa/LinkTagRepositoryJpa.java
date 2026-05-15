@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 public interface LinkTagRepositoryJpa extends JpaRepository<LinkTag, LinkTagId> {
 
-    List<LinkTag> findByChatEntity_IdAndLinkEntity_Id(Long chatId, Long linkId);
+    List<LinkTag> findByChatEntityIdAndLinkEntityId(Long chatId, Long linkId);
 
     @Modifying
     @Transactional

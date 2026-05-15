@@ -54,7 +54,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void getLinks_shouldThrowChatNotFoundException_whenChatNotFound() {
+    void getLinksShouldThrowChatNotFoundExceptionWhenChatNotFound() {
         // ARRANGE
         when(repositoryFacade.existsById(chatId)).thenReturn(false);
 
@@ -63,7 +63,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void getLinks_shouldReturnAllLinks_whenTagNull() {
+    void getLinksShouldReturnAllLinksWhenTagNull() {
         // ARRANGE
         when(repositoryFacade.existsById(chatId)).thenReturn(true);
         Link link1 = new Link("url1");
@@ -80,7 +80,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void addLink_shouldThrowChatNotFoundException_whenChatNotFound() {
+    void addLinkShouldThrowChatNotFoundExceptionWhenChatNotFound() {
         // ARRANGE
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.empty());
 
@@ -89,7 +89,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void addLink_shouldThrowUnsupportedLinkException_whenNoCheckerSupports() {
+    void addLinkShouldThrowUnsupportedLinkExceptionWhenNoCheckerSupports() {
         // ARRANGE
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(false);
@@ -99,7 +99,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void addLink_shouldThrowLinkAlreadyExistsException_whenAlreadyTracked() {
+    void addLinkShouldThrowLinkAlreadyExistsExceptionWhenAlreadyTracked() {
         // ARRANGE
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
@@ -110,7 +110,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void addLink_shouldCreateNewLinkAndSubscription_whenNew() {
+    void addLinkShouldCreateNewLinkAndSubscriptionWhenNew() {
         // ARRANGE
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
@@ -132,7 +132,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void removeLink_shouldThrowChatNotFoundException_whenChatNotFound() {
+    void removeLinkShouldThrowChatNotFoundExceptionWhenChatNotFound() {
         // ARRANGE
         when(repositoryFacade.existsById(chatId)).thenReturn(false);
 
@@ -141,7 +141,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void removeLink_shouldDeleteSubscriptionAndLink_whenLinkHasNoOtherSubscriptions() {
+    void removeLinkShouldDeleteSubscriptionAndLinkWhenLinkHasNoOtherSubscriptions() {
         // ARRANGE
         when(repositoryFacade.existsById(chatId)).thenReturn(true);
         Link link = new Link(url);
@@ -157,7 +157,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void removeLink_shouldDeleteSubscriptionOnly_whenLinkHasOtherSubscriptions() {
+    void removeLinkShouldDeleteSubscriptionOnlyWhenLinkHasOtherSubscriptions() {
         // ARRANGE
         when(repositoryFacade.existsById(chatId)).thenReturn(true);
         Link link = new Link(url);
@@ -173,7 +173,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void removeLink_shouldDoNothing_whenLinkNotFound() {
+    void removeLinkShouldDoNothingWhenLinkNotFound() {
         // ARRANGE
         when(repositoryFacade.existsById(chatId)).thenReturn(true);
         when(repositoryFacade.findByUrl(url)).thenReturn(Optional.empty());
@@ -187,7 +187,7 @@ class LinkServiceTest {
     }
 
     @Test
-    void getAllLinks_shouldReturnAllLinks() {
+    void getAllLinksShouldReturnAllLinks() {
         // ACT
         linkService.getAllLinks(pageable);
 
