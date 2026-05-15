@@ -29,19 +29,19 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.client.RestClient;
 
 @TestPropertySource(
-    properties = {
-        "app.scheduler.interval=86400000",
-        "app.scheduler.batch-size=10",
-        "app.github.token=fake",
-        "app.stackoverflow.key=fake",
-        "app.stackoverflow.access-token=fake"
-    })
+        properties = {
+            "app.scheduler.interval=86400000",
+            "app.scheduler.batch-size=10",
+            "app.github.token=fake",
+            "app.stackoverflow.key=fake",
+            "app.stackoverflow.access-token=fake"
+        })
 public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-        .options(wireMockConfig().dynamicPort())
-        .build();
+            .options(wireMockConfig().dynamicPort())
+            .build();
 
     @Autowired
     private ChatRepository chatRepository;
@@ -75,14 +75,15 @@ public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
                 Field restClientField = GitHubUpdateFetcher.class.getDeclaredField("restClient");
                 restClientField.setAccessible(true);
                 RestClient wireMockRestClient =
-                    RestClient.builder().baseUrl(wireMock.baseUrl()).build();
+                        RestClient.builder().baseUrl(wireMock.baseUrl()).build();
                 restClientField.set(fetcher, wireMockRestClient);
             }
         }
 
         Field gitHubClientRestClientField = GitHubClient.class.getDeclaredField("restClient");
         gitHubClientRestClientField.setAccessible(true);
-        RestClient wireMockRestClient = RestClient.builder().baseUrl(wireMock.baseUrl()).build();
+        RestClient wireMockRestClient =
+                RestClient.builder().baseUrl(wireMock.baseUrl()).build();
         gitHubClientRestClientField.set(gitHubClient, wireMockRestClient);
     }
 
@@ -98,20 +99,20 @@ public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
         linkRepository.save(link);
 
         wireMock.stubFor(WireMock.get(WireMock.urlPathEqualTo("/repos/owner/repo"))
-            .willReturn(WireMock.aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("""
+                .willReturn(WireMock.aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
                                 {
                                   "updated_at": "2025-04-11T12:00:00Z"
                                 }
                                 """)));
 
         wireMock.stubFor(WireMock.get(WireMock.urlPathMatching("/repos/owner/repo/issues.*"))
-            .willReturn(WireMock.aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("""
+                .willReturn(WireMock.aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
                                 [
                                   {
                                     "title": "Bug in code",

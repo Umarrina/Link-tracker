@@ -9,16 +9,15 @@ import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.mapper.LinkMapper;
 import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
-import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LinkService {
@@ -36,8 +35,8 @@ public class LinkService {
     public List<LinkServiceData> getLinks(Long chatId) {
         if (!repositoryFacade.existsById(chatId)) throw new ChatNotFoundException(chatId);
         return repositoryFacade.findByChatId(chatId).stream()
-            .map(mapper::toDomain)
-            .collect(Collectors.toList());
+                .map(mapper::toDomain)
+                .collect(Collectors.toList());
     }
 
     @Transactional

@@ -106,8 +106,7 @@ class LinkServiceTest {
         when(repositoryFacade.existsSubscription(chatId, url)).thenReturn(true);
 
         // ACT & ASSERT
-        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags))
-            .isInstanceOf(LinkAlreadyExistsException.class);
+        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(LinkAlreadyExistsException.class);
     }
 
     @Test

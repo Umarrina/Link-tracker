@@ -36,6 +36,8 @@ public abstract class IntegrationTestBase {
         registry.add("app.stackoverflow.key", () -> "dummy-stackoverflow-key");
         registry.add("app.stackoverflow.access-token", () -> "dummy-stackoverflow-access-token");
         registry.add("app.scheduler.interval", () -> "60000");
+        registry.add("app.scheduler.batch-size", () -> "100");
+        registry.add("app.scheduler.threads", () -> "1");
     }
 
     @BeforeEach

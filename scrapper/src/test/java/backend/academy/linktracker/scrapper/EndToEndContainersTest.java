@@ -76,6 +76,9 @@ public class EndToEndContainersTest {
             .withEnv("SPRING_DATASOURCE_USERNAME", "scrapper")
             .withEnv("SPRING_DATASOURCE_PASSWORD", "scrapper")
             .withEnv("SPRING_LIQUIBASE_ENABLED", "true")
+            .withEnv("APP_SCHEDULER_INTERVAL", "60000")
+            .withEnv("APP_SCHEDULER_BATCH_SIZE", "100")
+            .withEnv("APP_SCHEDULER_THREADS", "1")
             .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
             .withStartupTimeout(Duration.ofSeconds(120))
             .dependsOn(postgres);

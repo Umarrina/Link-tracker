@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
@@ -32,11 +31,20 @@ import org.springframework.data.domain.Pageable;
 @MockitoSettings(strictness = Strictness.LENIENT)
 class LinkUpdaterSchedulerTest {
 
-    @Mock private LinkService linkService;
-    @Mock private RepositoryFacade repositoryFacade;
-    @Mock private BotClient botClient;
-    @Mock private LinkCheckerWrapper linkCheckerWrapper;
-    @Mock private SchedulerProperties schedulerProperties;
+    @Mock
+    private LinkService linkService;
+
+    @Mock
+    private RepositoryFacade repositoryFacade;
+
+    @Mock
+    private BotClient botClient;
+
+    @Mock
+    private LinkCheckerWrapper linkCheckerWrapper;
+
+    @Mock
+    private SchedulerProperties schedulerProperties;
 
     private LinkUpdaterScheduler scheduler;
     private final String url = "https://github.com/owner/repo";
@@ -46,8 +54,8 @@ class LinkUpdaterSchedulerTest {
     void setUp() {
         when(schedulerProperties.getBatchSize()).thenReturn(100);
         when(schedulerProperties.getThreads()).thenReturn(1);
-        scheduler = new LinkUpdaterScheduler(linkService, repositoryFacade, botClient,
-            linkCheckerWrapper, List.of(), schedulerProperties);
+        scheduler = new LinkUpdaterScheduler(
+                linkService, repositoryFacade, botClient, linkCheckerWrapper, List.of(), schedulerProperties);
     }
 
     @Test
@@ -78,16 +86,20 @@ class LinkUpdaterSchedulerTest {
         when(linkCheckerWrapper.fetchLastUpdated(url)).thenReturn(newDate);
 
         List<Subscription> subs = List.of(new Subscription(1L, link, Set.of()));
-        when(repositoryFacade.findSubscriptionsByLinkIds(List.of(link.getId())))
-            .thenReturn(Map.of(link.getId(), subs));
+        when(repositoryFacade.findSubscriptionsByLinkIds(List.of(link.getId()))).thenReturn(Map.of(link.getId(), subs));
 
         LinkUpdateFetcher fakeFetcher = mock(LinkUpdateFetcher.class);
         when(fakeFetcher.supports(url)).thenReturn(true);
         UpdateEvent event = new UpdateEvent("title", "author", newDate, "preview", "issue");
         when(fakeFetcher.fetchUpdates(eq(url), any(Timestamp.class))).thenReturn(List.of(event));
 
-        scheduler = new LinkUpdaterScheduler(linkService, repositoryFacade, botClient,
-            linkCheckerWrapper, List.of(fakeFetcher), schedulerProperties);
+        scheduler = new LinkUpdaterScheduler(
+                linkService,
+                repositoryFacade,
+                botClient,
+                linkCheckerWrapper,
+                List.of(fakeFetcher),
+                schedulerProperties);
 
         scheduler.update();
 

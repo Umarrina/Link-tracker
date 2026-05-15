@@ -10,14 +10,6 @@ import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
-
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -27,6 +19,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 @Component
 public class LinkUpdaterScheduler {
@@ -40,12 +39,12 @@ public class LinkUpdaterScheduler {
     private final SchedulerProperties schedulerProperties;
 
     public LinkUpdaterScheduler(
-        LinkService linkService,
-        RepositoryFacade repositoryFacade,
-        BotClient botClient,
-        LinkCheckerWrapper linkCheckerWrapper,
-        List<LinkUpdateFetcher> updateFetchers,
-        SchedulerProperties schedulerProperties) {
+            LinkService linkService,
+            RepositoryFacade repositoryFacade,
+            BotClient botClient,
+            LinkCheckerWrapper linkCheckerWrapper,
+            List<LinkUpdateFetcher> updateFetchers,
+            SchedulerProperties schedulerProperties) {
         this.linkService = linkService;
         this.repositoryFacade = repositoryFacade;
         this.botClient = botClient;
@@ -64,15 +63,15 @@ public class LinkUpdaterScheduler {
         log.info("Starting link update check, batchSize={}, threads={}", pageSize, threads);
 
         while (hasNext) {
-            Pageable pageable = PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
+            Pageable pageable =
+                    PageRequest.of(pageNumber, pageSize, Sort.by("id").ascending());
             Collection<Link> linksPage = linkService.getAllLinks(pageable);
             if (linksPage.isEmpty()) {
                 break;
             }
 
             List<Long> linkIds = linksPage.stream().map(Link::getId).collect(Collectors.toList());
-            Map<Long, List<Subscription>> subscriptionsMap =
-                repositoryFacade.findSubscriptionsByLinkIds(linkIds);
+            Map<Long, List<Subscription>> subscriptionsMap = repositoryFacade.findSubscriptionsByLinkIds(linkIds);
 
             ExecutorService executor = Executors.newFixedThreadPool(threads);
             List<Future<?>> futures = new ArrayList<>();
@@ -146,18 +145,11 @@ public class LinkUpdaterScheduler {
     }
 
     private void notifySubscribers(Link link, List<Subscription> subscriptions, List<UpdateEvent> events) {
-        List<Long> chatIds = subscriptions.stream()
-            .map(Subscription::getChatId)
-            .collect(Collectors.toList());
+        List<Long> chatIds = subscriptions.stream().map(Subscription::getChatId).collect(Collectors.toList());
 
         for (UpdateEvent event : events) {
             String message = formatUpdateMessage(event);
-            LinkUpdateRequest update = new LinkUpdateRequest(
-                link.getId(),
-                link.getUrl(),
-                message,
-                chatIds
-            );
+            LinkUpdateRequest update = new LinkUpdateRequest(link.getId(), link.getUrl(), message, chatIds);
             botClient.sendUpdate(update);
             log.info("Sent update for link {} to {} chats: {}", link.getUrl(), chatIds.size(), event.type());
         }
@@ -170,12 +162,6 @@ public class LinkUpdaterScheduler {
                 Название: %s
                 Автор: %s
                 Время: %s
-                Превью: %s""",
-            event.type(),
-            event.title(),
-            event.author(),
-            event.createdAt(),
-            event.preview()
-        );
+                Превью: %s""", event.type(), event.title(), event.author(), event.createdAt(), event.preview());
     }
 }

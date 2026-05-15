@@ -83,7 +83,7 @@ public abstract class SubscriptionRepositoryTestBase extends IntegrationTestBase
         assertThat(subscriptionRepository.findByChatId(5L)).isEmpty();
 
         Integer count = jdbcTemplate.queryForObject(
-            "select count(*) from link_tags where subscription_chat_id = ?", Integer.class, id);
+                "select count(*) from link_tags where subscription_chat_id = ?", Integer.class, id);
         assertThat(count).isZero();
     }
 }
