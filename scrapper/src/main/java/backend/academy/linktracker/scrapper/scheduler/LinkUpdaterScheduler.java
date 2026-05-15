@@ -156,12 +156,8 @@ public class LinkUpdaterScheduler {
     }
 
     private String formatUpdateMessage(UpdateEvent event) {
-        return String.format("""
-                Новое обновление!
-                Тип: %s
-                Название: %s
-                Автор: %s
-                Время: %s
-                Превью: %s""", event.type(), event.title(), event.author(), event.createdAt(), event.preview());
+        return String.format(
+                "Новое обновление!%n" + "Тип: %s%n" + "Название: %s%n" + "Автор: %s%n" + "Время: %s%n" + "Превью: %s",
+                event.type(), event.title(), event.author(), event.createdAt(), event.preview());
     }
 }
