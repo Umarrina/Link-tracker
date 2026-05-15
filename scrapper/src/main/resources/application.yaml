@@ -35,8 +35,11 @@ app:
     url-pattern: https?://github\.com/([^/]+)/([^/]+)/?
   bot:
     base-url: ${BOT_BASE_URL:http://localhost:8080}
-  scheduler:
+  app:
+    scheduler:
       interval: 60000
+      batch-size: 100
+      threads: 4
   access:
     access-type: ORM
 

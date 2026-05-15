@@ -135,4 +135,16 @@ public class SubscriptionRepositorySql implements SubscriptionRepository {
                 + "FROM subscriptions s JOIN links l ON s.link_id = l.id";
         return jdbcTemplate.query(sql, subscriptionRowMapper);
     }
+
+    @Override
+    public boolean existsByChatIdAndUrl(Long chatId, String url) {
+        String sql = """
+        SELECT EXISTS(
+            SELECT 1 FROM subscriptions s
+            JOIN links l ON s.link_id = l.id
+            WHERE s.chat_id = ? AND l.url = ?
+        )
+    """;
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(sql, Boolean.class, chatId, url));
+    }
 }

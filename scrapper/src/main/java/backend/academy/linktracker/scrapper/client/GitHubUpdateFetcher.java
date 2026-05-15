@@ -15,7 +15,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.web.client.RestClient;
 
 public class GitHubUpdateFetcher implements LinkUpdateFetcher {
-    private static final Pattern GITHUB_PATTERN = Pattern.compile("https?://github\\.com/([^/]+)/([^/]+)/?");
+    private final Pattern githubPattern;
     private final RestClient restClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -26,16 +26,17 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
                 .baseUrl("https://api.github.com")
                 .defaultHeader("Authorization", "token " + properties.getToken())
                 .build();
+        this.githubPattern = Pattern.compile(properties.getUrlPattern());
     }
 
     @Override
     public boolean supports(String url) {
-        return GITHUB_PATTERN.matcher(url).matches();
+        return githubPattern.matcher(url).matches();
     }
 
     @Override
     public List<UpdateEvent> fetchUpdates(String url, Timestamp since) {
-        Matcher matcher = GITHUB_PATTERN.matcher(url);
+        Matcher matcher = githubPattern.matcher(url);
         if (!matcher.matches()) return List.of();
         String owner = matcher.group(1);
         String repo = matcher.group(2);

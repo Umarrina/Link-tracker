@@ -103,11 +103,11 @@ class LinkServiceTest {
         // ARRANGE
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
-        Link existingLink = new Link(url);
-        when(repositoryFacade.findByChatId(chatId)).thenReturn(List.of(new Subscription(chatId, existingLink, tags)));
+        when(repositoryFacade.existsSubscription(chatId, url)).thenReturn(true);
 
         // ACT & ASSERT
-        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags)).isInstanceOf(LinkAlreadyExistsException.class);
+        assertThatThrownBy(() -> linkService.addLink(chatId, url, tags))
+            .isInstanceOf(LinkAlreadyExistsException.class);
     }
 
     @Test
@@ -115,10 +115,11 @@ class LinkServiceTest {
         // ARRANGE
         when(repositoryFacade.findById(chatId)).thenReturn(Optional.of(new Chat(chatId)));
         when(linkCheckerWrapper.isSupported(url)).thenReturn(true);
-        when(repositoryFacade.findByChatId(chatId)).thenReturn(List.of());
-        Link expectedLink = new Link(url);
-        doReturn(expectedLink).when(linkMapper).toEntity(any(LinkServiceData.class));
-        doReturn(expectedLink).when(repositoryFacade).save(any(Link.class));
+        when(repositoryFacade.existsSubscription(chatId, url)).thenReturn(false);
+
+        Link savedLink = new Link(url);
+        savedLink.setId(1L);
+        when(repositoryFacade.save(any(Link.class))).thenReturn(savedLink);
         doNothing().when(repositoryFacade).save(any(Subscription.class));
 
         // ACT
@@ -128,6 +129,7 @@ class LinkServiceTest {
         assertThat(result).isNotNull();
         assertThat(result.url()).isEqualTo(url);
         verify(repositoryFacade, times(1)).save(any(Link.class));
+        verify(repositoryFacade, times(1)).save(any(Subscription.class));
     }
 
     @Test

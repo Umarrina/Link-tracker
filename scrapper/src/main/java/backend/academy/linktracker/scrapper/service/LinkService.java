@@ -9,13 +9,16 @@ import backend.academy.linktracker.scrapper.model.Subscription;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.mapper.LinkMapper;
 import backend.academy.linktracker.scrapper.service.model.LinkServiceData;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class LinkService {
@@ -33,8 +36,8 @@ public class LinkService {
     public List<LinkServiceData> getLinks(Long chatId) {
         if (!repositoryFacade.existsById(chatId)) throw new ChatNotFoundException(chatId);
         return repositoryFacade.findByChatId(chatId).stream()
-                .map(mapper::toDomain)
-                .collect(Collectors.toList());
+            .map(mapper::toDomain)
+            .collect(Collectors.toList());
     }
 
     @Transactional
@@ -45,16 +48,15 @@ public class LinkService {
             throw new UnsupportedLinkException(url);
         }
 
-        boolean alreadyTracked = repositoryFacade.findByChatId(chatId).stream()
-                .anyMatch(sub -> sub.getLink().getUrl().equals(url));
-        if (alreadyTracked) {
+        if (repositoryFacade.existsSubscription(chatId, url)) {
             throw new LinkAlreadyExistsException(url);
         }
 
-        LinkServiceData domain = new LinkServiceData(null, url, null, tags, chatId);
-        Link linkEntity = mapper.toEntity(domain);
+        Link linkEntity = new Link(url);
+        linkEntity.setLastUpdated(Timestamp.from(Instant.now()));
         Link savedLink = repositoryFacade.save(linkEntity);
-        Subscription subscription = mapper.toSubscriptionEntity(domain, savedLink);
+
+        Subscription subscription = new Subscription(chatId, savedLink, tags);
         repositoryFacade.save(subscription);
 
         return new LinkServiceData(savedLink.getId(), savedLink.getUrl(), savedLink.getLastUpdated(), tags, chatId);
@@ -75,10 +77,6 @@ public class LinkService {
 
     public Collection<Link> getAllLinks(Pageable pageable) {
         return repositoryFacade.findAllLinks(pageable);
-    }
-
-    public void updateLink(Link link) {
-        repositoryFacade.save(link);
     }
 
     @Transactional

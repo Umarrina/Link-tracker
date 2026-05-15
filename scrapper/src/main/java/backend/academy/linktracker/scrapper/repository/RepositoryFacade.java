@@ -92,4 +92,8 @@ public class RepositoryFacade {
     public Map<Long, List<Subscription>> findSubscriptionsByLinkIds(List<Long> linkIds) {
         return subscriptionRepository.findSubscriptionsByLinkIds(linkIds);
     }
+
+    public boolean existsSubscription(Long chatId, String url) {
+        return subscriptionRepository.existsByChatIdAndUrl(chatId, url);
+    }
 }

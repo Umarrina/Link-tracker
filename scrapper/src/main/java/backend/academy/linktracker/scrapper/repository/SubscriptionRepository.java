@@ -21,4 +21,6 @@ public interface SubscriptionRepository {
     void deleteByChatId(Long chatId);
 
     Map<Long, List<Subscription>> findSubscriptionsByLinkIds(List<Long> linkIds);
+
+    boolean existsByChatIdAndUrl(Long chatId, String url);
 }

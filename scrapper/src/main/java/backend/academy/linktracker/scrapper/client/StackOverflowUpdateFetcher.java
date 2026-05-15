@@ -16,12 +16,13 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 public class StackOverflowUpdateFetcher implements LinkUpdateFetcher {
-    private static final Pattern SO_PATTERN = Pattern.compile("https?://stackoverflow\\.com/questions/(\\d+)/?");
+    private final Pattern so_pattern;
     private final RestClient restClient;
     private final StackoverflowProperties properties;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     public StackOverflowUpdateFetcher(StackoverflowProperties properties) {
+        this.so_pattern = Pattern.compile(properties.getUrlPattern());
         this.properties = properties;
         this.restClient = RestClient.builder()
                 .baseUrl("https://api.stackexchange.com/2.3")
@@ -30,12 +31,12 @@ public class StackOverflowUpdateFetcher implements LinkUpdateFetcher {
 
     @Override
     public boolean supports(String url) {
-        return SO_PATTERN.matcher(url).matches();
+        return so_pattern.matcher(url).matches();
     }
 
     @Override
     public List<UpdateEvent> fetchUpdates(String url, Timestamp since) {
-        Matcher matcher = SO_PATTERN.matcher(url);
+        Matcher matcher = so_pattern.matcher(url);
         if (!matcher.matches()) return List.of();
         String questionId = matcher.group(1);
         List<UpdateEvent> events = new ArrayList<>();

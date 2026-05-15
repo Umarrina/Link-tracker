@@ -10,7 +10,7 @@ import org.springframework.validation.annotation.Validated;
 @Getter
 @Setter
 public class SchedulerProperties {
-    private long interval;
+    private long interval = 60000;
     private int batchSize = 100;
     private int threads = 1;
 }

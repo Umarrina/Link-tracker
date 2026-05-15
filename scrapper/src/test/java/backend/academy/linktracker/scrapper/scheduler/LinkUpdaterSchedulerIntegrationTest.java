@@ -5,6 +5,7 @@ import static org.mockito.Mockito.*;
 
 import backend.academy.linktracker.scrapper.IntegrationTestBase;
 import backend.academy.linktracker.scrapper.client.BotClient;
+import backend.academy.linktracker.scrapper.client.GitHubClient;
 import backend.academy.linktracker.scrapper.client.GitHubUpdateFetcher;
 import backend.academy.linktracker.scrapper.client.LinkUpdateFetcher;
 import backend.academy.linktracker.scrapper.model.Chat;
@@ -28,19 +29,19 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.client.RestClient;
 
 @TestPropertySource(
-        properties = {
-            "app.scheduler.interval=86400000",
-            "app.scheduler.batch-size=10",
-            "app.github.token=fake",
-            "app.stackoverflow.key=fake",
-            "app.stackoverflow.access-token=fake"
-        })
+    properties = {
+        "app.scheduler.interval=86400000",
+        "app.scheduler.batch-size=10",
+        "app.github.token=fake",
+        "app.stackoverflow.key=fake",
+        "app.stackoverflow.access-token=fake"
+    })
 public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-            .options(wireMockConfig().dynamicPort())
-            .build();
+        .options(wireMockConfig().dynamicPort())
+        .build();
 
     @Autowired
     private ChatRepository chatRepository;
@@ -57,6 +58,9 @@ public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
     @Autowired
     private List<LinkUpdateFetcher> fetchers;
 
+    @Autowired
+    private GitHubClient gitHubClient;
+
     private BotClient botClientMock;
 
     @BeforeEach
@@ -66,16 +70,20 @@ public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
         botClientField.setAccessible(true);
         botClientField.set(scheduler, botClientMock);
 
-        // 2. Подменяем RestClient в GitHubUpdateFetcher на клиент с базовым URL WireMock
         for (LinkUpdateFetcher fetcher : fetchers) {
             if (fetcher instanceof GitHubUpdateFetcher) {
                 Field restClientField = GitHubUpdateFetcher.class.getDeclaredField("restClient");
                 restClientField.setAccessible(true);
                 RestClient wireMockRestClient =
-                        RestClient.builder().baseUrl(wireMock.baseUrl()).build();
+                    RestClient.builder().baseUrl(wireMock.baseUrl()).build();
                 restClientField.set(fetcher, wireMockRestClient);
             }
         }
+
+        Field gitHubClientRestClientField = GitHubClient.class.getDeclaredField("restClient");
+        gitHubClientRestClientField.setAccessible(true);
+        RestClient wireMockRestClient = RestClient.builder().baseUrl(wireMock.baseUrl()).build();
+        gitHubClientRestClientField.set(gitHubClient, wireMockRestClient);
     }
 
     @Test
@@ -86,16 +94,24 @@ public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
         Link link = linkRepository.save(new Link(url));
         subscriptionRepository.save(new Subscription(chatId, link, Set.of()));
 
-        // Ставим last_updated в прошлое
         link.setLastUpdated(Timestamp.from(Instant.parse("2025-04-10T00:00:00Z")));
         linkRepository.save(link);
 
-        // Мокаем GitHub API – возвращаем новый issue
+        wireMock.stubFor(WireMock.get(WireMock.urlPathEqualTo("/repos/owner/repo"))
+            .willReturn(WireMock.aResponse()
+                .withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody("""
+                                {
+                                  "updated_at": "2025-04-11T12:00:00Z"
+                                }
+                                """)));
+
         wireMock.stubFor(WireMock.get(WireMock.urlPathMatching("/repos/owner/repo/issues.*"))
-                .willReturn(WireMock.aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("""
+            .willReturn(WireMock.aResponse()
+                .withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody("""
                                 [
                                   {
                                     "title": "Bug in code",
@@ -106,10 +122,8 @@ public class LinkUpdaterSchedulerIntegrationTest extends IntegrationTestBase {
                                 ]
                                 """)));
 
-        // Запускаем шедулер
         scheduler.update();
 
-        // Проверяем, что бот получил вызов
         verify(botClientMock, timeout(5000)).sendUpdate(any());
     }
 }

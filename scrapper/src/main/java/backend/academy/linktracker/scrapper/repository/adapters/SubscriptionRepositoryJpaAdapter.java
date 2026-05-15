@@ -2,23 +2,16 @@ package backend.academy.linktracker.scrapper.repository.adapters;
 
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
-import backend.academy.linktracker.scrapper.orm.entity.ChatEntity;
-import backend.academy.linktracker.scrapper.orm.entity.LinkEntity;
-import backend.academy.linktracker.scrapper.orm.entity.LinkTag;
-import backend.academy.linktracker.scrapper.orm.entity.LinkTagId;
-import backend.academy.linktracker.scrapper.orm.entity.SubscriptionEntity;
-import backend.academy.linktracker.scrapper.orm.entity.SubscriptionId;
+import backend.academy.linktracker.scrapper.orm.entity.*;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
-import backend.academy.linktracker.scrapper.repository.jpa.ChatRepositoryJpa;
-import backend.academy.linktracker.scrapper.repository.jpa.LinkRepositoryJpa;
-import backend.academy.linktracker.scrapper.repository.jpa.LinkTagRepositoryJpa;
-import backend.academy.linktracker.scrapper.repository.jpa.SubscriptionRepositoryJpa;
+import backend.academy.linktracker.scrapper.repository.jpa.*;
+import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import lombok.RequiredArgsConstructor;
-import org.springframework.transaction.annotation.Transactional;
 
 @RequiredArgsConstructor
 public class SubscriptionRepositoryJpaAdapter implements SubscriptionRepository {
@@ -49,14 +42,14 @@ public class SubscriptionRepositoryJpaAdapter implements SubscriptionRepository 
 
         SubscriptionId subId = new SubscriptionId(chatId, linkEntity.getId());
         SubscriptionEntity subscriptionEntity = subscriptionRepositoryJpa
-                .findById(subId)
-                .orElseGet(() -> {
-                    SubscriptionEntity newSub = new SubscriptionEntity();
-                    newSub.setId(subId);
-                    newSub.setChatEntity(chatEntity);
-                    newSub.setLinkEntity(linkEntity);
-                    return subscriptionRepositoryJpa.save(newSub);
-                });
+            .findById(subId)
+            .orElseGet(() -> {
+                SubscriptionEntity newSub = new SubscriptionEntity();
+                newSub.setId(subId);
+                newSub.setChatEntity(chatEntity);
+                newSub.setLinkEntity(linkEntity);
+                return subscriptionRepositoryJpa.save(newSub);
+            });
 
         linkTagRepositoryJpa.deleteByChatIdAndLinkId(chatId, linkEntity.getId());
         if (subscription.getTags() != null) {
@@ -75,8 +68,8 @@ public class SubscriptionRepositoryJpaAdapter implements SubscriptionRepository 
     @Override
     public List<Subscription> findByChatId(Long chatId) {
         return subscriptionRepositoryJpa.findById_ChatId(chatId).stream()
-                .map(this::mapToModel)
-                .collect(Collectors.toList());
+            .map(this::mapToModel)
+            .collect(Collectors.toList());
     }
 
     @Override
@@ -95,12 +88,10 @@ public class SubscriptionRepositoryJpaAdapter implements SubscriptionRepository 
     @Override
     public List<Subscription> findByLink(Link link) {
         Long linkId = link.getId();
-        if (linkId == null) {
-            return List.of();
-        }
+        if (linkId == null) return List.of();
         return subscriptionRepositoryJpa.findByLinkEntity_Id(linkId).stream()
-                .map(this::mapToModel)
-                .collect(Collectors.toList());
+            .map(this::mapToModel)
+            .collect(Collectors.toList());
     }
 
     @Override
@@ -112,19 +103,24 @@ public class SubscriptionRepositoryJpaAdapter implements SubscriptionRepository 
 
     @Override
     public Map<Long, List<Subscription>> findSubscriptionsByLinkIds(List<Long> linkIds) {
-        if (linkIds == null || linkIds.isEmpty()) {
-            return Map.of();
-        }
+        if (linkIds == null || linkIds.isEmpty()) return Map.of();
         return subscriptionRepositoryJpa.findByLinkEntity_IdIn(linkIds).stream()
-                .map(this::mapToModel)
-                .collect(Collectors.groupingBy(s -> s.getLink().getId()));
+            .map(this::mapToModel)
+            .collect(Collectors.groupingBy(s -> s.getLink().getId()));
     }
 
     @Override
     public List<Subscription> findAll() {
         return subscriptionRepositoryJpa.findAll().stream()
-                .map(this::mapToModel)
-                .collect(Collectors.toList());
+            .map(this::mapToModel)
+            .collect(Collectors.toList());
+    }
+
+    @Override
+    public boolean existsByChatIdAndUrl(Long chatId, String url) {
+        return linkRepositoryJpa.findByUrl(url)
+            .map(link -> subscriptionRepositoryJpa.existsById(new SubscriptionId(chatId, link.getId())))
+            .orElse(false);
     }
 
     private Subscription mapToModel(SubscriptionEntity entity) {
@@ -135,8 +131,8 @@ public class SubscriptionRepositoryJpaAdapter implements SubscriptionRepository 
         link.setLastUpdated(linkEntity.getLastUpdated());
 
         Set<String> tags = linkTagRepositoryJpa.findByChatEntity_IdAndLinkEntity_Id(chatId, linkEntity.getId()).stream()
-                .map(linkTag -> linkTag.getId().getTag())
-                .collect(Collectors.toSet());
+            .map(lt -> lt.getId().getTag())
+            .collect(Collectors.toSet());
 
         return new Subscription(chatId, link, tags);
     }
