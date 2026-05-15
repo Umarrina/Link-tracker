@@ -3,7 +3,7 @@ package backend.academy.linktracker.scrapper.scheduler;
 import backend.academy.linktracker.scrapper.SchedulerProperties;
 import backend.academy.linktracker.scrapper.client.BotClient;
 import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
-import backend.academy.linktracker.scrapper.client.LinkUpdateFetcher;
+import backend.academy.linktracker.scrapper.updater.LinkUpdateFetcher;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;

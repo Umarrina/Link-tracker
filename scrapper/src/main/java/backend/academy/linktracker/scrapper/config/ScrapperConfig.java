@@ -1,9 +1,9 @@
 package backend.academy.linktracker.scrapper.config;
 
 import backend.academy.linktracker.scrapper.SchedulerProperties;
-import backend.academy.linktracker.scrapper.client.GitHubUpdateFetcher;
-import backend.academy.linktracker.scrapper.client.LinkUpdateFetcher;
-import backend.academy.linktracker.scrapper.client.StackOverflowUpdateFetcher;
+import backend.academy.linktracker.scrapper.updater.GitHubUpdateFetcher;
+import backend.academy.linktracker.scrapper.updater.LinkUpdateFetcher;
+import backend.academy.linktracker.scrapper.updater.StackOverflowUpdateFetcher;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import java.util.List;

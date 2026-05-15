@@ -1,4 +1,4 @@
-package backend.academy.linktracker.scrapper.client;
+package backend.academy.linktracker.scrapper.updater;
 
 import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import java.sql.Timestamp;
