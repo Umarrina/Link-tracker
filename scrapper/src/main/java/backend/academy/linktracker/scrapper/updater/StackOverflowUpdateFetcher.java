@@ -3,6 +3,7 @@ package backend.academy.linktracker.scrapper.updater;
 import backend.academy.linktracker.scrapper.model.UpdateEvent;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import backend.academy.linktracker.scrapper.scheduler.SchedulerProperties;
+import backend.academy.linktracker.scrapper.updater.mapper.StackOverflowEventMapper;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.Timestamp;
@@ -80,24 +81,16 @@ public class StackOverflowUpdateFetcher implements LinkUpdateFetcher {
         String url = String.format("/questions/%s/comments?site=stackoverflow&order=desc&sort=creation", questionId);
         url += "&key=" + properties.getKey() + "&access_token=" + properties.getAccessToken();
         try {
-            JsonNode response = restClient.get().uri(url).retrieve().body(JsonNode.class);
+            JsonNode root = objectMapper.readTree(restClient.get().uri(url).retrieve().body(String.class));
             List<UpdateEvent> events = new ArrayList<>();
-            for (JsonNode item : response.get("items")) {
-                long creationDate = item.get("creation_date").asLong();
-                Timestamp createdAt = Timestamp.from(Instant.ofEpochSecond(creationDate));
+            for (JsonNode item : root.get("items")) {
+                Timestamp createdAt = StackOverflowEventMapper.getTimestamp(item);
                 if (createdAt.after(since)) {
-                    String body = item.has("body") ? item.get("body").asText() : "";
-                    String preview = body.length() > previewMaxLength ? body.substring(0, previewMaxLength) : body;
-                    events.add(new UpdateEvent(
-                            "Comment on question " + questionId,
-                            item.get("owner").get("display_name").asText(),
-                            createdAt,
-                            preview,
-                            "comment"));
+                    events.add(StackOverflowEventMapper.mapAnswer(item, questionId, previewMaxLength));
                 }
             }
             return events;
-        } catch (RestClientResponseException e) {
+        } catch (Exception e) {
             return List.of();
         }
     }
