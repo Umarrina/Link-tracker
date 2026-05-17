@@ -25,6 +25,6 @@ public class KafkaNotificationSender implements NotificationSender {
     @Override
     public void send(LinkUpdateRequest linkUpdateRequest) {
         kafkaTemplate.send(topic, linkUpdateRequest);
-        log.info("Sent link update request to topic: " + topic + " id = " + linkUpdateRequest.id());
+        log.info("Sent link update request to topic {} id: {} ", topic, linkUpdateRequest.id());
     }
 }
