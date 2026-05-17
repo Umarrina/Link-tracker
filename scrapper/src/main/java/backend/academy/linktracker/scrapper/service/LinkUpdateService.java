@@ -1,6 +1,7 @@
 package backend.academy.linktracker.scrapper.service;
 
-import backend.academy.linktracker.scrapper.client.BotClient;
+import backend.academy.linktracker.scrapper.client.sender.HttpNotificationSender;
+import backend.academy.linktracker.scrapper.client.sender.NotificationSender;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.model.Subscription;
@@ -20,19 +21,19 @@ public class LinkUpdateService {
     private static final Logger log = LoggerFactory.getLogger(LinkUpdateService.class);
     private final LinkService linkService;
     private final SubscriptionRepository subscriptionRepository;
-    private final BotClient botClient;
+    private final NotificationSender sender;
     private final List<LinkUpdateFetcher> fetchers;
     private final SchedulerProperties schedulerProperties;
 
     public LinkUpdateService(
             LinkService linkService,
             SubscriptionRepository subscriptionRepository,
-            BotClient botClient,
+            NotificationSender sender,
             List<LinkUpdateFetcher> fetchers,
             SchedulerProperties schedulerProperties) {
         this.linkService = linkService;
         this.subscriptionRepository = subscriptionRepository;
-        this.botClient = botClient;
+        this.sender = sender;
         this.fetchers = fetchers;
         this.schedulerProperties = schedulerProperties;
     }
@@ -71,7 +72,7 @@ public class LinkUpdateService {
             String description = formatDescription(event);
             LinkUpdateRequest update = new LinkUpdateRequest(link.getId(), link.getUrl(), description, chatIds);
             try {
-                botClient.sendUpdate(update);
+                sender.send(update);
             } catch (Exception e) {
                 log.error("Failed to send update for link {} event {}", link.getUrl(), event.title(), e);
             }
