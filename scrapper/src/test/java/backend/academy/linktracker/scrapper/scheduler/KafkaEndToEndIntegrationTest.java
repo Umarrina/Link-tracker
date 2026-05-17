@@ -1,75 +1,194 @@
-package backend.academy.linktracker.scrapper.integration;
+package backend.academy.linktracker.scrapper.scheduler;
 
-import backend.academy.linktracker.scrapper.IntegrationTestBase;
-import backend.academy.linktracker.scrapper.dto.request.AddLinkRequest;
+import backend.academy.linktracker.scrapper.ScrapperApplication;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
+import backend.academy.linktracker.scrapper.model.Chat;
+import backend.academy.linktracker.scrapper.model.Link;
+import backend.academy.linktracker.scrapper.model.Subscription;
+import backend.academy.linktracker.scrapper.repository.ChatRepository;
+import backend.academy.linktracker.scrapper.repository.LinkRepository;
+import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.serialization.StringDeserializer;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.web.server.LocalServerPort;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.kafka.support.serializer.JsonDeserializer;
+import org.junit.jupiter.api.extension.RegisterExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.test.context.TestPropertySource;
+import org.testcontainers.containers.KafkaContainer;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
 
+import java.sql.Timestamp;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
-import java.util.Properties;
+import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
-class KafkaEndToEndTest extends IntegrationTestBase {
+@SpringBootTest(classes = ScrapperApplication.class, webEnvironment = SpringBootTest.WebEnvironment.NONE)
+@Testcontainers
+@TestPropertySource(properties = "app.notification.mode=kafka")
+class KafkaEndToEndIntegrationTest {
 
-    @LocalServerPort
-    private int port;
+    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(DockerImageName.parse("postgres:17"))
+        .withDatabaseName("testdb")
+        .withUsername("test")
+        .withPassword("test");
 
-    @Value("${app.kafka.topic.notifications:link-updates}")
-    private String topic;
+    private static final KafkaContainer KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
 
-    private final RestTemplate restTemplate = new RestTemplate();
+    static {
+        POSTGRES.start();
+        KAFKA.start();
+    }
+
+    @RegisterExtension
+    static WireMockExtension wireMock = WireMockExtension.newInstance()
+        .options(WireMockConfiguration.wireMockConfig().dynamicPort())
+        .build();
 
     @DynamicPropertySource
-    static void kafkaProps(DynamicPropertyRegistry registry) {
-        registry.add("app.notification.mode", () -> "kafka");
+    static void properties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+        registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
+        registry.add("app.github.base-url", () -> "http://localhost:" + wireMock.getPort());
+        registry.add("app.kafka.topic.notifications", () -> "link-updates");
+    }
+
+    @Autowired
+    private ChatRepository chatRepository;
+
+    @Autowired
+    private LinkRepository linkRepository;
+
+    @Autowired
+    private SubscriptionRepository subscriptionRepository;
+
+    @Autowired
+    private LinkUpdaterScheduler scheduler;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    private KafkaConsumer<String, String> testConsumer;
+    private BlockingQueue<LinkUpdateRequest> receivedMessages;
+
+    @Configuration
+    static class KafkaTestConfig {
+        @Bean
+        @Primary
+        public org.apache.kafka.clients.admin.NewTopic notificationsTopic() {
+            return new org.apache.kafka.clients.admin.NewTopic("link-updates", 1, (short) 1);
+        }
+    }
+
+    @BeforeEach
+    void setUp() throws Exception {
+        wireMock.resetAll();
+
+        jdbcTemplate.execute("TRUNCATE TABLE link_tags, subscriptions, links, chats RESTART IDENTITY CASCADE");
+
+        receivedMessages = new LinkedBlockingQueue<>();
+        Map<String, Object> config = Map.of(
+            ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers(),
+            ConsumerConfig.GROUP_ID_CONFIG, "test-group",
+            ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest",
+            ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
+            ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class
+        );
+        testConsumer = new KafkaConsumer<>(config);
+        testConsumer.subscribe(List.of("link-updates"));
+
+        new Thread(() -> {
+            while (true) {
+                ConsumerRecords<String, String> records = testConsumer.poll(Duration.ofMillis(500));
+                records.forEach(record -> {
+                    try {
+                        LinkUpdateRequest request = objectMapper.readValue(record.value(), LinkUpdateRequest.class);
+                        receivedMessages.offer(request);
+                    } catch (Exception e) {
+                        // ignore
+                    }
+                });
+            }
+        }).start();
     }
 
     @Test
-    void shouldSendUpdateToKafkaWhenLinkAdded() {
-        Long chatId = 4242L;
-        String url = "https://github.com/test/repo";
+    void shouldSendKafkaNotificationWhenLinkUpdated() throws Exception {
+        Long chatId = 1L;
+        chatRepository.save(new Chat(chatId));
+        String url = "https://github.com/owner/repo";
+        Link link = linkRepository.save(new Link(url));
+        subscriptionRepository.save(new Subscription(chatId, link, Set.of()));
 
-        restTemplate.postForEntity("http://localhost:" + port + "/tg-chat/{id}", null, Void.class, chatId);
+        link.setLastUpdated(Timestamp.from(Instant.parse("2025-04-10T00:00:00Z")));
+        linkRepository.save(link);
 
-        AddLinkRequest request = new AddLinkRequest(url, Set.of("test"), Set.of());
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("Tg-Chat-Id", String.valueOf(chatId));
-        HttpEntity<AddLinkRequest> entity = new HttpEntity<>(request, headers);
-        restTemplate.exchange("http://localhost:" + port + "/links", HttpMethod.POST, entity, Void.class);
+        wireMock.stubFor(get("/repos/owner/repo")
+            .willReturn(aResponse()
+                .withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"updated_at\":\"2025-04-11T12:00:00Z\"}")));
 
-        Properties props = new Properties();
-        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers());
-        props.put(ConsumerConfig.GROUP_ID_CONFIG, "test-group-" + UUID.randomUUID());
-        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
-        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
-        props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
-        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, LinkUpdateRequest.class);
+        wireMock.stubFor(get(urlPathMatching("/repos/owner/repo/issues.*"))
+            .willReturn(aResponse()
+                .withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody("""
+                                [
+                                  {
+                                    "title": "Bug in code",
+                                    "user": {"login": "testuser"},
+                                    "created_at": "2025-04-11T10:00:00Z",
+                                    "body": "This is a critical bug"
+                                  }
+                                ]
+                                """)));
 
-        try (KafkaConsumer<String, LinkUpdateRequest> consumer = new KafkaConsumer<>(props)) {
-            consumer.subscribe(List.of(topic));
-            ConsumerRecords<String, LinkUpdateRequest> records = consumer.poll(Duration.ofSeconds(10));
-            assertThat(records).isNotEmpty();
-            LinkUpdateRequest update = records.iterator().next().value();
-            assertThat(update.url()).isEqualTo(url);
-            assertThat(update.tgChatIds()).contains(chatId);
-        }
+        wireMock.stubFor(get(urlPathMatching("/repos/owner/repo/pulls.*"))
+            .willReturn(aResponse()
+                .withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody("[]")));
+
+        scheduler.update();
+
+        await()
+            .atMost(10, TimeUnit.SECONDS)
+            .untilAsserted(() -> {
+                LinkUpdateRequest received = receivedMessages.poll(1, TimeUnit.SECONDS);
+                assertThat(received).isNotNull();
+                assertThat(received.id()).isEqualTo(link.getId());
+                assertThat(received.url()).isEqualTo(url);
+                assertThat(received.tgChatIds()).containsExactly(chatId);
+                assertThat(received.description()).contains("Bug in code");
+            });
     }
 }

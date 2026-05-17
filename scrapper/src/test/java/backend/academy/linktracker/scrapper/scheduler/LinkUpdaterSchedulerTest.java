@@ -3,7 +3,7 @@ package backend.academy.linktracker.scrapper.scheduler;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
-import backend.academy.linktracker.scrapper.client.BotClient;
+import backend.academy.linktracker.scrapper.client.sender.HttpNotificationSender;
 import backend.academy.linktracker.scrapper.model.Link;
 import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import backend.academy.linktracker.scrapper.service.LinkService;
@@ -34,7 +34,7 @@ class LinkUpdaterSchedulerTest {
     private SubscriptionRepository subscriptionRepository;
 
     @Mock
-    private BotClient botClient;
+    private HttpNotificationSender httpNotificationSender;
 
     @Mock
     private SchedulerProperties schedulerProperties;
@@ -68,7 +68,7 @@ class LinkUpdaterSchedulerTest {
 
         scheduler.update();
 
-        verify(botClient, never()).sendUpdate(any());
+        verify(httpNotificationSender, never()).send(any());
         verify(linkService, never()).updateLastUpdated(any());
     }
 

@@ -1,4 +1,4 @@
-package backend.academy.linktracker.scrapper.scheduler;
+package backend.academy.linktracker.scrapper;
 
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
