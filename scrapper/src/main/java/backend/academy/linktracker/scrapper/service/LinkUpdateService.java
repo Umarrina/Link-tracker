@@ -1,6 +1,5 @@
 package backend.academy.linktracker.scrapper.service;
 
-import backend.academy.linktracker.scrapper.client.sender.HttpNotificationSender;
 import backend.academy.linktracker.scrapper.client.sender.NotificationSender;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Link;

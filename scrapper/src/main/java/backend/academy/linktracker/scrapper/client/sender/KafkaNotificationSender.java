@@ -15,7 +15,9 @@ public class KafkaNotificationSender implements NotificationSender {
     private final KafkaTemplate<String, LinkUpdateRequest> kafkaTemplate;
     private final String topic;
 
-    public KafkaNotificationSender(KafkaTemplate<String, LinkUpdateRequest> kafkaTemplate, @Value("${app.kafka.topic.notifications}") String topic) {
+    public KafkaNotificationSender(
+            KafkaTemplate<String, LinkUpdateRequest> kafkaTemplate,
+            @Value("${app.kafka.topic.notifications}") String topic) {
         this.kafkaTemplate = kafkaTemplate;
         this.topic = topic;
     }

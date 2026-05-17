@@ -1,5 +1,9 @@
 package backend.academy.linktracker.scrapper.scheduler;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
 import backend.academy.linktracker.scrapper.ScrapperApplication;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.model.Chat;
@@ -11,6 +15,15 @@ import backend.academy.linktracker.scrapper.repository.SubscriptionRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
@@ -32,31 +45,19 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-import java.sql.Timestamp;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
-
-import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
-
 @SpringBootTest(classes = ScrapperApplication.class, webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @Testcontainers
 @TestPropertySource(properties = "app.notification.mode=kafka")
 class KafkaEndToEndIntegrationTest {
 
-    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(DockerImageName.parse("postgres:17"))
-        .withDatabaseName("testdb")
-        .withUsername("test")
-        .withPassword("test");
+    private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(
+                    DockerImageName.parse("postgres:17"))
+            .withDatabaseName("testdb")
+            .withUsername("test")
+            .withPassword("test");
 
-    private static final KafkaContainer KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
+    private static final KafkaContainer KAFKA =
+            new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
 
     static {
         POSTGRES.start();
@@ -65,8 +66,8 @@ class KafkaEndToEndIntegrationTest {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-        .options(WireMockConfiguration.wireMockConfig().dynamicPort())
-        .build();
+            .options(WireMockConfiguration.wireMockConfig().dynamicPort())
+            .build();
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -116,28 +117,34 @@ class KafkaEndToEndIntegrationTest {
 
         receivedMessages = new LinkedBlockingQueue<>();
         Map<String, Object> config = Map.of(
-            ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers(),
-            ConsumerConfig.GROUP_ID_CONFIG, "test-group",
-            ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest",
-            ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class,
-            ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class
-        );
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                KAFKA.getBootstrapServers(),
+                ConsumerConfig.GROUP_ID_CONFIG,
+                "test-group",
+                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
+                "earliest",
+                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class,
+                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class);
         testConsumer = new KafkaConsumer<>(config);
         testConsumer.subscribe(List.of("link-updates"));
 
         new Thread(() -> {
-            while (true) {
-                ConsumerRecords<String, String> records = testConsumer.poll(Duration.ofMillis(500));
-                records.forEach(record -> {
-                    try {
-                        LinkUpdateRequest request = objectMapper.readValue(record.value(), LinkUpdateRequest.class);
-                        receivedMessages.offer(request);
-                    } catch (Exception e) {
-                        // ignore
+                    while (true) {
+                        ConsumerRecords<String, String> records = testConsumer.poll(Duration.ofMillis(500));
+                        records.forEach(record -> {
+                            try {
+                                LinkUpdateRequest request =
+                                        objectMapper.readValue(record.value(), LinkUpdateRequest.class);
+                                receivedMessages.offer(request);
+                            } catch (Exception e) {
+                                // ignore
+                            }
+                        });
                     }
-                });
-            }
-        }).start();
+                })
+                .start();
     }
 
     @Test
@@ -152,16 +159,16 @@ class KafkaEndToEndIntegrationTest {
         linkRepository.save(link);
 
         wireMock.stubFor(get("/repos/owner/repo")
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("{\"updated_at\":\"2025-04-11T12:00:00Z\"}")));
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"updated_at\":\"2025-04-11T12:00:00Z\"}")));
 
         wireMock.stubFor(get(urlPathMatching("/repos/owner/repo/issues.*"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("""
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
                                 [
                                   {
                                     "title": "Bug in code",
@@ -173,22 +180,20 @@ class KafkaEndToEndIntegrationTest {
                                 """)));
 
         wireMock.stubFor(get(urlPathMatching("/repos/owner/repo/pulls.*"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("[]")));
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("[]")));
 
         scheduler.update();
 
-        await()
-            .atMost(10, TimeUnit.SECONDS)
-            .untilAsserted(() -> {
-                LinkUpdateRequest received = receivedMessages.poll(1, TimeUnit.SECONDS);
-                assertThat(received).isNotNull();
-                assertThat(received.id()).isEqualTo(link.getId());
-                assertThat(received.url()).isEqualTo(url);
-                assertThat(received.tgChatIds()).containsExactly(chatId);
-                assertThat(received.description()).contains("Bug in code");
-            });
+        await().atMost(10, TimeUnit.SECONDS).untilAsserted(() -> {
+            LinkUpdateRequest received = receivedMessages.poll(1, TimeUnit.SECONDS);
+            assertThat(received).isNotNull();
+            assertThat(received.id()).isEqualTo(link.getId());
+            assertThat(received.url()).isEqualTo(url);
+            assertThat(received.tgChatIds()).containsExactly(chatId);
+            assertThat(received.description()).contains("Bug in code");
+        });
     }
 }

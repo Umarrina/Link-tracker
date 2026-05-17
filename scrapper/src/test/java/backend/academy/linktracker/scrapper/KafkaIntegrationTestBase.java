@@ -15,9 +15,9 @@ public abstract class KafkaIntegrationTestBase {
 
     static {
         POSTGRES = new PostgreSQLContainer<>(DockerImageName.parse("postgres:17"))
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
+                .withDatabaseName("testdb")
+                .withUsername("test")
+                .withPassword("test");
         POSTGRES.start();
 
         KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));

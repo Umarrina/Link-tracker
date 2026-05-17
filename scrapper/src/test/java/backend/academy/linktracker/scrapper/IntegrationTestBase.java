@@ -1,5 +1,8 @@
 package backend.academy.linktracker.scrapper;
 
+import static org.awaitility.Awaitility.await;
+
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,10 +14,6 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-import java.util.concurrent.TimeUnit;
-
-import static org.awaitility.Awaitility.await;
-
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class IntegrationTestBase {
@@ -24,9 +23,9 @@ public abstract class IntegrationTestBase {
 
     static {
         POSTGRES = new PostgreSQLContainer<>(DockerImageName.parse("postgres:17"))
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
+                .withDatabaseName("testdb")
+                .withUsername("test")
+                .withPassword("test");
         POSTGRES.start();
 
         KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
@@ -50,17 +49,14 @@ public abstract class IntegrationTestBase {
         if (jdbcTemplate == null) {
             return;
         }
-        await()
-            .atMost(60, TimeUnit.SECONDS)
-            .pollInterval(1, TimeUnit.SECONDS)
-            .until(() -> {
-                try {
-                    jdbcTemplate.execute("SELECT 1");
-                    return true;
-                } catch (Exception e) {
-                    return false;
-                }
-            });
+        await().atMost(60, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).until(() -> {
+            try {
+                jdbcTemplate.execute("SELECT 1");
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        });
         jdbcTemplate.execute("TRUNCATE TABLE link_tags, subscriptions, links, chats RESTART IDENTITY CASCADE");
     }
 }
