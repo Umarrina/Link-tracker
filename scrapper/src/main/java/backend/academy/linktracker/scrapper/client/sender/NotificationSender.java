@@ -1,4 +1,7 @@
 package backend.academy.linktracker.scrapper.client.sender;
 
-public class NotificationSender {
+import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
+
+public interface NotificationSender {
+    void send(LinkUpdateRequest update);
 }

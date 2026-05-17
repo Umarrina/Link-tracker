@@ -1,6 +1,5 @@
-package backend.academy.linktracker.scrapper.client;
+package backend.academy.linktracker.scrapper.client.sender;
 
-import backend.academy.linktracker.scrapper.client.sender.NotificationSender;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.exception.BotClientException;
 import backend.academy.linktracker.scrapper.exception.BotServerException;
@@ -8,16 +7,18 @@ import backend.academy.linktracker.scrapper.properties.BotProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClient;
 
 @Component
-public class BotClient implements NotificationSender {
-    private static final Logger log = LoggerFactory.getLogger(BotClient.class);
+@ConditionalOnProperty(name = "app.notification.mode", havingValue = "http", matchIfMissing = true)
+public class HttpNotificationSender implements NotificationSender {
+    private static final Logger log = LoggerFactory.getLogger(HttpNotificationSender.class);
     private final RestClient restClient;
 
-    public BotClient(BotProperties botProperties) {
+    public HttpNotificationSender(BotProperties botProperties) {
         this.restClient =
                 RestClient.builder().baseUrl(botProperties.getBaseUrl()).build();
     }
