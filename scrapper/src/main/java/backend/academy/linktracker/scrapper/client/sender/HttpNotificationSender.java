@@ -1,5 +1,6 @@
 package backend.academy.linktracker.scrapper.client;
 
+import backend.academy.linktracker.scrapper.client.sender.NotificationSender;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import backend.academy.linktracker.scrapper.exception.BotClientException;
 import backend.academy.linktracker.scrapper.exception.BotServerException;
@@ -12,7 +13,7 @@ import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClient;
 
 @Component
-public class BotClient {
+public class BotClient implements NotificationSender {
     private static final Logger log = LoggerFactory.getLogger(BotClient.class);
     private final RestClient restClient;
 
@@ -21,7 +22,8 @@ public class BotClient {
                 RestClient.builder().baseUrl(botProperties.getBaseUrl()).build();
     }
 
-    public void sendUpdate(LinkUpdateRequest update) {
+    @Override
+    public void send(LinkUpdateRequest update) {
         MDC.put("updateId", String.valueOf(update.id()));
         MDC.put("url", update.url());
         try {

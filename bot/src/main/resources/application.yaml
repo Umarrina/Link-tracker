@@ -9,6 +9,17 @@ spring:
   messages:
     basename: messages
     encoding: UTF-8
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    consumer:
+      group-id: bot-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+        spring.json.type.mapping: LinkUpdateRequest:backend.academy.linktracker.bot.dto.LinkUpdate
+    listener:
+      ack-mode: manual
 
 
 app:
@@ -19,6 +30,11 @@ app:
     debug: false
   scrapper:
     base-url: ${SCRAPPER_BASE_URL:http://localhost:8081}
+  notification:
+    mode: ${NOTIFICATION_MODE:kafka}
+  kafka:
+    topic:
+      notifications: link-updates
 
 logging:
   pattern:
