@@ -13,8 +13,14 @@ public class KafkaTopicConfig {
     @Value("${app.kafka.topic.notifications}")
     private String topic;
 
+    @Value("${app.kafka.topic.partitions:3}")
+    private int partitions;
+
+    @Value("${app.kafka.topic.replication-factor:1}")
+    private short replicationFactor;
+
     @Bean
     public NewTopic notificationsTopic() {
-        return new NewTopic(topic, 3, (short) 3);
+        return new NewTopic(topic, partitions, replicationFactor);
     }
 }
