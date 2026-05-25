@@ -1,6 +1,6 @@
 package backend.academy.linktracker.bot.service;
 
-import backend.academy.linktracker.bot.dto.LinkUpdateService;
+import backend.academy.linktracker.bot.dto.LinkUpdate;
 import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,7 +18,7 @@ public class UpdateService {
         this.messageSource = messageSource;
     }
 
-    public void processUpdate(LinkUpdateService update) {
+    public void processUpdate(LinkUpdate update) {
         String text = messageSource.getMessage(
                 "update.message.template", new Object[] {update.url(), update.description()}, Locale.getDefault());
 

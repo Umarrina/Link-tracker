@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import backend.academy.linktracker.bot.BaseBotUnitTest;
 import backend.academy.linktracker.bot.dto.LinkUpdate;
-import backend.academy.linktracker.bot.dto.LinkUpdateService;
 import backend.academy.linktracker.bot.service.UpdateService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
@@ -41,7 +40,7 @@ class UpdateControllerTest extends BaseBotUnitTest {
                         .content(objectMapper.writeValueAsString(update)))
                 .andExpect(status().isOk());
         // ASSERT
-        verify(updateService, times(1)).processUpdate(any(LinkUpdateService.class));
+        verify(updateService, times(1)).processUpdate(any(LinkUpdate.class));
     }
 
     @Test
