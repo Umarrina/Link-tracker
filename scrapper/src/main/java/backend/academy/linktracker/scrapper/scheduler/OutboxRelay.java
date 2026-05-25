@@ -31,7 +31,9 @@ public class OutboxRelay {
         for (OutboxEntity event : events) {
             try {
                 LinkUpdateRequest update = objectMapper.readValue(event.getPayload(), LinkUpdateRequest.class);
-                kafkaTemplate.send(topic, String.valueOf(update.id()), event.getPayload()).get();
+                kafkaTemplate
+                        .send(topic, String.valueOf(update.id()), event.getPayload())
+                        .get();
                 outboxRepository.markAsProcessed(event.getId());
                 log.info("Outbox event {} sent to Kafka", event.getId());
             } catch (Exception e) {

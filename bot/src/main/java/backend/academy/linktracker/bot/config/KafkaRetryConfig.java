@@ -49,8 +49,7 @@ public class KafkaRetryConfig {
 
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, String> kafkaListenerContainerFactory(
-        ConsumerFactory<String, String> consumerFactory
-    ) {
+            ConsumerFactory<String, String> consumerFactory) {
         var factory = new ConcurrentKafkaListenerContainerFactory<String, String>();
         factory.setConsumerFactory(consumerFactory);
         factory.setCommonErrorHandler(errorHandler());
@@ -61,19 +60,16 @@ public class KafkaRetryConfig {
     public DefaultErrorHandler errorHandler() {
         // DeadLetterPublishingRecoverer требует KafkaTemplate
         DeadLetterPublishingRecoverer recoverer = new DeadLetterPublishingRecoverer(
-            kafkaTemplate,
-            (record, exception) -> new TopicPartition(dlqTopic, record.partition())
-        );
+                kafkaTemplate, (record, exception) -> new TopicPartition(dlqTopic, record.partition()));
 
         FixedBackOff backOff = new FixedBackOff(backoffMs, maxAttempts - 1);
         DefaultErrorHandler handler = new DefaultErrorHandler(recoverer, backOff);
 
         // Ошибки, которые не нужно ретраить (сразу в DLQ)
         handler.addNotRetryableExceptions(
-            org.apache.kafka.common.errors.SerializationException.class,
-            com.fasterxml.jackson.core.JsonProcessingException.class,
-            IllegalArgumentException.class
-        );
+                org.apache.kafka.common.errors.SerializationException.class,
+                com.fasterxml.jackson.core.JsonProcessingException.class,
+                IllegalArgumentException.class);
 
         return handler;
     }

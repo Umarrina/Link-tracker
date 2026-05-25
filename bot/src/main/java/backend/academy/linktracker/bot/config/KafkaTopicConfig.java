@@ -26,16 +26,13 @@ public class KafkaTopicConfig {
     @Bean
     public NewTopic notificationsTopic() {
         return TopicBuilder.name(topic)
-            .partitions(partitions)
-            .replicas(replicationFactor)
-            .build();
+                .partitions(partitions)
+                .replicas(replicationFactor)
+                .build();
     }
 
     @Bean
     public NewTopic deadLetterTopic() {
-        return TopicBuilder.name(dlqTopic)
-            .partitions(1)
-            .replicas(1)
-            .build();
+        return TopicBuilder.name(dlqTopic).partitions(1).replicas(1).build();
     }
 }
