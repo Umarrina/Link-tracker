@@ -10,11 +10,12 @@ spring:
     basename: messages
     encoding: UTF-8
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
     consumer:
       group-id: bot-group
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
       properties:
         spring.json.trusted.packages: "*"
     listener:
@@ -34,6 +35,10 @@ app:
   kafka:
     topic:
       notifications: link-updates
+      dead-letter: link-updates-dlq
+    retry:
+      max-attempts: 3
+      backoff-ms: 1000
 
 logging:
   pattern:

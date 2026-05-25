@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class LinkUpdateConsumer {
+
     private static final Logger log = LoggerFactory.getLogger(LinkUpdateConsumer.class);
     private final UpdateService updateService;
     private final ObjectMapper objectMapper;
@@ -23,10 +24,11 @@ public class LinkUpdateConsumer {
     public void consume(String message) {
         try {
             LinkUpdate update = objectMapper.readValue(message, LinkUpdate.class);
-            log.info("Received update from Kafka: id={}, url={}", update.id(), update.url());
+            log.info("Received update: id={}, url={}", update.id(), update.url());
             updateService.processUpdate(update);
         } catch (Exception e) {
-            log.error("Failed to deserialize Kafka message: {}", message, e);
+            log.error("Failed to process message: {}", message, e);
+            throw new RuntimeException(e);
         }
     }
 }
