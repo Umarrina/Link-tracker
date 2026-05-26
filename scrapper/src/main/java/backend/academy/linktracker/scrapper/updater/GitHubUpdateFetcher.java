@@ -67,12 +67,14 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
     }
 
     private List<UpdateEvent> fetchIssues(String owner, String repo, Timestamp since) {
-        String url = String.format("/repos/%s/%s/issues?state=all&since=%s&type=issue", owner, repo, since);
+        String sinceIso = since.toInstant().toString();
+        String url = String.format("/repos/%s/%s/issues?state=all&since=%s", owner, repo, sinceIso);
         return fetchAndMap(url, "issue");
     }
 
     private List<UpdateEvent> fetchPullRequests(String owner, String repo, Timestamp since) {
-        String url = String.format("/repos/%s/%s/pulls?state=all&since=%s", owner, repo, since);
+        String sinceIso = since.toInstant().toString();
+        String url = String.format("/repos/%s/%s/pulls?state=all&since=%s", owner, repo, sinceIso);
         return fetchAndMap(url, "pr");
     }
 
