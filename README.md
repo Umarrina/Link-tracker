@@ -10,15 +10,17 @@ LinkTracker – Telegram-бот, который отслеживает изме�
 Создайте в **корне проекта** (`link-tracker/`) файл `.env` с точным содержимым:
 
 ```dotenv
-TELEGRAM_TOKEN=REMOVED
-GITHUB_TOKEN=REMOVED
-STACKOVERFLOW_KEY=REMOVED
-STACKOVERFLOW_ACCESS_TOKEN=REMOVED
-BOT_BASE_URL=http://localhost:8080
-SCRAPPER_BASE_URL=http://localhost:8081
-DB_NAME=link_tracker
-DB_USER=umarrina
-DB_PASSWORD=REMOVED
+TELEGRAM_TOKEN=
+GITHUB_TOKEN=
+STACKOVERFLOW_KEY=
+STACKOVERFLOW_ACCESS_KEY=
+BOT_BASE_URL=
+SCRAPPER_BASE_URL=
+DB_NAME=
+DB_USER=
+DB_PASSWORD=
+NOTIFICATION_MODE=
+KAFKA_BOOTSTRAP_SERVERS=
 ```
 ### 1. Запуск контейнеров (Windows)
 
