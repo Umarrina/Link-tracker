@@ -8,6 +8,7 @@ import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import java.lang.reflect.Field;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -18,8 +19,8 @@ class StackOverflowClientTest {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-            .options(wireMockConfig().dynamicPort())
-            .build();
+        .options(wireMockConfig().dynamicPort())
+        .build();
 
     private StackOverflowClient stackOverflowClient;
 
@@ -29,7 +30,8 @@ class StackOverflowClientTest {
         StackoverflowProperties props = new StackoverflowProperties();
         props.setKey("fake-key");
         props.setAccessToken("fake-token");
-        stackOverflowClient = new StackOverflowClient(props);
+        // Добавлен аргумент timeout
+        stackOverflowClient = new StackOverflowClient(props, Duration.ofSeconds(5));
         RestClient restClient = RestClient.builder().baseUrl(wireMock.baseUrl()).build();
         Field field = StackOverflowClient.class.getDeclaredField("restClient");
         field.setAccessible(true);
@@ -40,13 +42,13 @@ class StackOverflowClientTest {
     void fetchLastUpdatedShouldReturnDateWhen200() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-                .withQueryParam("site", equalTo("stackoverflow"))
-                .withQueryParam("key", equalTo("fake-key"))
-                .withQueryParam("access_token", equalTo("fake-token"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("""
+            .withQueryParam("site", equalTo("stackoverflow"))
+            .withQueryParam("key", equalTo("fake-key"))
+            .withQueryParam("access_token", equalTo("fake-token"))
+            .willReturn(aResponse()
+                .withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody("""
                                 {
                                   "items": [
                                     {
@@ -67,7 +69,7 @@ class StackOverflowClientTest {
     void fetchLastUpdatedShouldReturnNullWhen404() {
         // ARRANGE
         wireMock.stubFor(
-                get(urlPathEqualTo("/questions/12345")).willReturn(aResponse().withStatus(404)));
+            get(urlPathEqualTo("/questions/12345")).willReturn(aResponse().withStatus(404)));
 
         // ACT
         Timestamp result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
@@ -80,11 +82,11 @@ class StackOverflowClientTest {
     void fetchLastUpdatedShouldReturnNullWhenEmptyItems() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-                .withQueryParam("site", equalTo("stackoverflow"))
-                .willReturn(aResponse()
-                        .withStatus(200)
-                        .withHeader("Content-Type", "application/json")
-                        .withBody("{\"items\": []}")));
+            .withQueryParam("site", equalTo("stackoverflow"))
+            .willReturn(aResponse()
+                .withStatus(200)
+                .withHeader("Content-Type", "application/json")
+                .withBody("{\"items\": []}")));
 
         // ACT
         Timestamp result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");

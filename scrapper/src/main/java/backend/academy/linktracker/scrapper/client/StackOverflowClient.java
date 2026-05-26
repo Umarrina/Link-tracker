@@ -3,11 +3,14 @@ package backend.academy.linktracker.scrapper.client;
 import backend.academy.linktracker.scrapper.dto.response.StackOverflowQuestionResponse;
 import backend.academy.linktracker.scrapper.properties.StackoverflowProperties;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -19,10 +22,16 @@ public class StackOverflowClient implements LinkChecker {
 
     private final Logger log = LoggerFactory.getLogger(StackOverflowClient.class);
 
-    public StackOverflowClient(StackoverflowProperties properties) {
+    public StackOverflowClient(StackoverflowProperties properties, @Value("${app.resilience.timeout.stackoverflow:5s}") Duration timeout) {
         this.properties = properties;
         this.soPattern = Pattern.compile(properties.getUrlPattern());
-        this.restClient = RestClient.builder().baseUrl(properties.getBaseUrl()).build();
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout((int) timeout.toMillis());
+        factory.setReadTimeout((int) timeout.toMillis());
+        this.restClient = RestClient.builder()
+            .baseUrl(properties.getBaseUrl())
+            .requestFactory(factory)
+            .build();
     }
 
     public Timestamp fetchLastUpdated(String url) {
@@ -34,15 +43,15 @@ public class StackOverflowClient implements LinkChecker {
         String questionId = matcher.group(1);
         try {
             StackOverflowQuestionResponse response = restClient
-                    .get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/questions/{id}")
-                            .queryParam("site", "stackoverflow")
-                            .queryParam("key", properties.getKey())
-                            .queryParam("access_token", properties.getAccessToken())
-                            .build(questionId))
-                    .retrieve()
-                    .body(StackOverflowQuestionResponse.class);
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                    .path("/questions/{id}")
+                    .queryParam("site", "stackoverflow")
+                    .queryParam("key", properties.getKey())
+                    .queryParam("access_token", properties.getAccessToken())
+                    .build(questionId))
+                .retrieve()
+                .body(StackOverflowQuestionResponse.class);
 
             if (response == null || response.items() == null || response.items().isEmpty()) {
                 log.warn("No data for StackOverflow question {}", questionId);
