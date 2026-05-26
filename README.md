@@ -23,8 +23,8 @@ DB_PASSWORD=REMOVED
 ### 1. Запуск контейнеров (Windows)
 
 ```bash
-./mvnw.cmd clean package -DskipTests
 docker-compose up -d
+./mvnw.cmd clean package -DskipTests
 ````
 
 ### 2. Запуск приложений (Windows)
