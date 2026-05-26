@@ -9,6 +9,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.KafkaContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -20,16 +21,21 @@ public abstract class IntegrationTestBase {
 
     protected static final PostgreSQLContainer<?> POSTGRES;
     protected static final KafkaContainer KAFKA;
+    protected static final GenericContainer<?> VALKEY;
 
     static {
         POSTGRES = new PostgreSQLContainer<>(DockerImageName.parse("postgres:17"))
-                .withDatabaseName("testdb")
-                .withUsername("test")
-                .withPassword("test");
+            .withDatabaseName("testdb")
+            .withUsername("test")
+            .withPassword("test");
         POSTGRES.start();
 
         KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
         KAFKA.start();
+
+        VALKEY = new GenericContainer<>(DockerImageName.parse("valkey/valkey:8.0.1-alpine"))
+            .withExposedPorts(6379);
+        VALKEY.start();
     }
 
     @Autowired(required = false)
@@ -42,6 +48,11 @@ public abstract class IntegrationTestBase {
         registry.add("spring.datasource.password", POSTGRES::getPassword);
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
         registry.add("app.notification.mode", () -> "http");
+
+        // Redis / Valkey настройки
+        registry.add("spring.data.redis.host", VALKEY::getHost);
+        registry.add("spring.data.redis.port", () -> VALKEY.getMappedPort(6379));
+        registry.add("spring.data.redis.cluster.enabled", () -> "false");
     }
 
     @BeforeEach

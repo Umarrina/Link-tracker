@@ -27,6 +27,21 @@ spring:
       value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
     properties:
       schema.registry.url: ${SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL:http://localhost:8085}
+  cache:
+    type: redis
+    data:
+      redis:
+        cluster:
+          nodes:
+            - valkey-1:6379
+            - valkey-2:6379
+            - valkey-3:6379
+        timeout: 2000ms
+        lettuce:
+          pool:
+            max-active: 8
+            max-idle: 8
+            min-idle: 0
 
 app:
   stackoverflow:
@@ -57,3 +72,5 @@ app:
   logging:
     pattern:
       console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
+  cache:
+    ttl: 60s

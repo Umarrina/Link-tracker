@@ -11,23 +11,21 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import org.springframework.cache.annotation.Cacheable;
 import jakarta.validation.Valid;
 import java.util.List;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/links")
+@RequiredArgsConstructor
 public class LinkController {
 
     private final LinkService linkService;
     private final LinkMapper mapper;
-
-    public LinkController(LinkService linkService, LinkMapper mapper) {
-        this.linkService = linkService;
-        this.mapper = mapper;
-    }
 
     @GetMapping
     @Operation(summary = "Получить все отслеживаемые ссылки для чата")
@@ -36,6 +34,7 @@ public class LinkController {
                 @ApiResponse(responseCode = "200", description = "Ссылки успешно получены"),
                 @ApiResponse(responseCode = "404", description = "Чат не найден", content = @Content)
             })
+    @Cacheable(value = "userLinks", key = "#chatId")
     public ResponseEntity<ListLinksResponse> getLinks(@RequestHeader("Tg-Chat-Id") Long chatId) {
         List<LinkServiceData> domains = linkService.getLinks(chatId);
         List<LinkResponse> responses = domains.stream().map(mapper::toResponse).collect(Collectors.toList());
