@@ -1,11 +1,17 @@
 package backend.academy.linktracker.scrapper.cache;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
 import backend.academy.linktracker.scrapper.IntegrationTestBase;
 import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
 import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,19 +23,9 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.TestPropertySource;
 import org.testcontainers.junit.jupiter.Testcontainers;
 
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
-
 @SpringBootTest
 @Testcontainers
-@TestPropertySource(properties = {
-    "spring.kafka.admin.auto-create=false",
-    "app.kafka.topic.replication-factor=1"
-})
+@TestPropertySource(properties = {"spring.kafka.admin.auto-create=false", "app.kafka.topic.replication-factor=1"})
 public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
 
     @TestConfiguration
@@ -48,10 +44,13 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
 
     @Autowired
     private LinkService linkService;
+
     @Autowired
     private RepositoryFacade repositoryFacade;
+
     @Autowired
     private ChatRepository chatRepository;
+
     @Autowired
     private CacheManager cacheManager;
 
@@ -72,7 +71,7 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
         // Очищаем кэш и ждём, чтобы изменения применились
         cacheManager.getCache("userLinks").clear();
         await().atMost(Duration.ofSeconds(2))
-            .until(() -> cacheManager.getCache("userLinks").get(testChatId) == null);
+                .until(() -> cacheManager.getCache("userLinks").get(testChatId) == null);
     }
 
     @Test
@@ -85,7 +84,7 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
 
         // Проверяем, что значение действительно попало в кэш
         await().atMost(Duration.ofSeconds(2))
-            .until(() -> cacheManager.getCache("userLinks").get(testChatId) != null);
+                .until(() -> cacheManager.getCache("userLinks").get(testChatId) != null);
 
         linkService.removeLink(testChatId, url);
         linkService.addLink(testChatId, "https://another.com", Set.of());
@@ -100,11 +99,10 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
         // Добавляем ссылку – кэш должен заполниться
         linkService.addLink(testChatId, "https://new.com", Set.of());
 
-        await().atMost(Duration.ofSeconds(2))
-            .until(() -> {
-                var links = linkService.getLinks(testChatId);
-                return links.size() == 1 && links.get(0).url().equals("https://new.com");
-            });
+        await().atMost(Duration.ofSeconds(2)).until(() -> {
+            var links = linkService.getLinks(testChatId);
+            return links.size() == 1 && links.get(0).url().equals("https://new.com");
+        });
     }
 
     @Test
@@ -115,13 +113,13 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
         // Заполняем кэш
         linkService.getLinks(testChatId);
         await().atMost(Duration.ofSeconds(2))
-            .until(() -> cacheManager.getCache("userLinks").get(testChatId) != null);
+                .until(() -> cacheManager.getCache("userLinks").get(testChatId) != null);
 
         linkService.removeLink(testChatId, url);
 
         // Ждём, пока запись в кэше исчезнет
         await().atMost(Duration.ofSeconds(3))
-            .until(() -> cacheManager.getCache("userLinks").get(testChatId) == null);
+                .until(() -> cacheManager.getCache("userLinks").get(testChatId) == null);
 
         var afterDelete = linkService.getLinks(testChatId);
         assertThat(afterDelete).isEmpty();

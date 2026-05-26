@@ -25,16 +25,15 @@ public abstract class IntegrationTestBase {
 
     static {
         POSTGRES = new PostgreSQLContainer<>(DockerImageName.parse("postgres:17"))
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test");
+                .withDatabaseName("testdb")
+                .withUsername("test")
+                .withPassword("test");
         POSTGRES.start();
 
         KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
         KAFKA.start();
 
-        VALKEY = new GenericContainer<>(DockerImageName.parse("valkey/valkey:8.0.1-alpine"))
-            .withExposedPorts(6379);
+        VALKEY = new GenericContainer<>(DockerImageName.parse("valkey/valkey:8.0.1-alpine")).withExposedPorts(6379);
         VALKEY.start();
     }
 
