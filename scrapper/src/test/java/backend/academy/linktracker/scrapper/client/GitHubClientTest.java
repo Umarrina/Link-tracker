@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 import backend.academy.linktracker.scrapper.dto.response.GitHubRepositoryResponse;
 import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -33,7 +34,8 @@ class GitHubClientTest {
         // ARRANGE
         GithubProperties props = new GithubProperties();
         props.setToken("fake-token");
-        gitHubClient = new GitHubClient(props);
+        // Добавлен аргумент timeout
+        gitHubClient = new GitHubClient(props, Duration.ofSeconds(5));
         java.lang.reflect.Field field = GitHubClient.class.getDeclaredField("restClient");
         field.setAccessible(true);
         field.set(gitHubClient, restClient);

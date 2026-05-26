@@ -5,8 +5,11 @@ import backend.academy.linktracker.scrapper.properties.GithubProperties;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.sql.Timestamp;
+import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
@@ -16,17 +19,17 @@ public class GitHubClient implements LinkChecker {
     private final RestClient restClient;
     private final Logger log = LoggerFactory.getLogger(GitHubClient.class);
 
-    public GitHubClient(GithubProperties properties) {
+    public GitHubClient(GithubProperties properties, @Value("${app.resilience.timeout.github:5s}") Duration timeout) {
         String token = properties.getToken();
-        if (token == null || token.isBlank()) {
-            log.error("GITHUB TOKEN IS MISSING - API calls will fail!");
-        } else if (token.contains(" ") || token.contains("\n") || token.contains("\r")) {
-            log.warn("Token contains whitespace characters!");
-        }
+
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout((int) timeout.toMillis());
+        factory.setReadTimeout((int) timeout.toMillis());
         this.restClient = RestClient.builder()
-                .baseUrl(properties.getBaseUrl())
-                .defaultHeader("Authorization", "Bearer " + token)
-                .build();
+            .baseUrl(properties.getBaseUrl())
+            .defaultHeader("Authorization", "Bearer " + token)
+            .requestFactory(factory)
+            .build();
     }
 
     @Override
