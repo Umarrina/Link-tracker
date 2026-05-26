@@ -16,6 +16,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - link-tracker-net
 
   kafka-1:
     image: confluentinc/cp-kafka:7.4.0
@@ -43,6 +45,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - link-tracker-net
 
   kafka-2:
     image: confluentinc/cp-kafka:7.4.0
@@ -70,6 +74,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - link-tracker-net
 
   kafka-3:
     image: confluentinc/cp-kafka:7.4.0
@@ -97,6 +103,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - link-tracker-net
 
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
@@ -109,6 +117,8 @@ services:
       - kafka-1
       - kafka-2
       - kafka-3
+    networks:
+      - link-tracker-net
 
   schema-registry:
     image: confluentinc/cp-schema-registry:7.8.0
@@ -122,6 +132,8 @@ services:
       - kafka-1
       - kafka-2
       - kafka-3
+    networks:
+      - link-tracker-net
 
   scrapper:
     build:
@@ -147,6 +159,8 @@ services:
       APP_STACKOVERFLOW_ACCESS_TOKEN: ${STACKOVERFLOW_ACCESS_KEY}
     env_file:
       - .env
+    networks:
+      - link-tracker-net
 
   bot:
     build:
@@ -167,9 +181,66 @@ services:
       APP_NOTIFICATION_MODE: kafka
     env_file:
       - .env
+    networks:
+      - link-tracker-net
+
+  valkey-1:
+    image: valkey/valkey:8.0.1-alpine
+    container_name: valkey-1
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports:
+      - "6379:6379"
+    volumes:
+      - valkey1_data:/data
+    networks:
+      - link-tracker-net
+
+  valkey-2:
+    image: valkey/valkey:8.0.1-alpine
+    container_name: valkey-2
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports:
+      - "6380:6379"
+    volumes:
+      - valkey2_data:/data
+    networks:
+      - link-tracker-net
+
+  valkey-3:
+    image: valkey/valkey:8.0.1-alpine
+    container_name: valkey-3
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    ports:
+      - "6381:6379"
+    volumes:
+      - valkey3_data:/data
+    networks:
+      - link-tracker-net
+
+  valkey-cluster-init:
+    image: valkey/valkey:8.0.1-alpine
+    container_name: valkey-cluster-init
+    depends_on:
+      - valkey-1
+      - valkey-2
+      - valkey-3
+    entrypoint: >
+      sh -c "
+        sleep 10 &&
+        echo 'yes' | valkey-cli --cluster create valkey-1:6379 valkey-2:6379 valkey-3:6379 --cluster-replicas 0
+      "
+    networks:
+      - link-tracker-net
+
+networks:
+  link-tracker-net:
+    driver: bridge
 
 volumes:
   postgres_data:
   kafka1_data:
   kafka2_data:
   kafka3_data:
+  valkey1_data:
+  valkey2_data:
+  valkey3_data:
