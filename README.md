@@ -26,6 +26,7 @@ KAFKA_BOOTSTRAP_SERVERS=
 
 ```bash
 ./mvnw.cmd clean package -DskipTests
+
 docker-compose up -d
 ````
 
