@@ -1,0 +1,11 @@
+spring:
+  kafka:
+    admin:
+      auto-create: false
+    properties:
+      schema.registry.url: http://localhost:8085
+app:
+  kafka:
+    topic:
+      partitions: 1
+      replication-factor: 1
