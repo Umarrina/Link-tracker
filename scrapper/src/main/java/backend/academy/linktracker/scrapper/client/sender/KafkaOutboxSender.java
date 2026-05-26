@@ -7,15 +7,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.Timestamp;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "app.notification.mode", havingValue = "kafka-outbox", matchIfMissing = true)
 public class KafkaOutboxSender implements NotificationSender {
 
     private final OutboxRepository outboxRepository;
     private final ObjectMapper objectMapper;
+    private static final Logger log = LoggerFactory.getLogger(KafkaOutboxSender.class);
 
     @Override
     @Transactional
@@ -30,7 +35,7 @@ public class KafkaOutboxSender implements NotificationSender {
             outbox.setCreatedAt(Timestamp.from(Instant.now()));
             outboxRepository.save(outbox);
         } catch (Exception e) {
-            throw new RuntimeException("Failed to save outbox event", e);
+            log.error("Failed to save outbox event for update id={}. Event will be lost.", update.id(), e);
         }
     }
 }

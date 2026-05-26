@@ -20,39 +20,22 @@ DB_NAME=link_tracker
 DB_USER=umarrina
 DB_PASSWORD=REMOVED
 ```
-
-### 1. Запуск базы данных PostgreSQL через Docker
-
-Убедитесь, что Docker запущен. В корне проекта выполните:
+### 1. Запуск контейнеров (Windows)
 
 ```bash
-docker-compose up -d postgres
-```
+./mvnw.cmd clean package -DskipTests
+docker-compose up -d
+````
 
-### 2. Запуск scrapper (обработчик ссылок)
+### 2. Запуск приложений (Windows)
 
-**Откройте первый терминал** в корне проекта и выполните:
-
-```bash
-./mvnw spring-boot:run -pl scrapper
-```
-
-### 3. Запуск bot (телеграм-бот)
-
-**Откройте второй терминал** (не закрывая первый) и выполните:
+Используйте скрипт run-all.bat (находится в корне проекта).
 
 ```bash
-./mvnw spring-boot:run -pl bot
+.\run-all.bat
 ```
 
-Бот запустится на порту **8080** и сразу начнёт отвечать на команды в Telegram.
-
-### 4. Остановка
-
-- Нажмите `Ctrl+C` в каждом терминале, чтобы остановить приложения.
-- Остановите контейнер: `docker-compose down`.
-
-### 5. Запуск тестов
+### 3. Запуск тестов
 
 ```bash
 ./mvnw test
