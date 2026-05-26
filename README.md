@@ -22,13 +22,14 @@ DB_PASSWORD=
 NOTIFICATION_MODE=
 KAFKA_BOOTSTRAP_SERVERS=
 ```
+
 ### 1. Запуск контейнеров (Windows)
 
 ```bash
 ./mvnw.cmd clean package -DskipTests
 
 docker-compose up -d
-````
+```
 
 ### 2. Запуск тестов
 
