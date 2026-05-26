@@ -22,7 +22,10 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.TestPropertySource;
 
-@TestPropertySource(properties = "app.access-type=ORM")
+@TestPropertySource(properties = {
+    "app.access-type=ORM",
+    "spring.cache.type=none"
+})
 @Import(LinkServiceIntegrationJPATest.StubConfig.class)
 class LinkServiceIntegrationJPATest extends IntegrationTestBase {
 
@@ -67,7 +70,7 @@ class LinkServiceIntegrationJPATest extends IntegrationTestBase {
         chatRepository.save(new Chat(101L));
         linkService.addLink(101L, "https://github.com/dup", Set.of());
         assertThatThrownBy(() -> linkService.addLink(101L, "https://github.com/dup", Set.of()))
-                .isInstanceOf(LinkAlreadyExistsException.class);
+            .isInstanceOf(LinkAlreadyExistsException.class);
     }
 
     @Test

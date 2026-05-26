@@ -2,12 +2,10 @@ server:
   port: 8081
 
 spring:
-  config:
-    import: optional:file:.env[.properties]
   application:
     name: scrapper
   datasource:
-    url: jdbc:postgresql://localhost:5434/${DB_NAME}
+    url: jdbc:postgresql://postgres:5432/${DB_NAME}
     username: ${DB_USER}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
@@ -23,45 +21,56 @@ spring:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.xml
   kafka:
-    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer   # исправлено
-    consumer:
-      group-id: bot-group
-      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      enable-auto-commit: false
-    listener:
-      ack-mode: manual
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
+    properties:
+      schema.registry.url: ${SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL:http://localhost:8085}
+  cache:
+    type: redis
+    data:
+      redis:
+        cluster:
+          nodes:
+            - valkey-1:6379
+            - valkey-2:6379
+            - valkey-3:6379
+        timeout: 2000ms
+        lettuce:
+          pool:
+            max-active: 8
+            max-idle: 8
+            min-idle: 0
 
 app:
   stackoverflow:
-    key: ${STACKOVERFLOW_KEY}
-    access-token: ${STACKOVERFLOW_ACCESS_TOKEN}
+    key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
+    access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
     base-url: https://api.stackexchange.com/2.3
     url-pattern: https?://stackoverflow\.com/questions/(\d+)/?
   github:
-    token: ${GITHUB_TOKEN}
+    token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
     base-url: https://api.github.com
     url-pattern: https?://github\.com/([^/]+)/([^/]+)/?
   bot:
-    base-url: ${BOT_BASE_URL:http://localhost:8080}
+    base-url: ${SCRAPPER_BASE_URL:http://localhost:8080}
   scheduler:
     interval: 60000
     batch-size: 100
     threads: 4
     preview-max-length: 200
   access:
-    access-type: ORM
+    access-type: ORM # или SQL – выбор реализации
   notification:
-    mode: ${NOTIFICATION_MODE:kafka}
+    mode: ${APP_NOTIFICATION_MODE:kafka}
   kafka:
     topic:
       notifications: link-updates
       partitions: 3
-      replication-factor: 1
-
-logging:
-  pattern:
-    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
+      replication-factor: 3
+  logging:
+    pattern:
+      console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
+  cache:
+    ttl: 60s
