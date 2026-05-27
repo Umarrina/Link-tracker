@@ -5,5 +5,4 @@ import org.springframework.context.annotation.EnableAspectJAutoProxy;
 
 @Configuration
 @EnableAspectJAutoProxy
-public class Resilience4jAspectConfig {
-}
+public class Resilience4jAspectConfig {}

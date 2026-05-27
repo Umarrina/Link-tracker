@@ -20,7 +20,7 @@ public class MigrationTest extends IntegrationTestBase {
                 "select table_name from INFORMATION_SCHEMA.TABLES where table_schema = 'public'", String.class);
         List<String> appTables =
                 tables.stream().filter(t -> !t.startsWith("databasechangelog")).toList();
-        assertThat(appTables).containsExactlyInAnyOrder("chats", "links", "subscriptions", "link_tags", "outbox");
+        assertThat(appTables).containsExactlyInAnyOrder("chats", "links", "subscriptions", "link_tags");
 
         List<String> indexes =
                 jdbcTemplate.queryForList("select indexname from pg_indexes where schemaname = 'public'", String.class);
