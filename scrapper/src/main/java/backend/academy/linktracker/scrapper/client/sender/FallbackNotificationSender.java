@@ -2,11 +2,11 @@ package backend.academy.linktracker.scrapper.client.sender;
 
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
-import java.util.concurrent.TimeUnit;
 
 @Component
 @ConditionalOnProperty(name = "app.notification.mode", havingValue = "http")
@@ -18,9 +18,10 @@ public class FallbackNotificationSender implements NotificationSender {
     private final KafkaNotificationSender kafkaSender;
     private final CircuitBreaker circuitBreaker;
 
-    public FallbackNotificationSender(HttpNotificationSender httpSender,
-                                      KafkaNotificationSender kafkaSender,
-                                      CircuitBreaker httpNotificationCircuitBreaker) {
+    public FallbackNotificationSender(
+            HttpNotificationSender httpSender,
+            KafkaNotificationSender kafkaSender,
+            CircuitBreaker httpNotificationCircuitBreaker) {
         this.httpSender = httpSender;
         this.kafkaSender = kafkaSender;
         this.circuitBreaker = httpNotificationCircuitBreaker;

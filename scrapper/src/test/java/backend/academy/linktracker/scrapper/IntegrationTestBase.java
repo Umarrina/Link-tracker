@@ -2,8 +2,8 @@ package backend.academy.linktracker.scrapper;
 
 import static org.awaitility.Awaitility.await;
 
-import java.util.concurrent.TimeUnit;
 import backend.academy.linktracker.scrapper.config.TestKafkaNotificationSenderConfig;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
