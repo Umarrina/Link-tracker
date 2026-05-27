@@ -73,8 +73,4 @@ public class LinkController {
         linkService.removeLink(chatId, request.link());
         return ResponseEntity.ok(new LinkResponse(null, request.link(), null, List.of()));
     }
-
-    private ResponseEntity<ApiErrorResponse> rateLimitFallback(Throwable t) {
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
-    }
 }
