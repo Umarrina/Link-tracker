@@ -66,9 +66,9 @@ public class EndToEndContainersTest {
 
     @Container
     static GenericContainer<?> valkey = new GenericContainer<>("valkey/valkey:8.0.1-alpine")
-        .withNetwork(NETWORK)
-        .withNetworkAliases("valkey")
-        .withExposedPorts(6379);
+            .withNetwork(NETWORK)
+            .withNetworkAliases("valkey")
+            .withExposedPorts(6379);
 
     @Container
     static GenericContainer<?> scrapper = new GenericContainer<>(JAVA_IMAGE)
