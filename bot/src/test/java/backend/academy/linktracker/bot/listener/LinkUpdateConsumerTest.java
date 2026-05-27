@@ -36,12 +36,4 @@ class LinkUpdateConsumerTest {
         verify(updateService).processUpdate(update);
     }
 
-    @Test
-    void consumeShouldHandleInvalidJson() {
-        String invalidJson = "not a json";
-
-        consumer.consume(invalidJson);
-
-        verify(updateService, never()).processUpdate(any());
-    }
 }

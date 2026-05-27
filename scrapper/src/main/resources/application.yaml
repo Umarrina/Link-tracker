@@ -26,16 +26,23 @@ spring:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer   # исправлено
+    consumer:
+      group-id: bot-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+    listener:
+      ack-mode: manual
 
 app:
   stackoverflow:
-    key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
-    access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
+    key: ${STACKOVERFLOW_KEY}
+    access-token: ${STACKOVERFLOW_ACCESS_TOKEN}
     base-url: https://api.stackexchange.com/2.3
     url-pattern: https?://stackoverflow\.com/questions/(\d+)/?
   github:
-    token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
+    token: ${GITHUB_TOKEN}
     base-url: https://api.github.com
     url-pattern: https?://github\.com/([^/]+)/([^/]+)/?
   bot:
@@ -46,7 +53,7 @@ app:
     threads: 4
     preview-max-length: 200
   access:
-    access-type: ORM # или SQL – выбор реализации
+    access-type: ORM
   notification:
     mode: ${NOTIFICATION_MODE:kafka}
   kafka:
@@ -55,7 +62,6 @@ app:
       partitions: 3
       replication-factor: 1
 
-  logging:
-    pattern:
-      console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
-
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"

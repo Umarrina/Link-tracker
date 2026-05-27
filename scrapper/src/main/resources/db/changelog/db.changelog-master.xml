@@ -6,6 +6,5 @@
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
 
     <include file="/db/changelog/changesets/hw3/db.changelog-hw3.xml" relativeToChangelogFile="false"/>
-    <include file="/db/changelog/changesets/hw5/db.changelog-hw5.xml" relativeToChangelogFile="false"/>
 
 </databaseChangeLog>
