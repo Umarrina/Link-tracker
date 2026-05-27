@@ -2,9 +2,9 @@ package backend.academy.linktracker.bot.listener;
 
 import static org.mockito.Mockito.*;
 
+import backend.academy.linktracker.avro.LinkUpdateEvent;
 import backend.academy.linktracker.bot.dto.LinkUpdate;
 import backend.academy.linktracker.bot.service.UpdateService;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,20 +19,23 @@ class LinkUpdateConsumerTest {
     private UpdateService updateService;
 
     private LinkUpdateConsumer consumer;
-    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @BeforeEach
     void setUp() {
-        consumer = new LinkUpdateConsumer(updateService, objectMapper);
+        consumer = new LinkUpdateConsumer(updateService);
     }
 
     @Test
-    void consumeShouldCallProcessUpdate() throws Exception {
-        LinkUpdate update = new LinkUpdate(1L, "https://example.com", "desc", List.of(123L));
-        String json = objectMapper.writeValueAsString(update);
+    void consumeShouldCallProcessUpdate() {
+        LinkUpdateEvent avroEvent = LinkUpdateEvent.newBuilder()
+                .setId(1L)
+                .setUrl("https://example.com")
+                .setDescription("desc")
+                .setTgChatIds(List.of(123L))
+                .build();
 
-        consumer.consume(json);
+        consumer.consume(avroEvent);
 
-        verify(updateService).processUpdate(update);
+        verify(updateService).processUpdate(any(LinkUpdate.class));
     }
 }

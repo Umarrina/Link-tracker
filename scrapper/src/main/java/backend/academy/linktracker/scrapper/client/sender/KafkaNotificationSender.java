@@ -1,35 +1,43 @@
 package backend.academy.linktracker.scrapper.client.sender;
 
+import backend.academy.linktracker.avro.LinkUpdateEvent;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
-@Slf4j
 @Component
-@ConditionalOnProperty(name = "app.notification.mode", havingValue = "kafka")
 @RequiredArgsConstructor
+@ConditionalOnProperty(name = "app.notification.mode", havingValue = "kafka")
 public class KafkaNotificationSender implements NotificationSender {
 
-    private final KafkaTemplate<String, String> kafkaTemplate;
-    private final ObjectMapper objectMapper;
+    private static final Logger log = LoggerFactory.getLogger(KafkaNotificationSender.class);
 
-    @Value("${app.kafka.topic.notifications}")
-    private String topic;
+    private final KafkaTemplate<String, LinkUpdateEvent> kafkaTemplate;
+    private final String topic = "link-updates";
 
     @Override
     public void send(LinkUpdateRequest update) {
-        try {
-            String json = objectMapper.writeValueAsString(update);
-            kafkaTemplate.send(topic, String.valueOf(update.id()), json).get();
-            log.info("Sent update to Kafka: id={}", update.id());
-        } catch (Exception e) {
-            log.error("Failed to send update to Kafka", e);
-            throw new RuntimeException(e);
-        }
+        LinkUpdateEvent event = LinkUpdateEvent.newBuilder()
+                .setId(update.id())
+                .setUrl(update.url())
+                .setDescription(update.description())
+                .setTgChatIds(update.tgChatIds())
+                .build();
+        String key = String.valueOf(update.id());
+        kafkaTemplate.send(topic, key, event).whenComplete((result, ex) -> {
+            if (ex != null) {
+                log.error("Failed to send update to Kafka: id={}, url={}", update.id(), update.url(), ex);
+            } else {
+                log.info(
+                        "Update sent to Kafka: topic={}, offset={}, key={}",
+                        result.getRecordMetadata().topic(),
+                        result.getRecordMetadata().offset(),
+                        key);
+            }
+        });
     }
 }

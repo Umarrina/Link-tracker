@@ -19,7 +19,7 @@ public class MigrationTest extends IntegrationTestBase {
         List<String> tables = jdbcTemplate.queryForList(
                 "select table_name from INFORMATION_SCHEMA.TABLES where table_schema = 'public'", String.class);
         List<String> appTables =
-                tables.stream().filter(t -> !t.startsWith("databasechangelog")).toList();
+                tables.stream().filter(t -> !gitt.startsWith("databasechangelog")).toList();
         assertThat(appTables).containsExactlyInAnyOrder("chats", "links", "subscriptions", "link_tags", "outbox");
 
         List<String> indexes =

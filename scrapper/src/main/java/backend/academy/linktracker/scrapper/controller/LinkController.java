@@ -2,7 +2,6 @@ package backend.academy.linktracker.scrapper.controller;
 
 import backend.academy.linktracker.scrapper.dto.request.AddLinkRequest;
 import backend.academy.linktracker.scrapper.dto.request.RemoveLinkRequest;
-import backend.academy.linktracker.scrapper.dto.response.ApiErrorResponse;
 import backend.academy.linktracker.scrapper.dto.response.LinkResponse;
 import backend.academy.linktracker.scrapper.dto.response.ListLinksResponse;
 import backend.academy.linktracker.scrapper.service.LinkService;
@@ -17,7 +16,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -72,9 +70,5 @@ public class LinkController {
             @RequestHeader("Tg-Chat-Id") Long chatId, @Valid @RequestBody RemoveLinkRequest request) {
         linkService.removeLink(chatId, request.link());
         return ResponseEntity.ok(new LinkResponse(null, request.link(), null, List.of()));
-    }
-
-    private ResponseEntity<ApiErrorResponse> rateLimitFallback(Throwable t) {
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
     }
 }
