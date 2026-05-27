@@ -26,10 +26,10 @@ public class GitHubClient implements LinkChecker {
         factory.setConnectTimeout((int) timeout.toMillis());
         factory.setReadTimeout((int) timeout.toMillis());
         this.restClient = RestClient.builder()
-            .baseUrl(properties.getBaseUrl())
-            .defaultHeader("Authorization", "Bearer " + token)
-            .requestFactory(factory)
-            .build();
+                .baseUrl(properties.getBaseUrl())
+                .defaultHeader("Authorization", "Bearer " + token)
+                .requestFactory(factory)
+                .build();
     }
 
     @Override

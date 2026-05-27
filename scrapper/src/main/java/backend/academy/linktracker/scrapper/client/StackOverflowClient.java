@@ -22,16 +22,17 @@ public class StackOverflowClient implements LinkChecker {
 
     private final Logger log = LoggerFactory.getLogger(StackOverflowClient.class);
 
-    public StackOverflowClient(StackoverflowProperties properties, @Value("${app.resilience.timeout.stackoverflow:5s}") Duration timeout) {
+    public StackOverflowClient(
+            StackoverflowProperties properties, @Value("${app.resilience.timeout.stackoverflow:5s}") Duration timeout) {
         this.properties = properties;
         this.soPattern = Pattern.compile(properties.getUrlPattern());
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout((int) timeout.toMillis());
         factory.setReadTimeout((int) timeout.toMillis());
         this.restClient = RestClient.builder()
-            .baseUrl(properties.getBaseUrl())
-            .requestFactory(factory)
-            .build();
+                .baseUrl(properties.getBaseUrl())
+                .requestFactory(factory)
+                .build();
     }
 
     public Timestamp fetchLastUpdated(String url) {
@@ -43,15 +44,15 @@ public class StackOverflowClient implements LinkChecker {
         String questionId = matcher.group(1);
         try {
             StackOverflowQuestionResponse response = restClient
-                .get()
-                .uri(uriBuilder -> uriBuilder
-                    .path("/questions/{id}")
-                    .queryParam("site", "stackoverflow")
-                    .queryParam("key", properties.getKey())
-                    .queryParam("access_token", properties.getAccessToken())
-                    .build(questionId))
-                .retrieve()
-                .body(StackOverflowQuestionResponse.class);
+                    .get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/questions/{id}")
+                            .queryParam("site", "stackoverflow")
+                            .queryParam("key", properties.getKey())
+                            .queryParam("access_token", properties.getAccessToken())
+                            .build(questionId))
+                    .retrieve()
+                    .body(StackOverflowQuestionResponse.class);
 
             if (response == null || response.items() == null || response.items().isEmpty()) {
                 log.warn("No data for StackOverflow question {}", questionId);

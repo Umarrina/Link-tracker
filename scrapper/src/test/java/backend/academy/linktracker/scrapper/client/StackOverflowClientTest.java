@@ -19,8 +19,8 @@ class StackOverflowClientTest {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-        .options(wireMockConfig().dynamicPort())
-        .build();
+            .options(wireMockConfig().dynamicPort())
+            .build();
 
     private StackOverflowClient stackOverflowClient;
 
@@ -42,13 +42,13 @@ class StackOverflowClientTest {
     void fetchLastUpdatedShouldReturnDateWhen200() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-            .withQueryParam("site", equalTo("stackoverflow"))
-            .withQueryParam("key", equalTo("fake-key"))
-            .withQueryParam("access_token", equalTo("fake-token"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("""
+                .withQueryParam("site", equalTo("stackoverflow"))
+                .withQueryParam("key", equalTo("fake-key"))
+                .withQueryParam("access_token", equalTo("fake-token"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
                                 {
                                   "items": [
                                     {
@@ -69,7 +69,7 @@ class StackOverflowClientTest {
     void fetchLastUpdatedShouldReturnNullWhen404() {
         // ARRANGE
         wireMock.stubFor(
-            get(urlPathEqualTo("/questions/12345")).willReturn(aResponse().withStatus(404)));
+                get(urlPathEqualTo("/questions/12345")).willReturn(aResponse().withStatus(404)));
 
         // ACT
         Timestamp result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
@@ -82,11 +82,11 @@ class StackOverflowClientTest {
     void fetchLastUpdatedShouldReturnNullWhenEmptyItems() {
         // ARRANGE
         wireMock.stubFor(get(urlPathEqualTo("/questions/12345"))
-            .withQueryParam("site", equalTo("stackoverflow"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("{\"items\": []}")));
+                .withQueryParam("site", equalTo("stackoverflow"))
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"items\": []}")));
 
         // ACT
         Timestamp result = stackOverflowClient.fetchLastUpdated("https://stackoverflow.com/questions/12345");
