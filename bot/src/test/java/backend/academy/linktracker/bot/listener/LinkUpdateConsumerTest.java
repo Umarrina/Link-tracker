@@ -35,5 +35,4 @@ class LinkUpdateConsumerTest {
 
         verify(updateService).processUpdate(update);
     }
-
 }

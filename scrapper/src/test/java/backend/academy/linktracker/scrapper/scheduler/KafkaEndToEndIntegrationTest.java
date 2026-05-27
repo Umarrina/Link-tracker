@@ -51,13 +51,13 @@ import org.testcontainers.utility.DockerImageName;
 class KafkaEndToEndIntegrationTest {
 
     private static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>(
-        DockerImageName.parse("postgres:17"))
-        .withDatabaseName("testdb")
-        .withUsername("test")
-        .withPassword("test");
+                    DockerImageName.parse("postgres:17"))
+            .withDatabaseName("testdb")
+            .withUsername("test")
+            .withPassword("test");
 
     private static final KafkaContainer KAFKA =
-        new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
+            new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
 
     static {
         POSTGRES.start();
@@ -66,8 +66,8 @@ class KafkaEndToEndIntegrationTest {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-        .options(WireMockConfiguration.wireMockConfig().dynamicPort())
-        .build();
+            .options(WireMockConfiguration.wireMockConfig().dynamicPort())
+            .build();
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
@@ -117,34 +117,34 @@ class KafkaEndToEndIntegrationTest {
 
         receivedMessages = new LinkedBlockingQueue<>();
         Map<String, Object> config = Map.of(
-            ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
-            KAFKA.getBootstrapServers(),
-            ConsumerConfig.GROUP_ID_CONFIG,
-            "test-group",
-            ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
-            "earliest",
-            ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
-            StringDeserializer.class,
-            ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
-            StringDeserializer.class);
+                ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG,
+                KAFKA.getBootstrapServers(),
+                ConsumerConfig.GROUP_ID_CONFIG,
+                "test-group",
+                ConsumerConfig.AUTO_OFFSET_RESET_CONFIG,
+                "earliest",
+                ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class,
+                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
+                StringDeserializer.class);
         testConsumer = new KafkaConsumer<>(config);
         testConsumer.subscribe(List.of("link-updates"));
 
         new Thread(() -> {
-            while (true) {
-                ConsumerRecords<String, String> records = testConsumer.poll(Duration.ofMillis(500));
-                records.forEach(record -> {
-                    try {
-                        LinkUpdateRequest request =
-                            objectMapper.readValue(record.value(), LinkUpdateRequest.class);
-                        receivedMessages.offer(request);
-                    } catch (Exception e) {
-                        // ignore
+                    while (true) {
+                        ConsumerRecords<String, String> records = testConsumer.poll(Duration.ofMillis(500));
+                        records.forEach(record -> {
+                            try {
+                                LinkUpdateRequest request =
+                                        objectMapper.readValue(record.value(), LinkUpdateRequest.class);
+                                receivedMessages.offer(request);
+                            } catch (Exception e) {
+                                // ignore
+                            }
+                        });
                     }
-                });
-            }
-        })
-            .start();
+                })
+                .start();
     }
 
     @Test
@@ -159,16 +159,16 @@ class KafkaEndToEndIntegrationTest {
         linkRepository.save(link);
 
         wireMock.stubFor(get("/repos/owner/repo")
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("{\"updated_at\":\"2025-04-11T12:00:00Z\"}")));
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("{\"updated_at\":\"2025-04-11T12:00:00Z\"}")));
 
         wireMock.stubFor(get(urlPathMatching("/repos/owner/repo/issues.*"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("""
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("""
                                 [
                                   {
                                     "title": "Bug in code",
@@ -180,10 +180,10 @@ class KafkaEndToEndIntegrationTest {
                                 """)));
 
         wireMock.stubFor(get(urlPathMatching("/repos/owner/repo/pulls.*"))
-            .willReturn(aResponse()
-                .withStatus(200)
-                .withHeader("Content-Type", "application/json")
-                .withBody("[]")));
+                .willReturn(aResponse()
+                        .withStatus(200)
+                        .withHeader("Content-Type", "application/json")
+                        .withBody("[]")));
 
         scheduler.update();
 
