@@ -12,11 +12,10 @@ spring:
     consumer:
       group-id: bot-group
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
-      value-deserializer: io.confluent.kafka.serializers.KafkaAvroDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringSerializer
       enable-auto-commit: false
       properties:
         schema.registry.url: ${SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL:http://localhost:8085}
-        specific.avro.reader: true
     listener:
       ack-mode: manual
 

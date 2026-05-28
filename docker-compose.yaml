@@ -120,21 +120,6 @@ services:
     networks:
       - link-tracker-net
 
-  schema-registry:
-    image: confluentinc/cp-schema-registry:7.8.0
-    ports:
-      - "8085:8085"
-    environment:
-      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka-1:9092,kafka-2:9092,kafka-3:9092
-      SCHEMA_REGISTRY_HOST_NAME: schema-registry
-      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8085
-    depends_on:
-      - kafka-1
-      - kafka-2
-      - kafka-3
-    networks:
-      - link-tracker-net
-
   scrapper:
     build:
       context: ./scrapper
@@ -146,13 +131,11 @@ services:
       - kafka-2
       - kafka-3
       - postgres
-      - schema-registry
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
       SPRING_DATASOURCE_USERNAME: ${DB_USER}
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
-      SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL: http://schema-registry:8085
       APP_NOTIFICATION_MODE: kafka
       APP_GITHUB_TOKEN: ${GITHUB_TOKEN}
       APP_STACKOVERFLOW_KEY: ${STACKOVERFLOW_KEY}
@@ -175,7 +158,6 @@ services:
       - scrapper
     environment:
       SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
-      SPRING_KAFKA_PROPERTIES_SCHEMA_REGISTRY_URL: http://schema-registry:8085
       TELEGRAM_TOKEN: ${TELEGRAM_TOKEN}
       SCRAPPER_BASE_URL: http://scrapper:8081
       APP_NOTIFICATION_MODE: kafka

@@ -19,9 +19,9 @@ public class FallbackNotificationSender implements NotificationSender {
     private final CircuitBreaker circuitBreaker;
 
     public FallbackNotificationSender(
-            HttpNotificationSender httpSender,
-            KafkaNotificationSender kafkaSender,
-            CircuitBreaker httpNotificationCircuitBreaker) {
+        HttpNotificationSender httpSender,
+        KafkaNotificationSender kafkaSender,
+        CircuitBreaker httpNotificationCircuitBreaker) {
         this.httpSender = httpSender;
         this.kafkaSender = kafkaSender;
         this.circuitBreaker = httpNotificationCircuitBreaker;

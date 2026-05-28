@@ -2,10 +2,9 @@ package backend.academy.linktracker.bot.listener;
 
 import static org.mockito.Mockito.*;
 
-import backend.academy.linktracker.avro.LinkUpdateEvent;
 import backend.academy.linktracker.bot.dto.LinkUpdate;
 import backend.academy.linktracker.bot.service.UpdateService;
-import java.util.List;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,23 +18,32 @@ class LinkUpdateConsumerTest {
     private UpdateService updateService;
 
     private LinkUpdateConsumer consumer;
+    private ObjectMapper objectMapper;
 
     @BeforeEach
     void setUp() {
-        consumer = new LinkUpdateConsumer(updateService);
+        objectMapper = new ObjectMapper();
+        consumer = new LinkUpdateConsumer(updateService, objectMapper);
     }
 
     @Test
-    void consumeShouldCallProcessUpdate() {
-        LinkUpdateEvent avroEvent = LinkUpdateEvent.newBuilder()
-                .setId(1L)
-                .setUrl("https://example.com")
-                .setDescription("desc")
-                .setTgChatIds(List.of(123L))
-                .build();
+    void consumeShouldCallProcessUpdate() throws Exception {
+        LinkUpdate update = new LinkUpdate(1L, "https://example.com", "desc", java.util.List.of(123L));
+        String json = objectMapper.writeValueAsString(update);
 
-        consumer.consume(avroEvent);
+        consumer.consume(json);
 
-        verify(updateService).processUpdate(any(LinkUpdate.class));
+        verify(updateService).processUpdate(argThat(u ->
+            u.id().equals(1L) && u.url().equals("https://example.com")
+        ));
+    }
+
+    @Test
+    void consumeShouldHandleInvalidJson() {
+        String invalidJson = "not a json";
+
+        consumer.consume(invalidJson);
+
+        verifyNoInteractions(updateService);
     }
 }
