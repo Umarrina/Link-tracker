@@ -1,11 +1,56 @@
 spring:
   kafka:
     admin:
-      auto-create: false
-    properties:
-      schema.registry.url: http://localhost:8085
+      replication-factor: 1
+    producer:
+      properties:
+        default.replication.factor: 1
+    topic:
+      replication-factor: 1
+    consumer:
+      auto-offset-reset: earliest
+  cache:
+    type: none
 app:
   kafka:
     topic:
       partitions: 1
       replication-factor: 1
+  resilience:
+    ratelimiter:
+      enabled: true
+      limit-for-period: 2
+      limit-refresh-period: 1s
+      timeout-duration: 100ms
+    github:
+      token: fake-token-for-tests
+
+resilience4j:
+  retry:
+    instances:
+      githubClient:
+        maxAttempts: 3
+        waitDuration: 100ms
+        retryExceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - java.io.IOException
+        ignoreExceptions:
+          - org.springframework.web.client.HttpClientErrorException
+  circuitbreaker:
+    instances:
+      githubClient:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 2s
+        permittedNumberOfCallsInHalfOpenState: 2
+      httpNotificationSender:
+        failureRateThreshold: 100
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        waitDurationInOpenState: 5s
+
+logging:
+  level:
+    org.springframework.cache: DEBUG
+    org.springframework.data.redis.cache: DEBUG

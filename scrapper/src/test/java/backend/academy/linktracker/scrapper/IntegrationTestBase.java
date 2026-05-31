@@ -1,9 +1,5 @@
 package backend.academy.linktracker.scrapper;
 
-import static org.awaitility.Awaitility.await;
-
-import java.time.Duration;
-import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,6 +12,11 @@ import org.testcontainers.containers.PostgreSQLContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
+
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
+
+import static org.awaitility.Awaitility.await;
 
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -31,15 +32,10 @@ public abstract class IntegrationTestBase {
             .withUsername("test")
             .withPassword("test")
             .withStartupAttempts(3)
-            .withReuse(true);
+            .withCommand("postgres -c max_connections=200");
         POSTGRES.start();
 
         KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"))
-            // Исправляем конфигурацию, чтобы listener BROKER был определён
-            .withEnv("KAFKA_LISTENERS", "PLAINTEXT://0.0.0.0:9092,BROKER://0.0.0.0:9093")
-            .withEnv("KAFKA_ADVERTISED_LISTENERS", "PLAINTEXT://localhost:9092,BROKER://localhost:9093")
-            .withEnv("KAFKA_LISTENER_SECURITY_PROTOCOL_MAP", "PLAINTEXT:PLAINTEXT,BROKER:PLAINTEXT")
-            .withEnv("KAFKA_INTER_BROKER_LISTENER_NAME", "BROKER")
             .withEnv("KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR", "1")
             .withEnv("KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR", "1")
             .withEnv("KAFKA_TRANSACTION_STATE_LOG_MIN_ISR", "1")
@@ -54,7 +50,7 @@ public abstract class IntegrationTestBase {
         VALKEY.start();
     }
 
-    @Autowired(required = false)
+    @Autowired
     protected JdbcTemplate jdbcTemplate;
 
     @DynamicPropertySource
@@ -62,20 +58,21 @@ public abstract class IntegrationTestBase {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
-        registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
-        registry.add("app.notification.mode", () -> "http"); // для тестов без Kafka
 
-        // Redis / Valkey настройки
+        registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
+        registry.add("spring.kafka.admin.replication-factor", () -> "1");
+        registry.add("spring.kafka.producer.properties.default.replication.factor", () -> "1");
+        registry.add("spring.kafka.topic.replication-factor", () -> "1");
+
+        registry.add("app.notification.mode", () -> "http");
         registry.add("spring.data.redis.host", VALKEY::getHost);
         registry.add("spring.data.redis.port", () -> VALKEY.getMappedPort(6379));
         registry.add("spring.data.redis.cluster.enabled", () -> "false");
+        registry.add("spring.jpa.open-in-view", () -> "false");
     }
 
     @BeforeEach
     void cleanDatabase() {
-        if (jdbcTemplate == null) {
-            return;
-        }
         await().atMost(60, TimeUnit.SECONDS)
             .pollInterval(1, TimeUnit.SECONDS)
             .until(() -> {
