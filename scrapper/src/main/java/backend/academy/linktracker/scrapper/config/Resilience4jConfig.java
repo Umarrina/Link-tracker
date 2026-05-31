@@ -67,7 +67,8 @@ public class Resilience4jConfig {
                              @Value("${resilience4j.retry.instances.githubClient.waitDuration:1s}") Duration waitDuration) {
         RetryConfig config = RetryConfig.custom()
             .maxAttempts(maxAttempts)
-            .waitDuration(waitDuration)
+            // Экспоненциальная задержка: waitDuration * 2^(attempt-1)
+            .intervalFunction(interval -> waitDuration.toMillis() * (long) Math.pow(2, interval - 1))
             .retryOnException(e -> (e instanceof HttpServerErrorException) ||
                 (e instanceof IOException && !(e instanceof SocketTimeoutException)))
             .ignoreExceptions(HttpClientErrorException.class)
@@ -77,9 +78,10 @@ public class Resilience4jConfig {
 
     @Bean
     public Retry stackoverflowRetry(RetryRegistry registry) {
+        Duration waitDuration = Duration.ofSeconds(1);
         RetryConfig config = RetryConfig.custom()
             .maxAttempts(3)
-            .waitDuration(Duration.ofSeconds(1))
+            .intervalFunction(interval -> waitDuration.toMillis() * (long) Math.pow(2, interval - 1))
             .retryOnException(e -> (e instanceof HttpServerErrorException) ||
                 (e instanceof IOException && !(e instanceof SocketTimeoutException)))
             .ignoreExceptions(HttpClientErrorException.class)
