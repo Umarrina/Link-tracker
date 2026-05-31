@@ -36,6 +36,13 @@ app:
     retry:
       max-attempts: 3
       backoff-ms: 1000
+  resilience:
+    timeout: 5s
+    retry:
+      max-attempts: 3
+      backoff-ms: 1000
+    rate-limit:
+      requests-per-minute: 10
 
 logging:
   pattern:

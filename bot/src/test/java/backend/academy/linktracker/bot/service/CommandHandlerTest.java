@@ -17,6 +17,7 @@ class CommandHandlerTest extends BaseBotUnitTest {
     private DialogProcessor dialogProcessor;
     private MessageSender messageSender;
     private UserStateStorage userStateStorage;
+    private RateLimiter rateLimiter;
     private CommandHandler handler;
     private final Long chatId = 123L;
 
@@ -28,8 +29,16 @@ class CommandHandlerTest extends BaseBotUnitTest {
         dialogProcessor = mock(DialogProcessor.class);
         messageSender = mock(MessageSender.class);
         userStateStorage = mock(UserStateStorage.class);
+        rateLimiter = mock(RateLimiter.class);
+        when(rateLimiter.tryAcquire(anyLong())).thenReturn(true);
         handler = new CommandHandler(
-                registrationService, commandDispatcher, dialogProcessor, messageSender, userStateStorage, getMessage);
+                registrationService,
+                commandDispatcher,
+                dialogProcessor,
+                messageSender,
+                userStateStorage,
+                getMessage,
+                rateLimiter);
         when(userStateStorage.getState(anyLong())).thenReturn(UserState.NONE);
     }
 
@@ -104,6 +113,15 @@ class CommandHandlerTest extends BaseBotUnitTest {
         // ACT
         handler.handle(chatId, "/start");
         // ASSERT
-        verify(messageSender).send(eq(chatId), contains("Внутренняя ошибка"));
+        verify(messageSender).send(eq(chatId), eq("command.internal_error"));
+    }
+
+    @Test
+    void handle_shouldRejectRequestWhenRateLimitExceeded() {
+        when(rateLimiter.tryAcquire(chatId)).thenReturn(false);
+        handler.handle(chatId, "/start");
+        verify(messageSender).send(eq(chatId), eq("command.rate_limit"));
+        verify(registrationService, never()).ensureRegistered(anyLong());
+        verify(commandDispatcher, never()).dispatch(anyString(), anyLong());
     }
 }
