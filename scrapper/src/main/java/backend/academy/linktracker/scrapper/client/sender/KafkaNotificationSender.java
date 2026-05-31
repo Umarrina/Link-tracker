@@ -28,10 +28,11 @@ public class KafkaNotificationSender implements NotificationSender {
                 if (ex != null) {
                     log.error("Failed to send update to Kafka: id={}, url={}", update.id(), update.url(), ex);
                 } else {
-                    log.info("Update sent to Kafka: topic={}, offset={}, key={}",
-                        result.getRecordMetadata().topic(),
-                        result.getRecordMetadata().offset(),
-                        key);
+                    log.info(
+                            "Update sent to Kafka: topic={}, offset={}, key={}",
+                            result.getRecordMetadata().topic(),
+                            result.getRecordMetadata().offset(),
+                            key);
                 }
             });
         } catch (Exception e) {

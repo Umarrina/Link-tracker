@@ -1,5 +1,9 @@
 package backend.academy.linktracker.scrapper;
 
+import static org.awaitility.Awaitility.await;
+
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,11 +17,6 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-import java.time.Duration;
-import java.util.concurrent.TimeUnit;
-
-import static org.awaitility.Awaitility.await;
-
 @Testcontainers
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class IntegrationTestBase {
@@ -28,25 +27,25 @@ public abstract class IntegrationTestBase {
 
     static {
         POSTGRES = new PostgreSQLContainer<>(DockerImageName.parse("postgres:17"))
-            .withDatabaseName("testdb")
-            .withUsername("test")
-            .withPassword("test")
-            .withStartupAttempts(3)
-            .withCommand("postgres -c max_connections=200");
+                .withDatabaseName("testdb")
+                .withUsername("test")
+                .withPassword("test")
+                .withStartupAttempts(3)
+                .withCommand("postgres -c max_connections=200");
         POSTGRES.start();
 
         KAFKA = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"))
-            .withEnv("KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR", "1")
-            .withEnv("KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR", "1")
-            .withEnv("KAFKA_TRANSACTION_STATE_LOG_MIN_ISR", "1")
-            .waitingFor(Wait.forLogMessage(".*started.*", 1))
-            .withStartupTimeout(Duration.ofSeconds(90));
+                .withEnv("KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR", "1")
+                .withEnv("KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR", "1")
+                .withEnv("KAFKA_TRANSACTION_STATE_LOG_MIN_ISR", "1")
+                .waitingFor(Wait.forLogMessage(".*started.*", 1))
+                .withStartupTimeout(Duration.ofSeconds(90));
         KAFKA.start();
 
         VALKEY = new GenericContainer<>(DockerImageName.parse("valkey/valkey:8.0.1-alpine"))
-            .withExposedPorts(6379)
-            .waitingFor(Wait.forLogMessage(".*Ready to accept connections.*", 1))
-            .withStartupTimeout(Duration.ofSeconds(30));
+                .withExposedPorts(6379)
+                .waitingFor(Wait.forLogMessage(".*Ready to accept connections.*", 1))
+                .withStartupTimeout(Duration.ofSeconds(30));
         VALKEY.start();
     }
 
@@ -73,16 +72,14 @@ public abstract class IntegrationTestBase {
 
     @BeforeEach
     void cleanDatabase() {
-        await().atMost(60, TimeUnit.SECONDS)
-            .pollInterval(1, TimeUnit.SECONDS)
-            .until(() -> {
-                try {
-                    jdbcTemplate.execute("SELECT 1");
-                    return true;
-                } catch (Exception e) {
-                    return false;
-                }
-            });
+        await().atMost(60, TimeUnit.SECONDS).pollInterval(1, TimeUnit.SECONDS).until(() -> {
+            try {
+                jdbcTemplate.execute("SELECT 1");
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        });
         jdbcTemplate.execute("TRUNCATE TABLE link_tags, subscriptions, links, chats RESTART IDENTITY CASCADE");
     }
 }

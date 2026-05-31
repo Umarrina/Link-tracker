@@ -33,9 +33,8 @@ class LinkUpdateConsumerTest {
 
         consumer.consume(json);
 
-        verify(updateService).processUpdate(argThat(u ->
-            u.id().equals(1L) && u.url().equals("https://example.com")
-        ));
+        verify(updateService)
+                .processUpdate(argThat(u -> u.id().equals(1L) && u.url().equals("https://example.com")));
     }
 
     @Test

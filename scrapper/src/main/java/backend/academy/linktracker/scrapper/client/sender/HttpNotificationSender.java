@@ -24,16 +24,16 @@ public class HttpNotificationSender implements NotificationSender {
     private final CircuitBreaker circuitBreaker;
 
     public HttpNotificationSender(
-        BotProperties botProperties,
-        @Value("${app.resilience.timeout.bot-notification:3s}") Duration timeout,
-        CircuitBreaker httpNotificationCircuitBreaker) {
+            BotProperties botProperties,
+            @Value("${app.resilience.timeout.bot-notification:3s}") Duration timeout,
+            CircuitBreaker httpNotificationCircuitBreaker) {
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout((int) timeout.toMillis());
         factory.setReadTimeout((int) timeout.toMillis());
         this.restClient = RestClient.builder()
-            .baseUrl(botProperties.getBaseUrl())
-            .requestFactory(factory)
-            .build();
+                .baseUrl(botProperties.getBaseUrl())
+                .requestFactory(factory)
+                .build();
         this.circuitBreaker = httpNotificationCircuitBreaker;
     }
 

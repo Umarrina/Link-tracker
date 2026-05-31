@@ -1,11 +1,25 @@
 package backend.academy.linktracker.scrapper.resilience;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
+
 import backend.academy.linktracker.scrapper.IntegrationTestBase;
 import backend.academy.linktracker.scrapper.client.sender.FallbackNotificationSender;
 import backend.academy.linktracker.scrapper.client.sender.KafkaNotificationSender;
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
+import java.time.Duration;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.TimeUnit;
 import org.apache.kafka.clients.admin.AdminClient;
 import org.apache.kafka.clients.admin.AdminClientConfig;
 import org.apache.kafka.clients.admin.NewTopic;
@@ -24,21 +38,6 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-import java.time.Duration;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.TimeUnit;
-
-import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.awaitility.Awaitility.await;
-import static org.springframework.test.annotation.DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD;
-
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
 class FallbackTest extends IntegrationTestBase {
 
@@ -46,11 +45,14 @@ class FallbackTest extends IntegrationTestBase {
 
     @RegisterExtension
     static WireMockExtension wireMock = WireMockExtension.newInstance()
-        .options(wireMockConfig().dynamicPort())
-        .build();
+            .options(wireMockConfig().dynamicPort())
+            .build();
 
-    @Autowired private FallbackNotificationSender fallbackSender;
-    @Autowired private ObjectMapper objectMapper;
+    @Autowired
+    private FallbackNotificationSender fallbackSender;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     private BlockingQueue<LinkUpdateRequest> receivedMessages;
     private KafkaConsumer<String, String> testConsumer;
@@ -63,10 +65,11 @@ class FallbackTest extends IntegrationTestBase {
 
     @BeforeEach
     void setUp() throws Exception {
-        try (var admin = AdminClient.create(Map.of(
-            AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers()))) {
+        try (var admin =
+                AdminClient.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers()))) {
             admin.createTopics(List.of(new NewTopic("link-updates", 1, (short) 1)))
-                .all().get(10, TimeUnit.SECONDS);
+                    .all()
+                    .get(10, TimeUnit.SECONDS);
             log.info("Topic 'link-updates' created");
         } catch (Exception e) {
             log.debug("Topic may already exist: {}", e.getMessage());
@@ -87,19 +90,24 @@ class FallbackTest extends IntegrationTestBase {
 
         receivedMessages = new LinkedBlockingQueue<>();
 
-        Thread consumerThread = new Thread(() -> {
-            while (!Thread.currentThread().isInterrupted()) {
-                try {
-                    ConsumerRecords<String, String> records = testConsumer.poll(Duration.ofMillis(500));
-                    records.forEach(record -> {
+        Thread consumerThread = new Thread(
+                () -> {
+                    while (!Thread.currentThread().isInterrupted()) {
                         try {
-                            LinkUpdateRequest request = objectMapper.readValue(record.value(), LinkUpdateRequest.class);
-                            receivedMessages.offer(request);
-                        } catch (Exception ignored) {}
-                    });
-                } catch (Exception ignored) {}
-            }
-        }, "fallback-test-consumer");
+                            ConsumerRecords<String, String> records = testConsumer.poll(Duration.ofMillis(500));
+                            records.forEach(record -> {
+                                try {
+                                    LinkUpdateRequest request =
+                                            objectMapper.readValue(record.value(), LinkUpdateRequest.class);
+                                    receivedMessages.offer(request);
+                                } catch (Exception ignored) {
+                                }
+                            });
+                        } catch (Exception ignored) {
+                        }
+                    }
+                },
+                "fallback-test-consumer");
         consumerThread.setDaemon(true);
         consumerThread.start();
 
@@ -108,16 +116,14 @@ class FallbackTest extends IntegrationTestBase {
 
     @Test
     void shouldFallbackToKafkaWhenHttpServerIsUnavailable() {
-        wireMock.stubFor(post(urlEqualTo("/updates"))
-            .willReturn(aResponse().withStatus(500)));
+        wireMock.stubFor(post(urlEqualTo("/updates")).willReturn(aResponse().withStatus(500)));
 
         LinkUpdateRequest update = new LinkUpdateRequest(1L, "http://example.com", "desc", List.of(123L));
         fallbackSender.send(update);
 
-        LinkUpdateRequest received = await()
-            .atMost(30, TimeUnit.SECONDS)
-            .pollInterval(1, TimeUnit.SECONDS)
-            .until(() -> receivedMessages.poll(), Objects::nonNull);
+        LinkUpdateRequest received = await().atMost(30, TimeUnit.SECONDS)
+                .pollInterval(1, TimeUnit.SECONDS)
+                .until(() -> receivedMessages.poll(), Objects::nonNull);
 
         assertThat(received.id()).isEqualTo(update.id());
     }
@@ -125,7 +131,8 @@ class FallbackTest extends IntegrationTestBase {
     @TestConfiguration
     static class FallbackTestConfig {
         @Bean
-        public KafkaNotificationSender kafkaNotificationSender(KafkaTemplate<String, String> template, ObjectMapper mapper) {
+        public KafkaNotificationSender kafkaNotificationSender(
+                KafkaTemplate<String, String> template, ObjectMapper mapper) {
             return new KafkaNotificationSender(template, mapper);
         }
     }
