@@ -6,8 +6,10 @@ import java.util.List;
 public class ProcessedUpdate {
     private Long id;
     private String description;
+
     @JsonProperty("tgChatIds")
     private List<Long> tgChatIds;
+
     private String priority;
 
     public ProcessedUpdate() {}
@@ -19,12 +21,35 @@ public class ProcessedUpdate {
         this.priority = priority;
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
-    public String getDescription() { return description; }
-    public void setDescription(String description) { this.description = description; }
-    public List<Long> getTgChatIds() { return tgChatIds; }
-    public void setTgChatIds(List<Long> tgChatIds) { this.tgChatIds = tgChatIds; }
-    public String getPriority() { return priority; }
-    public void setPriority(String priority) { this.priority = priority; }
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public List<Long> getTgChatIds() {
+        return tgChatIds;
+    }
+
+    public void setTgChatIds(List<Long> tgChatIds) {
+        this.tgChatIds = tgChatIds;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
+    }
 }

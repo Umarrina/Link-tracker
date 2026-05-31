@@ -1,8 +1,14 @@
 package backend.academy.linktracker.ai;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import backend.academy.linktracker.ai.dto.ProcessedUpdate;
 import backend.academy.linktracker.ai.dto.RawUpdate;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.Duration;
+import java.util.List;
+import java.util.Properties;
+import java.util.UUID;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
@@ -17,19 +23,12 @@ import org.testcontainers.containers.KafkaContainer;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.utility.DockerImageName;
 
-import java.time.Duration;
-import java.util.List;
-import java.util.Properties;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-
 @SpringBootTest
 @Testcontainers
 class KafkaIntegrationTest {
 
     private static final KafkaContainer KAFKA =
-        new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
+            new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.4.0"));
 
     static {
         KAFKA.start();
@@ -64,7 +63,8 @@ class KafkaIntegrationTest {
             consumer.poll(Duration.ofMillis(100));
             consumer.assignment().forEach(p -> consumer.seekToBeginning(List.of(p)));
 
-            RawUpdate raw = new RawUpdate(100L, "Valid long enough text that passes filters", "good-author", List.of(111L));
+            RawUpdate raw =
+                    new RawUpdate(100L, "Valid long enough text that passes filters", "good-author", List.of(111L));
             String rawJson = objectMapper.writeValueAsString(raw);
             kafkaTemplate.send(topicIn, rawJson).get();
 

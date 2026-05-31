@@ -19,10 +19,11 @@ public class UpdatesListener {
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
 
-    public UpdatesListener(FilteringService filteringService,
-                           SummarizationService summarizationService,
-                           KafkaTemplate<String, String> kafkaTemplate,
-                           ObjectMapper objectMapper) {
+    public UpdatesListener(
+            FilteringService filteringService,
+            SummarizationService summarizationService,
+            KafkaTemplate<String, String> kafkaTemplate,
+            ObjectMapper objectMapper) {
         this.filteringService = filteringService;
         this.summarizationService = summarizationService;
         this.kafkaTemplate = kafkaTemplate;
@@ -42,12 +43,8 @@ public class UpdatesListener {
 
             String summarizedDescription = summarizationService.summarize(update.getDescription());
 
-            ProcessedUpdate processed = new ProcessedUpdate(
-                update.getId(),
-                summarizedDescription,
-                update.getTgChatIds(),
-                "MEDIUM"
-            );
+            ProcessedUpdate processed =
+                    new ProcessedUpdate(update.getId(), summarizedDescription, update.getTgChatIds(), "MEDIUM");
 
             String outputJson = objectMapper.writeValueAsString(processed);
             kafkaTemplate.send("link.processed-updates", outputJson);

@@ -1,15 +1,15 @@
 package backend.academy.linktracker.ai.service;
 
 import backend.academy.linktracker.ai.config.AiAgentProperties;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
 
 @Service
 @ConditionalOnProperty(name = "ai-agent.summarization.type", havingValue = "ai")
