@@ -166,6 +166,28 @@ services:
     networks:
       - link-tracker-net
 
+  ai-agent:
+    build:
+      context: ./ai-agent
+      dockerfile: Dockerfile
+    ports:
+      - "8083:8083"
+    depends_on:
+      - kafka-1
+      - kafka-2
+      - kafka-3
+    environment:
+      SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka-1:9092,kafka-2:9092,kafka-3:9092
+      AI_AGENT_FILTERING_STOP_WORDS: "spam,ads,promo"
+      AI_AGENT_FILTERING_EXCLUDED_AUTHORS: "bot-user"
+      AI_AGENT_FILTERING_MIN_LENGTH: 20
+      AI_AGENT_SUMMARIZATION_THRESHOLD: 500
+      AI_AGENT_SUMMARIZATION_TYPE: "truncation"
+    env_file:
+      - .env
+    networks:
+      - link-tracker-net
+
   valkey-1:
     image: valkey/valkey:8.0.1-alpine
     container_name: valkey-1

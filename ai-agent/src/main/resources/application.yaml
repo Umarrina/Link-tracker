@@ -1,6 +1,29 @@
 server:
-  port: 8082
+  port: 8083
 
 spring:
   application:
     name: ai-agent
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: ai-agent-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+
+ai-agent:
+  filtering:
+    stop-words:
+      - spam
+      - ads
+      - promo
+    excluded-authors:
+      - bot-user
+    min-length: 20
+  summarization:
+    threshold: 500
+    type: truncation

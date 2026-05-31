@@ -26,6 +26,8 @@ KAFKA_BOOTSTRAP_SERVERS=
 ### 1. Запуск контейнеров (Windows)
 
 ```bash
+docker-compose down -v
+
 ./mvnw.cmd clean package -DskipTests
 
 docker-compose up -d
