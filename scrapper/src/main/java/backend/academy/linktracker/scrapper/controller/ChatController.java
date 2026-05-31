@@ -44,8 +44,4 @@ public class ChatController {
         chatService.delete(id);
         return ResponseEntity.ok().build();
     }
-
-    private ResponseEntity<ApiErrorResponse> rateLimitFallback(Throwable t) {
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).build();
-    }
 }
