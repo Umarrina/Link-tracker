@@ -19,6 +19,7 @@ public class CommandHandler {
     private final MessageSender messageSender;
     private final UserStateStorage userStateStorage;
     private final GetMessage getMessage;
+    private final RateLimiter rateLimiter;
 
     public CommandHandler(
             ChatRegistrationService registrationService,
@@ -26,26 +27,32 @@ public class CommandHandler {
             DialogProcessor dialogProcessor,
             MessageSender messageSender,
             UserStateStorage userStateStorage,
-            GetMessage getMessage) {
+            GetMessage getMessage,
+            RateLimiter rateLimiter) {
         this.registrationService = registrationService;
         this.commandDispatcher = commandDispatcher;
         this.dialogProcessor = dialogProcessor;
         this.messageSender = messageSender;
         this.userStateStorage = userStateStorage;
         this.getMessage = getMessage;
+        this.rateLimiter = rateLimiter;
     }
 
     public void handle(Long chatId, String message) {
         MDC.put("chatId", chatId.toString());
         MDC.put("message", message);
         try {
+            if (!rateLimiter.tryAcquire(chatId)) {
+                messageSender.send(chatId, getMessage.execute("command.rate_limit"));
+                return;
+            }
+
             registrationService.ensureRegistered(chatId);
             CommandResult result = processMessage(chatId, message);
             messageSender.send(chatId, result.getText());
-
         } catch (Exception e) {
             log.error("Error handling message", e);
-            messageSender.send(chatId, "Внутренняя ошибка. Попробуйте позже.");
+            messageSender.send(chatId, getMessage.execute("command.internal_error"));
         } finally {
             MDC.clear();
         }

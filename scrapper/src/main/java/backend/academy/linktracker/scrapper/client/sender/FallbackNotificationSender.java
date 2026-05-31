@@ -1,7 +1,6 @@
 package backend.academy.linktracker.scrapper.client.sender;
 
 import backend.academy.linktracker.scrapper.dto.request.LinkUpdateRequest;
-import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,31 +20,25 @@ public class FallbackNotificationSender implements NotificationSender {
     private final CircuitBreaker circuitBreaker;
 
     public FallbackNotificationSender(
-            HttpNotificationSender httpSender,
-            Optional<KafkaNotificationSender> kafkaSender,
-            CircuitBreaker httpNotificationCircuitBreaker) {
+            HttpNotificationSender httpSender, Optional<KafkaNotificationSender> kafkaSender) {
         this.httpSender = httpSender;
         this.kafkaSender = kafkaSender;
-        this.circuitBreaker = httpNotificationCircuitBreaker;
+        this.circuitBreaker = new CircuitBreaker(5, java.time.Duration.ofSeconds(5), 3);
     }
 
     @Override
     public void send(LinkUpdateRequest update) {
-        if (circuitBreaker.getState() == CircuitBreaker.State.OPEN) {
-            log.warn("HTTP sender circuit is OPEN, falling back to Kafka for update {}", update.id());
-            kafkaSender.ifPresentOrElse(
-                    kafka -> kafka.send(update),
-                    () -> log.error("HTTP circuit open and Kafka sender not available, update lost: {}", update.id()));
-            return;
-        }
-
         try {
-            httpSender.send(update);
+            circuitBreaker.execute(() -> {
+                httpSender.send(update);
+                return null;
+            });
+        } catch (CircuitBreaker.CircuitBreakerOpenException e) {
+            log.warn("HTTP sender circuit is OPEN, falling back to Kafka for update {}", update.id());
+            kafkaSender.ifPresent(k -> k.send(update));
         } catch (Exception e) {
-            log.error("HTTP send failed for update id={}, using Kafka fallback", update.id(), e);
-            kafkaSender.ifPresentOrElse(
-                    kafka -> kafka.send(update),
-                    () -> log.error("HTTP send failed and Kafka sender not available, update lost: {}", update.id()));
+            log.error("HTTP send failed for update {}", update.id(), e);
+            kafkaSender.ifPresent(k -> k.send(update));
         }
     }
 }
