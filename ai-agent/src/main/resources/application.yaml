@@ -26,4 +26,7 @@ ai-agent:
     min-length: 20
   summarization:
     threshold: 500
-    type: truncation
+    type: ai
+    ai:
+      api-url: https://api-inference.huggingface.co/models/facebook/bart-large-cnn
+      api-token: ${HUGGINGFACE_TOKEN:}
