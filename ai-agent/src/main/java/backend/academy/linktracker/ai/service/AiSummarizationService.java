@@ -15,9 +15,11 @@ public class AiSummarizationService implements SummarizationService {
     public AiSummarizationService(AiAgentProperties properties) {
         this.properties = properties;
         this.webClient = WebClient.builder()
-            .baseUrl(properties.getSummarization().getAi().getApiUrl())
-            .defaultHeader("Authorization", "Bearer " + properties.getSummarization().getAi().getApiToken())
-            .build();
+                .baseUrl(properties.getSummarization().getAi().getApiUrl())
+                .defaultHeader(
+                        "Authorization",
+                        "Bearer " + properties.getSummarization().getAi().getApiToken())
+                .build();
     }
 
     @Override
@@ -28,11 +30,12 @@ public class AiSummarizationService implements SummarizationService {
         }
         try {
             HuggingFaceRequest request = new HuggingFaceRequest(originalText);
-            HuggingFaceResponse[] response = webClient.post()
-                .bodyValue(request)
-                .retrieve()
-                .bodyToMono(HuggingFaceResponse[].class)
-                .block();
+            HuggingFaceResponse[] response = webClient
+                    .post()
+                    .bodyValue(request)
+                    .retrieve()
+                    .bodyToMono(HuggingFaceResponse[].class)
+                    .block();
             if (response != null && response.length > 0 && response[0].getSummaryText() != null) {
                 return response[0].getSummaryText();
             }
@@ -44,14 +47,26 @@ public class AiSummarizationService implements SummarizationService {
 
     private static class HuggingFaceRequest {
         private final String inputs;
-        HuggingFaceRequest(String inputs) { this.inputs = inputs; }
-        public String getInputs() { return inputs; }
+
+        HuggingFaceRequest(String inputs) {
+            this.inputs = inputs;
+        }
+
+        public String getInputs() {
+            return inputs;
+        }
     }
 
     private static class HuggingFaceResponse {
         @JsonProperty("summary_text")
         private String summaryText;
-        public String getSummaryText() { return summaryText; }
-        public void setSummaryText(String summaryText) { this.summaryText = summaryText; }
+
+        public String getSummaryText() {
+            return summaryText;
+        }
+
+        public void setSummaryText(String summaryText) {
+            this.summaryText = summaryText;
+        }
     }
 }
