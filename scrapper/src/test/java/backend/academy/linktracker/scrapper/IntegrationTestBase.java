@@ -2,13 +2,11 @@ package backend.academy.linktracker.scrapper;
 
 import static org.awaitility.Awaitility.await;
 
-import backend.academy.linktracker.scrapper.config.TestRedisConfig;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.cache.annotation.EnableCaching;
-import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -24,7 +22,6 @@ import org.testcontainers.utility.DockerImageName;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("test")
 @EnableCaching
-@Import(TestRedisConfig.class)
 public abstract class IntegrationTestBase {
 
     protected static final PostgreSQLContainer<?> POSTGRES;
@@ -58,6 +55,7 @@ public abstract class IntegrationTestBase {
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
         registry.add("app.kafka.topic.replication-factor", () -> "1");
 
+        // Отключаем кластер – фабрика будет создана в TestRedisConfig
         registry.add("spring.data.redis.cluster.enabled", () -> "false");
         registry.add("spring.data.redis.host", VALKEY::getHost);
         registry.add("spring.data.redis.port", () -> VALKEY.getMappedPort(6379));

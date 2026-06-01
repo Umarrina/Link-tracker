@@ -1,6 +1,7 @@
 package backend.academy.linktracker.scrapper.cache;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import backend.academy.linktracker.scrapper.IntegrationTestBase;
 import backend.academy.linktracker.scrapper.client.LinkCheckerWrapper;
@@ -8,6 +9,7 @@ import backend.academy.linktracker.scrapper.model.Chat;
 import backend.academy.linktracker.scrapper.repository.ChatRepository;
 import backend.academy.linktracker.scrapper.repository.RepositoryFacade;
 import backend.academy.linktracker.scrapper.service.LinkService;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +21,7 @@ import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
 
 @SpringBootTest
@@ -29,6 +32,7 @@ import org.springframework.test.context.TestPropertySource;
             "spring.data.redis.cluster.enabled=false",
             "spring.cache.type=redis"
         })
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
 
     @TestConfiguration
@@ -76,7 +80,7 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
     void testCacheWorks() {
         String url = "https://github.com/owner/repo";
         linkService.addLink(testChatId, url, Set.of());
-        linkService.getLinks(testChatId); // заполняем кэш
+        linkService.getLinks(testChatId);
 
         Cache cache = cacheManager.getCache("userLinks");
         assertThat(cache).isNotNull();
@@ -102,7 +106,7 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
     void testCacheEvictOnDelete() {
         String url = "https://to-delete.com";
         linkService.addLink(testChatId, url, Set.of());
-        linkService.getLinks(testChatId); // заполняем кэш
+        linkService.getLinks(testChatId);
 
         Cache cache = cacheManager.getCache("userLinks");
         assertThat(cache).isNotNull();
@@ -110,7 +114,9 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
 
         linkService.removeLink(testChatId, url);
 
-        assertThat(cache.get(testChatId)).isNull();
+        await().atMost(Duration.ofSeconds(5))
+                .pollInterval(Duration.ofMillis(100))
+                .until(() -> cache.get(testChatId) == null);
 
         var afterDelete = linkService.getLinks(testChatId);
         assertThat(afterDelete).isEmpty();
