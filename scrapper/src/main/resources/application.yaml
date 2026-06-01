@@ -32,6 +32,16 @@ spring:
       enable-auto-commit: false
     listener:
       ack-mode: manual
+  data:
+    redis:
+      cluster:
+        nodes:
+          - valkey-1:6379
+          - valkey-2:6379
+          - valkey-3:6379
+        max-redirects: 5
+    cache:
+      type: redis
 
 resilience4j:
   circuitbreaker:
@@ -141,7 +151,7 @@ app:
     threads: 4
     preview-max-length: 200
   access:
-    access-type: ORM # или SQL – выбор реализации
+    access-type: ORM
   notification:
     mode: ${APP_NOTIFICATION_MODE:kafka}
   kafka:

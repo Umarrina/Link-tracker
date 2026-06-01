@@ -9,6 +9,9 @@ spring:
     encoding: UTF-8
   kafka:
     bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
     consumer:
       group-id: bot-group
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
