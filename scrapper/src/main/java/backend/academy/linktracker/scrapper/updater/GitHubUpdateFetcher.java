@@ -24,11 +24,11 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
     private final int previewMaxLength;
 
     public GitHubUpdateFetcher(
-            GithubProperties properties, ObjectMapper objectMapper, SchedulerProperties schedulerProperties) {
+        GithubProperties properties, ObjectMapper objectMapper, SchedulerProperties schedulerProperties) {
         this.restClient = RestClient.builder()
-                .baseUrl(properties.getBaseUrl())
-                .defaultHeader("Authorization", "token " + properties.getToken())
-                .build();
+            .baseUrl(properties.getBaseUrl())
+            .defaultHeader("Authorization", "token " + properties.getToken())
+            .build();
         this.objectMapper = objectMapper;
         this.previewMaxLength = schedulerProperties.getPreviewMaxLength();
     }
@@ -69,16 +69,16 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
     private List<UpdateEvent> fetchIssues(String owner, String repo, Timestamp since) {
         String sinceIso = since.toInstant().toString();
         String url = String.format("/repos/%s/%s/issues?state=all&since=%s", owner, repo, sinceIso);
-        return fetchAndMap(url, "issue");
+        return fetchAndMap(url, "issue", since);
     }
 
     private List<UpdateEvent> fetchPullRequests(String owner, String repo, Timestamp since) {
         String sinceIso = since.toInstant().toString();
         String url = String.format("/repos/%s/%s/pulls?state=all&since=%s", owner, repo, sinceIso);
-        return fetchAndMap(url, "pr");
+        return fetchAndMap(url, "pr", since);
     }
 
-    private List<UpdateEvent> fetchAndMap(String url, String type) {
+    private List<UpdateEvent> fetchAndMap(String url, String type, Timestamp since) {
         try {
             String json = restClient.get().uri(url).retrieve().body(String.class);
             JsonNode root = objectMapper.readTree(json);
@@ -87,15 +87,17 @@ public class GitHubUpdateFetcher implements LinkUpdateFetcher {
             }
             List<UpdateEvent> events = new ArrayList<>();
             for (JsonNode item : root) {
-                String title = item.get("title").asText();
-                String author = item.get("user").get("login").asText();
                 String createdAtStr = item.get("created_at").asText();
                 Timestamp createdAt = Timestamp.from(Instant.parse(createdAtStr));
-                String body = item.has("body") && !item.get("body").isNull()
+                if (createdAt.after(since)) {
+                    String title = item.get("title").asText();
+                    String author = item.get("user").get("login").asText();
+                    String body = item.has("body") && !item.get("body").isNull()
                         ? item.get("body").asText()
                         : "";
-                String preview = body.length() > previewMaxLength ? body.substring(0, previewMaxLength) : body;
-                events.add(new UpdateEvent(title, author, createdAt, preview, type));
+                    String preview = body.length() > previewMaxLength ? body.substring(0, previewMaxLength) : body;
+                    events.add(new UpdateEvent(title, author, createdAt, preview, type));
+                }
             }
             return events;
         } catch (Exception e) {
