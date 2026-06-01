@@ -9,11 +9,60 @@ import java.util.List;
 public class AiAgentProperties {
     private Filtering filtering = new Filtering();
     private Summarization summarization = new Summarization();
+    private Prioritization prioritization = new Prioritization();
+    private Grouping grouping = new Grouping();
+
+    private Kafka kafka = new Kafka();
+
+    public static class Kafka {
+        private String rawTopic = "link.raw-updates";
+        private String processedTopic = "link.processed-updates";
+
+        public String getRawTopic() {
+            return rawTopic;
+        }
+
+        public void setRawTopic(String rawTopic) {
+            this.rawTopic = rawTopic;
+        }
+
+        public String getProcessedTopic() {
+            return processedTopic;
+        }
+
+        public void setProcessedTopic(String processedTopic) {
+            this.processedTopic = processedTopic;
+        }
+    }
+
+    public Kafka getKafka() {
+        return kafka;
+    }
+
+    public void setKafka(Kafka kafka) {
+        this.kafka = kafka;
+    }
 
     public Filtering getFiltering() { return filtering; }
     public void setFiltering(Filtering filtering) { this.filtering = filtering; }
     public Summarization getSummarization() { return summarization; }
     public void setSummarization(Summarization summarization) { this.summarization = summarization; }
+
+    public Prioritization getPrioritization() {
+        return prioritization;
+    }
+
+    public void setPrioritization(Prioritization prioritization) {
+        this.prioritization = prioritization;
+    }
+
+    public Grouping getGrouping() {
+        return grouping;
+    }
+
+    public void setGrouping(Grouping grouping) {
+        this.grouping = grouping;
+    }
 
     public static class Filtering {
         private List<String> stopWords = List.of();
@@ -46,6 +95,39 @@ public class AiAgentProperties {
             public void setApiUrl(String apiUrl) { this.apiUrl = apiUrl; }
             public String getApiToken() { return apiToken; }
             public void setApiToken(String apiToken) { this.apiToken = apiToken; }
+        }
+    }
+
+    public static class Prioritization {
+        private List<String> highKeywords = List.of();
+        private List<String> lowKeywords = List.of();
+
+        public List<String> getHighKeywords() {
+            return highKeywords;
+        }
+
+        public void setHighKeywords(List<String> highKeywords) {
+            this.highKeywords = highKeywords;
+        }
+
+        public List<String> getLowKeywords() {
+            return lowKeywords;
+        }
+
+        public void setLowKeywords(List<String> lowKeywords) {
+            this.lowKeywords = lowKeywords;
+        }
+    }
+
+    public static class Grouping {
+        private long windowMs = 30000;
+
+        public long getWindowMs() {
+            return windowMs;
+        }
+
+        public void setWindowMs(long windowMs) {
+            this.windowMs = windowMs;
         }
     }
 }
