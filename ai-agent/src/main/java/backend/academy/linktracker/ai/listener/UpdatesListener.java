@@ -11,6 +11,9 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+
 @Component
 public class UpdatesListener {
     private static final Logger log = LoggerFactory.getLogger(UpdatesListener.class);
@@ -18,12 +21,12 @@ public class UpdatesListener {
     private final SummarizationService summarizationService;
     private final KafkaTemplate<String, String> kafkaTemplate;
     private final ObjectMapper objectMapper;
+    private final ConcurrentMap<Long, Boolean> processedIds = new ConcurrentHashMap<>();
 
-    public UpdatesListener(
-            FilteringService filteringService,
-            SummarizationService summarizationService,
-            KafkaTemplate<String, String> kafkaTemplate,
-            ObjectMapper objectMapper) {
+    public UpdatesListener(FilteringService filteringService,
+                           SummarizationService summarizationService,
+                           KafkaTemplate<String, String> kafkaTemplate,
+                           ObjectMapper objectMapper) {
         this.filteringService = filteringService;
         this.summarizationService = summarizationService;
         this.kafkaTemplate = kafkaTemplate;
@@ -34,21 +37,26 @@ public class UpdatesListener {
     public void listen(String message) {
         try {
             RawUpdate update = objectMapper.readValue(message, RawUpdate.class);
-            log.info("Received raw update: id={}", update.getId());
+            Long id = update.getId();
+            log.info("Received raw update: id={}", id);
+
+            // Дедупликация – игнорируем уже обработанные id
+            if (processedIds.putIfAbsent(id, Boolean.TRUE) != null) {
+                log.info("Duplicate update id={}, ignoring", id);
+                return;
+            }
 
             if (!filteringService.shouldProcess(update)) {
-                log.info("Update filtered out: id={}", update.getId());
+                log.info("Update filtered out: id={}", id);
                 return;
             }
 
             String summarizedDescription = summarizationService.summarize(update.getDescription());
-
-            ProcessedUpdate processed =
-                    new ProcessedUpdate(update.getId(), summarizedDescription, update.getTgChatIds(), "MEDIUM");
+            ProcessedUpdate processed = new ProcessedUpdate(id, summarizedDescription, update.getTgChatIds(), "MEDIUM");
 
             String outputJson = objectMapper.writeValueAsString(processed);
             kafkaTemplate.send("link.processed-updates", outputJson);
-            log.info("Sent processed update: id={}", processed.getId());
+            log.info("Sent processed update: id={}", id);
 
         } catch (Exception e) {
             log.error("Failed to process message: {}", message, e);

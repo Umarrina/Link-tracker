@@ -14,6 +14,8 @@ spring:
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    admin:
+      auto-create-topics: true
 
 ai-agent:
   filtering:
@@ -29,4 +31,4 @@ ai-agent:
     type: ai
     ai:
       api-url: https://api-inference.huggingface.co/models/facebook/bart-large-cnn
-      api-token: ${HUGGINGFACE_TOKEN:}
+      api-token: ${HUGGINGFACE_TOKEN}
