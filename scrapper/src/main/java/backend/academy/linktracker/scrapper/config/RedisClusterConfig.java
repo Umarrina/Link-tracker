@@ -18,14 +18,15 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 
 @Configuration
 @EnableCaching
-@ConditionalOnProperty(name = "spring.data.redis.cluster.enabled", havingValue = "true")
+@ConditionalOnProperty(name = "spring.data.redis.cluster.enabled", havingValue = "true", matchIfMissing = false)
 public class RedisClusterConfig {
 
     @Bean
     @Primary
     public LettuceConnectionFactory redisConnectionFactory() {
+        // В реальном коде лучше читать адреса из конфигурации, а не хардкодить
         RedisClusterConfiguration clusterConfig =
-                new RedisClusterConfiguration(Arrays.asList("172.18.0.7:6379", "172.18.0.8:6379", "172.18.0.5:6379"));
+                new RedisClusterConfiguration(Arrays.asList("valkey-1:6379", "valkey-2:6379", "valkey-3:6379"));
         clusterConfig.setMaxRedirects(5);
         return new LettuceConnectionFactory(clusterConfig);
     }
@@ -38,7 +39,6 @@ public class RedisClusterConfig {
                         RedisSerializationContext.SerializationPair.fromSerializer(new StringRedisSerializer()))
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(RedisSerializer.json()))
                 .disableCachingNullValues();
-
         return RedisCacheManager.builder(connectionFactory)
                 .cacheDefaults(config)
                 .build();

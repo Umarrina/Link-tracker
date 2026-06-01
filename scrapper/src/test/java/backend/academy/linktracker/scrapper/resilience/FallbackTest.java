@@ -37,8 +37,10 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
 
 @DirtiesContext(classMode = AFTER_EACH_TEST_METHOD)
+@TestPropertySource(properties = "app.notification.mode=http")
 class FallbackTest extends IntegrationTestBase {
 
     private static final Logger log = LoggerFactory.getLogger(FallbackTest.class);
@@ -65,6 +67,7 @@ class FallbackTest extends IntegrationTestBase {
 
     @BeforeEach
     void setUp() throws Exception {
+        // Создаём топик
         try (var admin =
                 AdminClient.create(Map.of(AdminClientConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers()))) {
             admin.createTopics(List.of(new NewTopic("link-updates", 1, (short) 1)))
@@ -75,6 +78,7 @@ class FallbackTest extends IntegrationTestBase {
             log.debug("Topic may already exist: {}", e.getMessage());
         }
 
+        // Настройка consumer
         Map<String, Object> config = new HashMap<>();
         config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, KAFKA.getBootstrapServers());
         config.put(ConsumerConfig.GROUP_ID_CONFIG, "fallback-test-group-" + System.currentTimeMillis());
@@ -130,10 +134,11 @@ class FallbackTest extends IntegrationTestBase {
 
     @TestConfiguration
     static class FallbackTestConfig {
+
         @Bean
         public KafkaNotificationSender kafkaNotificationSender(
-                KafkaTemplate<String, String> template, ObjectMapper mapper) {
-            return new KafkaNotificationSender(template, mapper);
+                KafkaTemplate<String, String> kafkaTemplate, ObjectMapper objectMapper) {
+            return new KafkaNotificationSender(kafkaTemplate, objectMapper);
         }
     }
 }

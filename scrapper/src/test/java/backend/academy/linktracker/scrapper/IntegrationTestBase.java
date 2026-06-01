@@ -55,7 +55,6 @@ public abstract class IntegrationTestBase {
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
         registry.add("app.kafka.topic.replication-factor", () -> "1");
 
-        // Отключаем кластер – фабрика будет создана в TestRedisConfig
         registry.add("spring.data.redis.cluster.enabled", () -> "false");
         registry.add("spring.data.redis.host", VALKEY::getHost);
         registry.add("spring.data.redis.port", () -> VALKEY.getMappedPort(6379));
