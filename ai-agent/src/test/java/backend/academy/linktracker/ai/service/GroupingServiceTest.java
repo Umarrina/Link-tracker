@@ -30,6 +30,8 @@ class GroupingServiceTest {
     private AiAgentProperties properties;
     @Mock
     private AiAgentProperties.Grouping grouping;
+    @Mock
+    private AiAgentProperties.Kafka kafkaProperties;
     @Captor
     private ArgumentCaptor<String> jsonCaptor;
 
@@ -39,6 +41,8 @@ class GroupingServiceTest {
     void setUp() {
         when(properties.getGrouping()).thenReturn(grouping);
         when(grouping.getWindowMs()).thenReturn(50L);
+        when(properties.getKafka()).thenReturn(kafkaProperties);
+        when(kafkaProperties.getProcessedTopic()).thenReturn("link.processed-updates");
         groupingService = new GroupingService(properties, kafkaTemplate, new ObjectMapper());
         groupingService.init();
     }
