@@ -13,7 +13,6 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 @EnableScheduling
 @EnableTransactionManagement
 @EnableAspectJAutoProxy
-@EnableRetry
 @EnableCaching
 public class ScrapperApplication {
     public static void main(String[] args) {
