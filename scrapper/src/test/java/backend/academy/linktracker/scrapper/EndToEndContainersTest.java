@@ -68,7 +68,8 @@ public class EndToEndContainersTest {
     static GenericContainer<?> valkey = new GenericContainer<>("valkey/valkey:8.0.1-alpine")
             .withNetwork(NETWORK)
             .withNetworkAliases("valkey")
-            .withExposedPorts(6379);
+            .withExposedPorts(6379)
+            .waitingFor(Wait.forListeningPort());
 
     @Container
     static GenericContainer<?> scrapper = new GenericContainer<>(JAVA_IMAGE)
@@ -85,13 +86,11 @@ public class EndToEndContainersTest {
             .withEnv("APP_SCHEDULER_INTERVAL", "60000")
             .withEnv("APP_SCHEDULER_BATCH_SIZE", "100")
             .withEnv("APP_SCHEDULER_THREADS", "1")
-            .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
-            .withStartupTimeout(Duration.ofSeconds(120))
-            .dependsOn(postgres, valkey)
-            .withEnv("SPRING_CACHE_TYPE", "redis")
             .withEnv("SPRING_DATA_REDIS_HOST", "valkey")
             .withEnv("SPRING_DATA_REDIS_PORT", "6379")
-            .withEnv("SPRING_DATA_REDIS_CLUSTER_ENABLED", "false");
+            .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
+            .withStartupTimeout(Duration.ofSeconds(120))
+            .dependsOn(postgres, valkey);
 
     @Container
     static GenericContainer<?> bot = new GenericContainer<>(JAVA_IMAGE)

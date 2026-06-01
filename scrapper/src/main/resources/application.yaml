@@ -24,7 +24,7 @@ spring:
     bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.apache.kafka.common.serialization.StringSerializer   # исправлено
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
     consumer:
       group-id: bot-group
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -33,14 +33,59 @@ spring:
     listener:
       ack-mode: manual
 
+resilience4j:
+  circuitbreaker:
+    instances:
+      githubClient:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        permittedNumberOfCallsInHalfOpenState: 5
+        waitDurationInOpenState: 1s
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+      stackoverflowClient:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        permittedNumberOfCallsInHalfOpenState: 5
+        waitDurationInOpenState: 1s
+      httpNotificationSender:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 100
+        permittedNumberOfCallsInHalfOpenState: 3
+        waitDurationInOpenState: 5s
+    retry:
+      instances:
+        githubClient:
+          maxAttempts: 3
+          waitDuration: 1s
+          retryExceptions:
+            - org.springframework.web.client.HttpServerErrorException
+            - java.io.IOException
+          ignoreExceptions:
+            - org.springframework.web.client.HttpClientErrorException
+        stackoverflowClient:
+          maxAttempts: 3
+          waitDuration: 1s
+          retryExceptions:
+            - org.springframework.web.client.HttpServerErrorException
+            - java.io.IOException
+        httpNotificationSender:
+          maxAttempts: 2
+          waitDuration: 500ms
+          retryExceptions:
+            - org.springframework.web.client.HttpServerErrorException
+            - java.io.IOException
+
 app:
   stackoverflow:
-    key: ${STACKOVERFLOW_KEY}
-    access-token: ${STACKOVERFLOW_ACCESS_TOKEN}
+    key: ${STACKOVERFLOW_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
+    access-token: ${STACKOVERFLOW_ACCESS_KEY} # Use env variable. DO NOT KEEP TOKEN HERE
     base-url: https://api.stackexchange.com/2.3
     url-pattern: https?://stackoverflow\.com/questions/(\d+)/?
   github:
-    token: ${GITHUB_TOKEN}
+    token: ${GITHUB_TOKEN} # Use env variable. DO NOT KEEP TOKEN HERE
     base-url: https://api.github.com
     url-pattern: https?://github\.com/([^/]+)/([^/]+)/?
   bot:
@@ -51,7 +96,7 @@ app:
     threads: 4
     preview-max-length: 200
   access:
-    access-type: ORM # или SQL – выбор реализации
+    access-type: ORM
   notification:
     mode: ${APP_NOTIFICATION_MODE:kafka}
   kafka:

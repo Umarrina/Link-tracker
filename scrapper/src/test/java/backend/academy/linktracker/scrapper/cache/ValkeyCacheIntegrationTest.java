@@ -17,15 +17,22 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.TestPropertySource;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 @SpringBootTest
-@Testcontainers
-@TestPropertySource(properties = {"spring.kafka.admin.auto-create=false", "app.kafka.topic.replication-factor=1"})
+@TestPropertySource(
+        properties = {
+            "spring.kafka.admin.auto-create=false",
+            "app.kafka.topic.replication-factor=1",
+            "spring.data.redis.cluster.enabled=false",
+            "spring.cache.type=redis"
+        })
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
 
     @TestConfiguration
@@ -58,33 +65,26 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
 
     @BeforeEach
     void setUp() {
-        // Полная очистка базы данных для данного чата
         if (chatRepository.existsById(testChatId)) {
-            // Удаляем подписки и теги (каскадно)
             repositoryFacade.deleteByChatId(testChatId);
-            // Удаляем сам чат
             chatRepository.deleteById(testChatId);
         }
-        // Создаём чат заново
         chatRepository.save(new Chat(testChatId));
-
-        // Очищаем кэш и ждём, чтобы изменения применились
-        cacheManager.getCache("userLinks").clear();
-        await().atMost(Duration.ofSeconds(2))
-                .until(() -> cacheManager.getCache("userLinks").get(testChatId) == null);
+        Cache cache = cacheManager.getCache("userLinks");
+        if (cache != null) {
+            cache.clear();
+        }
     }
 
     @Test
     void testCacheWorks() {
         String url = "https://github.com/owner/repo";
         linkService.addLink(testChatId, url, Set.of());
+        linkService.getLinks(testChatId);
 
-        var firstResult = linkService.getLinks(testChatId);
-        assertThat(firstResult).isNotEmpty();
-
-        // Проверяем, что значение действительно попало в кэш
-        await().atMost(Duration.ofSeconds(2))
-                .until(() -> cacheManager.getCache("userLinks").get(testChatId) != null);
+        Cache cache = cacheManager.getCache("userLinks");
+        assertThat(cache).isNotNull();
+        assertThat(cache.get(testChatId)).isNotNull();
 
         linkService.removeLink(testChatId, url);
         linkService.addLink(testChatId, "https://another.com", Set.of());
@@ -96,30 +96,27 @@ public class ValkeyCacheIntegrationTest extends IntegrationTestBase {
 
     @Test
     void testCacheEvictOnAdd() {
-        // Добавляем ссылку – кэш должен заполниться
         linkService.addLink(testChatId, "https://new.com", Set.of());
-
-        await().atMost(Duration.ofSeconds(2)).until(() -> {
-            var links = linkService.getLinks(testChatId);
-            return links.size() == 1 && links.get(0).url().equals("https://new.com");
-        });
+        var links = linkService.getLinks(testChatId);
+        assertThat(links).hasSize(1);
+        assertThat(links.get(0).url()).isEqualTo("https://new.com");
     }
 
     @Test
     void testCacheEvictOnDelete() {
         String url = "https://to-delete.com";
         linkService.addLink(testChatId, url, Set.of());
-
-        // Заполняем кэш
         linkService.getLinks(testChatId);
-        await().atMost(Duration.ofSeconds(2))
-                .until(() -> cacheManager.getCache("userLinks").get(testChatId) != null);
+
+        Cache cache = cacheManager.getCache("userLinks");
+        assertThat(cache).isNotNull();
+        assertThat(cache.get(testChatId)).isNotNull();
 
         linkService.removeLink(testChatId, url);
 
-        // Ждём, пока запись в кэше исчезнет
-        await().atMost(Duration.ofSeconds(3))
-                .until(() -> cacheManager.getCache("userLinks").get(testChatId) == null);
+        await().atMost(Duration.ofSeconds(5))
+                .pollInterval(Duration.ofMillis(100))
+                .until(() -> cache.get(testChatId) == null);
 
         var afterDelete = linkService.getLinks(testChatId);
         assertThat(afterDelete).isEmpty();

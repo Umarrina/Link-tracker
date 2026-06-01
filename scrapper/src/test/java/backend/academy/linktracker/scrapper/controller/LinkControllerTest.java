@@ -45,11 +45,10 @@ class LinkControllerTest {
         when(mapper.toResponse(data)).thenReturn(new LinkResponse(1L, url, tags));
 
         // ACT
-        ResponseEntity<ListLinksResponse> response = controller.getLinks(chatId);
+        ListLinksResponse response = controller.getLinks(chatId);
 
         // ASSERT
-        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
-        assertThat(response.getBody().links()).hasSize(1);
+        assertThat(response.links()).hasSize(1);
     }
 
     @Test
@@ -58,11 +57,10 @@ class LinkControllerTest {
         when(linkService.getLinks(chatId)).thenReturn(List.of());
 
         // ACT
-        ResponseEntity<ListLinksResponse> response = controller.getLinks(chatId);
+        ListLinksResponse response = controller.getLinks(chatId);
 
         // ASSERT
-        assertThat(response.getStatusCode().is2xxSuccessful()).isTrue();
-        assertThat(response.getBody().links()).isEmpty();
+        assertThat(response.links()).isEmpty();
     }
 
     @Test

@@ -7,8 +7,10 @@ import backend.academy.linktracker.scrapper.repository.sql.ChatRepositorySql;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.TestPropertySource;
 
-@SpringBootTest(properties = "app.access-type=SQL")
+@SpringBootTest
+@TestPropertySource(properties = "app.access-type=SQL")
 public class AccessTypeSQLLiveTest extends IntegrationTestBase {
 
     @Autowired

@@ -21,13 +21,12 @@ DB_USER=
 DB_PASSWORD=
 NOTIFICATION_MODE=
 KAFKA_BOOTSTRAP_SERVERS=
-HUGGINGFACE_TOKEN=
 ```
 
 ### 1. Запуск контейнеров (Windows)
 
 ```bash
-docker-compose down -v
+docker-compose down 
 
 ./mvnw.cmd clean package -DskipTests
 

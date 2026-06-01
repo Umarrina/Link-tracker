@@ -191,7 +191,7 @@ services:
   valkey-1:
     image: valkey/valkey:8.0.1-alpine
     container_name: valkey-1
-    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --bind 0.0.0.0
     ports:
       - "6379:6379"
     volumes:
@@ -202,7 +202,7 @@ services:
   valkey-2:
     image: valkey/valkey:8.0.1-alpine
     container_name: valkey-2
-    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --bind 0.0.0.0
     ports:
       - "6380:6379"
     volumes:
@@ -213,7 +213,7 @@ services:
   valkey-3:
     image: valkey/valkey:8.0.1-alpine
     container_name: valkey-3
-    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes
+    command: valkey-server --cluster-enabled yes --cluster-config-file nodes.conf --cluster-node-timeout 5000 --appendonly yes --bind 0.0.0.0
     ports:
       - "6381:6379"
     volumes:
