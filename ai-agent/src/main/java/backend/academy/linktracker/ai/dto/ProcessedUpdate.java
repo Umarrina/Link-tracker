@@ -10,11 +10,11 @@ public class ProcessedUpdate {
     @JsonProperty("tgChatIds")
     private List<Long> tgChatIds;
 
-    private String priority;
+    private Priority priority;
 
     public ProcessedUpdate() {}
 
-    public ProcessedUpdate(Long id, String description, List<Long> tgChatIds, String priority) {
+    public ProcessedUpdate(Long id, String description, List<Long> tgChatIds, Priority priority) {
         this.id = id;
         this.description = description;
         this.tgChatIds = tgChatIds;
@@ -45,11 +45,11 @@ public class ProcessedUpdate {
         this.tgChatIds = tgChatIds;
     }
 
-    public String getPriority() {
+    public Priority getPriority() {
         return priority;
     }
 
-    public void setPriority(String priority) {
+    public void setPriority(Priority priority) {
         this.priority = priority;
     }
 }
