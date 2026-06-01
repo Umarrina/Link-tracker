@@ -21,25 +21,17 @@ spring:
     enabled: true
     change-log: classpath:db/changelog/db.changelog-master.xml
   kafka:
-    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092,localhost:9093,localhost:9094}
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
-  cache:
-    type: redis
-    data:
-      redis:
-        cluster:
-          nodes:
-            - valkey-1:6379
-            - valkey-2:6379
-            - valkey-3:6379
-        timeout: 2000ms
-        lettuce:
-          pool:
-            max-active: 8
-            max-idle: 8
-            min-idle: 0
+    consumer:
+      group-id: bot-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      enable-auto-commit: false
+    listener:
+      ack-mode: manual
 
 app:
   stackoverflow:
@@ -72,3 +64,13 @@ app:
       console: "%d{yyyy-MM-dd HH:mm:ss} %-5level [%thread] %logger{36} - %msg%n"
   cache:
     ttl: 60s
+  resilience:
+    timeout:
+      github: 5s
+      stackoverflow: 5s
+      bot-notification: 3s
+    ratelimiter:
+      enabled: true
+      limit-for-period: 10
+      limit-refresh-period: 1s
+      timeout-duration: 500ms

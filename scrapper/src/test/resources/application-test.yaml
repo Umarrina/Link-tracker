@@ -2,8 +2,9 @@ spring:
   kafka:
     admin:
       auto-create: false
-app:
-  kafka:
-    topic:
-      partitions: 1
-      replication-factor: 1
+  cache:
+    type: redis
+  data:
+    redis:
+      cluster:
+        enabled: false

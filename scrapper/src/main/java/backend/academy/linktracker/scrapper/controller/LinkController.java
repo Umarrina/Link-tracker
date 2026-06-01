@@ -35,10 +35,10 @@ public class LinkController {
                 @ApiResponse(responseCode = "404", description = "Чат не найден", content = @Content)
             })
     @Cacheable(value = "userLinks", key = "#chatId")
-    public ResponseEntity<ListLinksResponse> getLinks(@RequestHeader("Tg-Chat-Id") Long chatId) {
+    public ListLinksResponse getLinks(@RequestHeader("Tg-Chat-Id") Long chatId) {
         List<LinkServiceData> domains = linkService.getLinks(chatId);
         List<LinkResponse> responses = domains.stream().map(mapper::toResponse).collect(Collectors.toList());
-        return ResponseEntity.ok(new ListLinksResponse(responses));
+        return new ListLinksResponse(responses);
     }
 
     @PostMapping
