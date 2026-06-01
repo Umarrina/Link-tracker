@@ -28,7 +28,20 @@ ai-agent:
     min-length: 20
   summarization:
     threshold: 500
-    type: ai
-    ai:
-      api-url: https://api-inference.huggingface.co/models/facebook/bart-large-cnn
-      api-token: ${HUGGINGFACE_TOKEN}
+    type: truncation            # или ai
+  prioritization:
+    high-keywords:
+      - critical
+      - urgent
+      - breaking
+      - security
+    low-keywords:
+      - minor
+      - typo
+      - chore
+      - docs
+  grouping:
+    window-ms: 30000            # для реального запуска, тесты переопределят
+  kafka:
+    raw-topic: link.raw-updates
+    processed-topic: link.processed-updates
