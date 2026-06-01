@@ -58,53 +58,53 @@ public class EndToEndContainersTest {
 
     @Container
     static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:15")
-        .withNetwork(NETWORK)
-        .withNetworkAliases("postgres")
-        .withDatabaseName("scrapperdb")
-        .withUsername("scrapper")
-        .withPassword("scrapper");
+            .withNetwork(NETWORK)
+            .withNetworkAliases("postgres")
+            .withDatabaseName("scrapperdb")
+            .withUsername("scrapper")
+            .withPassword("scrapper");
 
     @Container
     static GenericContainer<?> valkey = new GenericContainer<>("valkey/valkey:8.0.1-alpine")
-        .withNetwork(NETWORK)
-        .withNetworkAliases("valkey")
-        .withExposedPorts(6379)
-        .waitingFor(Wait.forListeningPort());
+            .withNetwork(NETWORK)
+            .withNetworkAliases("valkey")
+            .withExposedPorts(6379)
+            .waitingFor(Wait.forListeningPort());
 
     @Container
     static GenericContainer<?> scrapper = new GenericContainer<>(JAVA_IMAGE)
-        .withNetwork(NETWORK)
-        .withNetworkAliases("scrapper")
-        .withExposedPorts(8081)
-        .withCopyFileToContainer(MountableFile.forHostPath(SCRAPPER_JAR), "/app.jar")
-        .withCommand("java", "-jar", "/app.jar")
-        .withEnv("SPRING_PROFILES_ACTIVE", "test")
-        .withEnv("SPRING_DATASOURCE_URL", "jdbc:postgresql://postgres:5432/scrapperdb")
-        .withEnv("SPRING_DATASOURCE_USERNAME", "scrapper")
-        .withEnv("SPRING_DATASOURCE_PASSWORD", "scrapper")
-        .withEnv("SPRING_LIQUIBASE_ENABLED", "true")
-        .withEnv("APP_SCHEDULER_INTERVAL", "60000")
-        .withEnv("APP_SCHEDULER_BATCH_SIZE", "100")
-        .withEnv("APP_SCHEDULER_THREADS", "1")
-        .withEnv("SPRING_DATA_REDIS_HOST", "valkey")
-        .withEnv("SPRING_DATA_REDIS_PORT", "6379")
-        .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
-        .withStartupTimeout(Duration.ofSeconds(120))
-        .dependsOn(postgres, valkey);
+            .withNetwork(NETWORK)
+            .withNetworkAliases("scrapper")
+            .withExposedPorts(8081)
+            .withCopyFileToContainer(MountableFile.forHostPath(SCRAPPER_JAR), "/app.jar")
+            .withCommand("java", "-jar", "/app.jar")
+            .withEnv("SPRING_PROFILES_ACTIVE", "test")
+            .withEnv("SPRING_DATASOURCE_URL", "jdbc:postgresql://postgres:5432/scrapperdb")
+            .withEnv("SPRING_DATASOURCE_USERNAME", "scrapper")
+            .withEnv("SPRING_DATASOURCE_PASSWORD", "scrapper")
+            .withEnv("SPRING_LIQUIBASE_ENABLED", "true")
+            .withEnv("APP_SCHEDULER_INTERVAL", "60000")
+            .withEnv("APP_SCHEDULER_BATCH_SIZE", "100")
+            .withEnv("APP_SCHEDULER_THREADS", "1")
+            .withEnv("SPRING_DATA_REDIS_HOST", "valkey")
+            .withEnv("SPRING_DATA_REDIS_PORT", "6379")
+            .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
+            .withStartupTimeout(Duration.ofSeconds(120))
+            .dependsOn(postgres, valkey);
 
     @Container
     static GenericContainer<?> bot = new GenericContainer<>(JAVA_IMAGE)
-        .withNetwork(NETWORK)
-        .withNetworkAliases("bot")
-        .withExposedPorts(8080)
-        .withCopyFileToContainer(MountableFile.forHostPath(BOT_JAR), "/app.jar")
-        .withCommand("java", "-jar", "/app.jar")
-        .withEnv("SCRAPPER_BASE_URL", "http://scrapper:8081")
-        .withEnv("TELEGRAM_TOKEN", "dummy_token_for_test")
-        .withEnv("SPRING_PROFILES_ACTIVE", "test")
-        .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
-        .withStartupTimeout(Duration.ofSeconds(120))
-        .dependsOn(scrapper);
+            .withNetwork(NETWORK)
+            .withNetworkAliases("bot")
+            .withExposedPorts(8080)
+            .withCopyFileToContainer(MountableFile.forHostPath(BOT_JAR), "/app.jar")
+            .withCommand("java", "-jar", "/app.jar")
+            .withEnv("SCRAPPER_BASE_URL", "http://scrapper:8081")
+            .withEnv("TELEGRAM_TOKEN", "dummy_token_for_test")
+            .withEnv("SPRING_PROFILES_ACTIVE", "test")
+            .waitingFor(Wait.forHttp("/actuator/health").forStatusCode(200))
+            .withStartupTimeout(Duration.ofSeconds(120))
+            .dependsOn(scrapper);
 
     private RestTemplate restTemplate = new RestTemplate();
     private String scrapperUrl;
@@ -126,18 +126,18 @@ public class EndToEndContainersTest {
         HttpEntity<Void> entity = new HttpEntity<>(headers);
 
         ResponseEntity<Void> reg =
-            restTemplate.exchange(scrapperUrl + "/tg-chat/{id}", HttpMethod.POST, entity, Void.class, chatId);
+                restTemplate.exchange(scrapperUrl + "/tg-chat/{id}", HttpMethod.POST, entity, Void.class, chatId);
         assertThat(reg.getStatusCode().is2xxSuccessful()).isTrue();
 
         AddLinkRequest request = new AddLinkRequest(url, Set.of("test"), Set.of());
         HttpEntity<AddLinkRequest> postEntity = new HttpEntity<>(request, headers);
         ResponseEntity<LinkResponse> add =
-            restTemplate.exchange(scrapperUrl + "/links", HttpMethod.POST, postEntity, LinkResponse.class);
+                restTemplate.exchange(scrapperUrl + "/links", HttpMethod.POST, postEntity, LinkResponse.class);
         assertThat(add.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(add.getBody().url()).isEqualTo(url);
 
         ResponseEntity<ListLinksResponse> list =
-            restTemplate.exchange(scrapperUrl + "/links", HttpMethod.GET, entity, ListLinksResponse.class);
+                restTemplate.exchange(scrapperUrl + "/links", HttpMethod.GET, entity, ListLinksResponse.class);
         assertThat(list.getStatusCode().is2xxSuccessful()).isTrue();
         assertThat(list.getBody().links()).hasSize(1);
     }
